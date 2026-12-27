@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The widget and its editor. WigiDash Manager loads Widgets\<GUID>\<GUID>.dll, so the assembly is named after the widget's GUID. -->
+  <PropertyGroup>
+    <AssemblyName>05657287-E261-4365-9647-C1DFB4F12B67</AssemblyName>
+    <RootNamespace>FgwtCockpit.Widget</RootNamespace>
+    <AssemblyTitle>FGWT Cockpit</AssemblyTitle>
+    <Version>0.2.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\*.json" LogicalName="%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="FgwtCockpit.Simulator" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="WigiDashWidgetFramework">
+      <HintPath>$(WigiDashDir)\WigiDashWidgetFramework.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

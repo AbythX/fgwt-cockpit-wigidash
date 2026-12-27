@@ -1,0 +1,40 @@
+<Project>
+
+  <!--
+    Settings both projects share. The code style (.editorconfig), the analyzers and their versions are those of the
+    FGWT Companion, so code can move between the two.
+  -->
+  <PropertyGroup>
+    <!-- WigiDash Manager runs on the .NET Framework and loads the widget into its process. -->
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <NeutralLanguage>de</NeutralLanguage>
+    <Company>FGWT</Company>
+    <Product>FGWT Cockpit</Product>
+    <WigiDashDir Condition="'$(WigiDashDir)' == ''">C:\Program Files (x86)\G.SKILL\WigiDash Manager</WigiDashDir>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- IDE0005 (unnecessary usings) only works with the documentation file. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Roslynator.Analyzers" Version="5.0.1" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Formatting.Analyzers" Version="5.0.1" PrivateAssets="all" />
+    <PackageReference Include="Meziantou.Analyzer" Version="3.0.321" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+</Project>

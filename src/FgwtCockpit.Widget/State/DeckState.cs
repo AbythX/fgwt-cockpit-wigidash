@@ -1,0 +1,247 @@
+using FgwtCockpit.Widget.Catalogs;
+using FgwtCockpit.Widget.Json;
+using FgwtCockpit.Widget.Layouts;
+
+namespace FgwtCockpit.Widget.State;
+
+/// <summary>Everything a picture of the cockpit shows. Not safe to use from several threads: the instance holds a lock.</summary>
+/// <param name="layout">The layout shown.</param>
+internal sealed class DeckState(Layout layout)
+{
+    /// <summary>How long a tap waits for its value to change.</summary>
+    private static readonly TimeSpan ConfirmTime = TimeSpan.FromSeconds(3);
+
+    /// <summary>How long a tap's outcome is shown.</summary>
+    private static readonly TimeSpan FeedbackTime = TimeSpan.FromSeconds(5.2);
+
+    private readonly HashSet<string> _actions = [with(StringComparer.Ordinal)];
+
+    private readonly Dictionary<string, Feedback> _feedback = [with(StringComparer.Ordinal)];
+
+    private bool _isKeysOn;
+
+    private bool _hasCapabilities;
+
+    public Layout Layout { get; private set; } = layout;
+
+    public int PageIndex { get; private set; }
+
+    public Page Page => Layout.Pages[PageIndex];
+
+    public bool IsPipeConnected { get; private set; }
+
+    public bool IsCompanionConnected { get; private set; }
+
+    public bool IsOnline => IsPipeConnected && IsCompanionConnected;
+
+    /// <summary>Gets where the game stands: <c>stopped</c>, <c>running</c> or <c>focused</c>.</summary>
+    public string? Game { get; private set; }
+
+    public Dictionary<string, object?> Values { get; } = [with(StringComparer.Ordinal)];
+
+    /// <summary>Gets the actions the game offers now; null while the app did not say.</summary>
+    public IReadOnlyList<string>? Actions => _hasCapabilities ? [.. _actions.OrderBy(name => name, StringComparer.Ordinal)] : null;
+
+    /// <summary>Gets or sets the size of the text, 1 as designed.</summary>
+    public float TextScale { get; set; } = 1;
+
+    /// <summary>Gets or sets a value indicating whether this is the editor's picture: free places and the selected cell are shown.</summary>
+    public bool IsEditing { get; set; }
+
+    public string? SelectedId { get; set; }
+
+    /// <summary>A state that shows a layout as if the app were there: for the editor and the widget's preview.</summary>
+    public static DeckState Preview(Layout layout, int page = 0) =>
+        new(layout) { PageIndex = page, IsPipeConnected = true, IsCompanionConnected = true };
+
+    public object? Value(string? name) => name is not null && Values.TryGetValue(name, out object? value) ? value : null;
+
+    public Feedback? FeedbackOf(Cell cell) => _feedback.TryGetValue(cell.Id, out var feedback) ? feedback : null;
+
+    /// <summary>Shows another layout on the page with this id, or on its first.</summary>
+    public void Use(Layout layout, string? pageId)
+    {
+        Layout = layout;
+        PageIndex = layout.IndexOf(pageId);
+        _feedback.Clear();
+    }
+
+    /// <summary>Turns to a page.</summary>
+    /// <returns>False when there is no such page or it is shown already.</returns>
+    public bool SelectPage(int index)
+    {
+        if (index < 0 || index >= Layout.Pages.Count || index == PageIndex)
+            return false;
+
+        PageIndex = index;
+        _feedback.Clear();
+
+        return true;
+    }
+
+    /// <summary>The value under a button's label: the chosen one, else the one its action is known to change, if it is there.</summary>
+    public string? StateNameOf(Cell cell)
+    {
+        if (cell.State is not null)
+            return cell.State;
+
+        return ActionStates.Of(cell.Action) is { } name && Value(name) is not null ? name : null;
+    }
+
+    /// <summary>Why a button cannot be pressed now; null when it can. The order is that of the website's DeckButton.</summary>
+    public string? HintOf(Cell cell)
+    {
+        var input = cell.InputFor(Values);
+
+        if (cell.HasNoInput || IsEmpty(input))
+            return Catalog.T("none");
+
+        if (!IsOnline)
+            return "offline";
+
+        if (!_hasCapabilities)
+            return null;
+
+        return input.Text("kind") switch
+        {
+            "action" when !_actions.Contains(input.Text("action")!) => "nicht verfügbar",
+            "keys" when !_isKeysOn => "Tasten aus",
+            _ => null,
+        };
+    }
+
+    /// <summary>A button was tapped.</summary>
+    /// <param name="cell">The button.</param>
+    /// <param name="pressId">The press' id.</param>
+    /// <param name="wasSent">Whether it is on its way to the app.</param>
+    public void Pressed(Cell cell, string pressId, bool wasSent) =>
+        _feedback[cell.Id] = new Feedback(pressId, Value(cell.Binding?.Value)) { Status = wasSent ? FeedbackStatus.Sent : FeedbackStatus.Offline };
+
+    /// <summary>The connection to the app opened or ended: nothing from before counts any more.</summary>
+    public void Connected(bool isConnected)
+    {
+        IsPipeConnected = isConnected;
+        IsCompanionConnected = _isKeysOn = _hasCapabilities = false;
+        Game = null;
+        _actions.Clear();
+        Values.Clear();
+        _feedback.Clear();
+    }
+
+    /// <summary>Takes a message of the app.</summary>
+    /// <returns>Whether it was one the widget knows.</returns>
+    public bool Take(JsonObject message)
+    {
+        switch (message.Text("type"))
+        {
+            case "deck.ready":
+                TakeCompanion(message.Object("companion"));
+                TakeValues(message.Object("values"), isAll: true);
+                return true;
+
+            case "deck.companion":
+                TakeCompanion(message);
+                return true;
+
+            case "deck.values":
+                TakeValues(message.Object("values"), message.Flag("full"));
+                return true;
+
+            case "deck.result":
+                TakeResult(message);
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Lets go of outcomes shown long enough, and gives up on taps without one.</summary>
+    /// <returns>Whether anything changed.</returns>
+    public bool Expire()
+    {
+        bool hasChanged = false;
+
+        foreach (var entry in _feedback.ToList())
+        {
+            var age = DateTime.UtcNow - entry.Value.At;
+
+            if (age > FeedbackTime)
+            {
+                hasChanged |= _feedback.Remove(entry.Key);
+            }
+            else if (age > ConfirmTime && entry.Value.Status is FeedbackStatus.Sent or FeedbackStatus.Accepted)
+            {
+                entry.Value.Status = FeedbackStatus.Unconfirmed;
+                hasChanged = true;
+            }
+        }
+
+        return hasChanged;
+    }
+
+    private static bool IsEmpty(JsonObject? input) => input.Text("kind") switch
+    {
+        "action" => string.IsNullOrEmpty(input.Text("action")),
+        "keys" => input.List("keys").Length == 0,
+        _ => true,
+    };
+
+    private void TakeCompanion(JsonObject? companion)
+    {
+        var capabilities = companion.Object("capabilities");
+        IsCompanionConnected = companion.Flag("connected");
+        _hasCapabilities = capabilities is not null;
+        _isKeysOn = capabilities.Flag("keys");
+        Game = capabilities.Text("game");
+        _actions.Clear();
+        _actions.UnionWith(capabilities.List("actions").OfType<string>());
+
+        if (IsCompanionConnected)
+            return;
+
+        Values.Clear();
+        _feedback.Clear();
+    }
+
+    private void TakeValues(JsonObject? values, bool isAll)
+    {
+        if (isAll)
+            Values.Clear();
+
+        foreach (var value in values ?? [with(StringComparer.Ordinal)])
+            Values[value.Key] = value.Value;
+
+        foreach (var cell in Page.Cells)
+        {
+            if (FeedbackOf(cell) is not { } feedback || DateTime.UtcNow - feedback.At > ConfirmTime)
+                continue;
+
+            object? now = Value(cell.Binding?.Value);
+
+            if (now is null || feedback.Before is null || Binding.AreEqual(now, feedback.Before))
+                continue;
+
+            feedback.HasChanged = true;
+
+            if (feedback.Status == FeedbackStatus.Accepted)
+                feedback.Status = FeedbackStatus.Confirmed;
+        }
+    }
+
+    private void TakeResult(JsonObject message)
+    {
+        string? id = message.Text("id");
+
+        if (_feedback.Values.FirstOrDefault(entry => entry.PressId == id) is not { } feedback)
+            return;
+
+        string? status = message.Text("status");
+        feedback.Reason = message.Text("reason") ?? status;
+
+        if (status != "accepted")
+            feedback.Status = FeedbackStatus.Rejected;
+        else
+            feedback.Status = feedback.HasChanged ? FeedbackStatus.Confirmed : FeedbackStatus.Accepted;
+    }
+}

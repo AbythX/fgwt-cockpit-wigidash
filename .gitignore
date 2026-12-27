@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.idea/
+.claude/
+*.user
+*.log
+
+# Test output, and copies of the own WigiDash configuration
+artifacts/
+backup/
+
+# Belongs to G.SKILL; the build takes it from the installed WigiDash Manager
+WigiDashWidgetFramework.dll

@@ -1,0 +1,1761 @@
+{
+ "keys": [
+  "Q",
+  "W",
+  "E",
+  "R",
+  "T",
+  "Y",
+  "U",
+  "I",
+  "O",
+  "P",
+  "A",
+  "S",
+  "D",
+  "F",
+  "G",
+  "H",
+  "J",
+  "K",
+  "L",
+  "Z",
+  "X",
+  "C",
+  "V",
+  "B",
+  "N",
+  "M",
+  "Digit0",
+  "Digit1",
+  "Digit2",
+  "Digit3",
+  "Digit4",
+  "Digit5",
+  "Digit6",
+  "Digit7",
+  "Digit8",
+  "Digit9",
+  "F1",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "F8",
+  "F9",
+  "F10",
+  "F11",
+  "F12",
+  "Escape",
+  "Minus",
+  "Equal",
+  "Backspace",
+  "Tab",
+  "BracketLeft",
+  "BracketRight",
+  "Enter",
+  "ControlLeft",
+  "Semicolon",
+  "Quote",
+  "Backquote",
+  "ShiftLeft",
+  "Backslash",
+  "Comma",
+  "Period",
+  "Slash",
+  "ShiftRight",
+  "AltLeft",
+  "Space",
+  "CapsLock",
+  "ScrollLock",
+  "IntlBackslash",
+  "NumPad0",
+  "NumPad1",
+  "NumPad2",
+  "NumPad3",
+  "NumPad4",
+  "NumPad5",
+  "NumPad6",
+  "NumPad7",
+  "NumPad8",
+  "NumPad9",
+  "NumPadSubtract",
+  "NumPadAdd",
+  "NumPadDecimal",
+  "NumPadMultiply",
+  "NumPadEnter",
+  "NumPadDivide",
+  "ControlRight",
+  "AltRight",
+  "Home",
+  "ArrowUp",
+  "PageUp",
+  "ArrowLeft",
+  "ArrowRight",
+  "End",
+  "ArrowDown",
+  "PageDown",
+  "Insert",
+  "Delete"
+ ],
+ "values": [
+  {
+   "name": "telemetry.health",
+   "type": "number",
+   "group": "actor",
+   "unit": "%"
+  },
+  {
+   "name": "telemetry.oxygen",
+   "type": "number",
+   "group": "actor",
+   "unit": "%"
+  },
+  {
+   "name": "telemetry.hunger",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.thirst",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.bodyTemperature",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.heartRate",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.gravity",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.pressure",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.intoxication",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.outsideTemperature",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.radiation",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.breathable",
+   "type": "boolean",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.locomotion",
+   "type": "state",
+   "group": "actor",
+   "states": [
+    "on_foot",
+    "eva",
+    "seated"
+   ]
+  },
+  {
+   "name": "telemetry.crewRole",
+   "type": "state",
+   "group": "actor",
+   "states": [
+    "pilot",
+    "gunner",
+    "crew"
+   ]
+  },
+  {
+   "name": "telemetry.seat",
+   "type": "text",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.balance",
+   "type": "number",
+   "group": "actor",
+   "unit": "aUEC"
+  },
+  {
+   "name": "telemetry.ship",
+   "type": "text",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.vehicleType",
+   "type": "state",
+   "group": "vehicle",
+   "states": [
+    "spaceship",
+    "ground",
+    "gravlev",
+    "boat"
+   ]
+  },
+  {
+   "name": "telemetry.landed",
+   "type": "boolean",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.gear",
+   "type": "state",
+   "group": "vehicle",
+   "states": [
+    "retracted",
+    "deploying",
+    "deployed",
+    "retracting"
+   ]
+  },
+  {
+   "name": "telemetry.speed",
+   "type": "number",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.verticalSpeed",
+   "type": "number",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.altitude",
+   "type": "number",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.radarAltitude",
+   "type": "number",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.heading",
+   "type": "number",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.hydrogenFuel",
+   "type": "number",
+   "group": "vehicle",
+   "unit": "%"
+  },
+  {
+   "name": "telemetry.quantumFuel",
+   "type": "number",
+   "group": "vehicle",
+   "unit": "%"
+  },
+  {
+   "name": "telemetry.boost",
+   "type": "number",
+   "group": "vehicle",
+   "unit": "%"
+  },
+  {
+   "name": "telemetry.engines",
+   "type": "boolean",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.lights",
+   "type": "boolean",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.doorsLocked",
+   "type": "boolean",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.coupled",
+   "type": "boolean",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.cruise",
+   "type": "boolean",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.warnings",
+   "type": "text",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.weaponPreset",
+   "type": "text",
+   "group": "weapons"
+  },
+  {
+   "name": "telemetry.weapons",
+   "type": "number",
+   "group": "weapons"
+  },
+  {
+   "name": "telemetry.weaponsReady",
+   "type": "number",
+   "group": "weapons"
+  },
+  {
+   "name": "telemetry.decoys",
+   "type": "number",
+   "group": "weapons"
+  },
+  {
+   "name": "telemetry.noise",
+   "type": "number",
+   "group": "weapons"
+  },
+  {
+   "name": "telemetry.gimbalsLocked",
+   "type": "boolean",
+   "group": "weapons"
+  },
+  {
+   "name": "telemetry.event",
+   "type": "text",
+   "group": "event"
+  },
+  {
+   "name": "telemetry.location",
+   "type": "text",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.contractTitle",
+   "type": "text",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.contractGiver",
+   "type": "text",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.contractObjective",
+   "type": "text",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.contractCompleted",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.contractTotal",
+   "type": "number",
+   "group": "actor"
+  },
+  {
+   "name": "telemetry.shields",
+   "type": "number",
+   "group": "vehicle",
+   "unit": "%"
+  },
+  {
+   "name": "telemetry.hull",
+   "type": "number",
+   "group": "vehicle",
+   "unit": "%"
+  },
+  {
+   "name": "telemetry.doorsOpen",
+   "type": "boolean",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.masterMode",
+   "type": "state",
+   "group": "vehicle",
+   "states": [
+    "scm",
+    "navigation",
+    "stealth"
+   ]
+  },
+  {
+   "name": "telemetry.quantumState",
+   "type": "state",
+   "group": "vehicle"
+  },
+  {
+   "name": "telemetry.quantumDestination",
+   "type": "text",
+   "group": "vehicle"
+  }
+ ],
+ "actions": [
+  {
+   "action": "v_deploy_landing_system",
+   "confirmedBy": "telemetry.gear",
+   "verified": false
+  },
+  {
+   "action": "v_retract_landing_system",
+   "confirmedBy": "telemetry.gear",
+   "verified": false
+  },
+  {
+   "action": "v_lights_on",
+   "confirmedBy": "telemetry.lights",
+   "verified": false
+  },
+  {
+   "action": "v_lights_off",
+   "confirmedBy": "telemetry.lights",
+   "verified": false
+  },
+  {
+   "action": "v_atc_request",
+   "verified": false
+  },
+  {
+   "action": "v_master_mode_set_scm",
+   "confirmedBy": "telemetry.masterMode",
+   "verified": false
+  },
+  {
+   "action": "v_master_mode_set_nav",
+   "confirmedBy": "telemetry.masterMode",
+   "verified": false
+  },
+  {
+   "action": "v_flightready",
+   "confirmedBy": "telemetry.engines",
+   "verified": false
+  },
+  {
+   "action": "v_invoke_ping",
+   "verified": false
+  },
+  {
+   "action": "v_open_all_doors",
+   "confirmedBy": "telemetry.doorsOpen",
+   "verified": false
+  },
+  {
+   "action": "v_close_all_doors",
+   "confirmedBy": "telemetry.doorsOpen",
+   "verified": false
+  },
+  {
+   "action": "v_set_quantum_mode",
+   "verified": false
+  },
+  {
+   "action": "v_toggle_qdrive_engagement",
+   "confirmedBy": "telemetry.quantumState",
+   "verified": false
+  }
+ ],
+ "blockedActions": [
+  "v_self_destruct",
+  "v_eject",
+  "v_emergency_exit",
+  "v_jettison_volatile_cargo"
+ ],
+ "starter": {
+  "version": 1,
+  "pages": [
+   {
+    "id": "ship",
+    "name": "Schiff",
+    "icon": "Rocket",
+    "cols": 8,
+    "rows": 5,
+    "cells": [
+     {
+      "id": "w-1",
+      "kind": "widget",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "label": "Flug",
+      "widget": "flight"
+     },
+     {
+      "id": "w-2",
+      "kind": "widget",
+      "x": 3,
+      "y": 0,
+      "w": 2,
+      "h": 3,
+      "label": "Schilde",
+      "widget": "shields"
+     },
+     {
+      "id": "w-3",
+      "kind": "widget",
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 3,
+      "label": "Reserven",
+      "widget": "reserves"
+     },
+     {
+      "id": "b-4",
+      "kind": "button",
+      "x": 0,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "Fahrwerk",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_deploy_landing_system"
+      },
+      "icon": "ArrowDownToLine",
+      "binding": {
+       "value": "telemetry.gear",
+       "op": "eq",
+       "compare": "deployed",
+       "color": "green"
+      },
+      "activeInput": {
+       "kind": "action",
+       "action": "v_retract_landing_system"
+      },
+      "state": "telemetry.gear"
+     },
+     {
+      "id": "b-5",
+      "kind": "button",
+      "x": 1,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "Licht",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_lights_on"
+      },
+      "icon": "Lightbulb",
+      "binding": {
+       "value": "telemetry.lights",
+       "op": "truthy",
+       "color": "yellow"
+      },
+      "activeInput": {
+       "kind": "action",
+       "action": "v_lights_off"
+      },
+      "state": "telemetry.lights"
+     },
+     {
+      "id": "b-6",
+      "kind": "button",
+      "x": 2,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "Landeanfrage",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_atc_request"
+      },
+      "icon": "RadioTower",
+      "color": "blue"
+     },
+     {
+      "id": "b-7",
+      "kind": "button",
+      "x": 3,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "SCM",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_master_mode_set_scm"
+      },
+      "icon": "Crosshair",
+      "state": "telemetry.masterMode"
+     },
+     {
+      "id": "b-8",
+      "kind": "button",
+      "x": 4,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "Startklar",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_flightready"
+      },
+      "icon": "Power",
+      "binding": {
+       "value": "telemetry.engines",
+       "op": "truthy",
+       "color": "green"
+      },
+      "state": "telemetry.engines"
+     },
+     {
+      "id": "b-9",
+      "kind": "button",
+      "x": 5,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "Ping",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_invoke_ping"
+      },
+      "icon": "Radar"
+     },
+     {
+      "id": "b-10",
+      "kind": "button",
+      "x": 6,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "Türen",
+      "mode": "hold",
+      "input": {
+       "kind": "action",
+       "action": "v_open_all_doors"
+      },
+      "icon": "DoorOpen",
+      "state": "telemetry.doorsOpen"
+     },
+     {
+      "id": "b-11",
+      "kind": "button",
+      "x": 7,
+      "y": 3,
+      "w": 1,
+      "h": 2,
+      "label": "Quantum",
+      "mode": "hold",
+      "input": {
+       "kind": "action",
+       "action": "v_toggle_qdrive_engagement"
+      },
+      "icon": "Zap",
+      "color": "yellow",
+      "state": "telemetry.quantumState"
+     }
+    ]
+   },
+   {
+    "id": "foot",
+    "name": "Zu Fuß",
+    "icon": "Footprints",
+    "cols": 8,
+    "rows": 5,
+    "cells": [
+     {
+      "id": "w-12",
+      "kind": "widget",
+      "x": 0,
+      "y": 0,
+      "w": 4,
+      "h": 3,
+      "label": "Vitalwerte",
+      "widget": "vitalRings"
+     },
+     {
+      "id": "w-13",
+      "kind": "widget",
+      "x": 4,
+      "y": 0,
+      "w": 2,
+      "h": 3,
+      "label": "Körper",
+      "widget": "body"
+     },
+     {
+      "id": "w-14",
+      "kind": "widget",
+      "x": 6,
+      "y": 0,
+      "w": 2,
+      "h": 3,
+      "label": "Umgebung",
+      "widget": "environment"
+     },
+     {
+      "id": "w-15",
+      "kind": "widget",
+      "x": 0,
+      "y": 3,
+      "w": 8,
+      "h": 2,
+      "label": "Auftrag",
+      "widget": "contract"
+     }
+    ]
+   },
+   {
+    "id": "contract",
+    "name": "Auftrag",
+    "icon": "ScrollText",
+    "cols": 8,
+    "rows": 4,
+    "cells": [
+     {
+      "id": "w-16",
+      "kind": "widget",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 4,
+      "label": "Auftrag",
+      "widget": "contract"
+     },
+     {
+      "id": "w-17",
+      "kind": "widget",
+      "x": 6,
+      "y": 0,
+      "w": 2,
+      "h": 2,
+      "label": "Ort",
+      "widget": "location"
+     },
+     {
+      "id": "w-18",
+      "kind": "widget",
+      "x": 6,
+      "y": 2,
+      "w": 2,
+      "h": 2,
+      "label": "Uhr",
+      "widget": "clock"
+     }
+    ]
+   },
+   {
+    "id": "flight",
+    "name": "Flug",
+    "icon": "Plane",
+    "cols": 6,
+    "rows": 4,
+    "cells": [
+     {
+      "id": "w-19",
+      "kind": "widget",
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 2,
+      "label": "Schiff",
+      "widget": "vehicle"
+     },
+     {
+      "id": "b-20",
+      "kind": "button",
+      "x": 2,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Flugbereit",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_flightready"
+      },
+      "icon": "Power",
+      "binding": {
+       "value": "telemetry.engines",
+       "op": "truthy",
+       "color": "green"
+      }
+     },
+     {
+      "id": "b-21",
+      "kind": "button",
+      "x": 3,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Fahrwerk",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_deploy_landing_system"
+      },
+      "icon": "ArrowDownToLine",
+      "binding": {
+       "value": "telemetry.gear",
+       "op": "eq",
+       "compare": "deployed",
+       "color": "green"
+      },
+      "activeInput": {
+       "kind": "action",
+       "action": "v_retract_landing_system"
+      },
+      "activeLabel": "Fahrwerk ein"
+     },
+     {
+      "id": "b-22",
+      "kind": "button",
+      "x": 4,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Licht",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_lights_on"
+      },
+      "icon": "Lightbulb",
+      "binding": {
+       "value": "telemetry.lights",
+       "op": "truthy",
+       "color": "yellow"
+      },
+      "activeInput": {
+       "kind": "action",
+       "action": "v_lights_off"
+      },
+      "activeLabel": "Licht aus"
+     },
+     {
+      "id": "b-23",
+      "kind": "button",
+      "x": 5,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Landeanfrage",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_atc_request"
+      },
+      "icon": "RadioTower"
+     },
+     {
+      "id": "b-24",
+      "kind": "button",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Türen auf",
+      "mode": "hold",
+      "input": {
+       "kind": "action",
+       "action": "v_open_all_doors"
+      },
+      "icon": "DoorOpen"
+     },
+     {
+      "id": "b-25",
+      "kind": "button",
+      "x": 3,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Türen zu",
+      "mode": "hold",
+      "input": {
+       "kind": "action",
+       "action": "v_close_all_doors"
+      },
+      "icon": "DoorClosed"
+     },
+     {
+      "id": "b-26",
+      "kind": "button",
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Verriegeln",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Lock",
+      "binding": {
+       "value": "telemetry.doorsLocked",
+       "op": "truthy",
+       "color": "orange"
+      }
+     },
+     {
+      "id": "b-27",
+      "kind": "button",
+      "x": 5,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "VTOL",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "MoveVertical"
+     },
+     {
+      "id": "b-28",
+      "kind": "button",
+      "x": 0,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "SCM",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_master_mode_set_scm"
+      },
+      "icon": "Crosshair"
+     },
+     {
+      "id": "b-29",
+      "kind": "button",
+      "x": 1,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "NAV",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_master_mode_set_nav"
+      },
+      "icon": "Navigation"
+     },
+     {
+      "id": "b-30",
+      "kind": "button",
+      "x": 2,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Quantum",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_set_quantum_mode"
+      },
+      "icon": "Orbit"
+     },
+     {
+      "id": "b-31",
+      "kind": "button",
+      "x": 3,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Sprung",
+      "mode": "hold",
+      "input": {
+       "kind": "action",
+       "action": "v_toggle_qdrive_engagement"
+      },
+      "icon": "Zap",
+      "color": "purple"
+     },
+     {
+      "id": "b-32",
+      "kind": "button",
+      "x": 4,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Gekoppelt",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Link",
+      "binding": {
+       "value": "telemetry.coupled",
+       "op": "truthy",
+       "color": "blue"
+      }
+     },
+     {
+      "id": "b-33",
+      "kind": "button",
+      "x": 5,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Tempomat",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Gauge",
+      "binding": {
+       "value": "telemetry.cruise",
+       "op": "truthy",
+       "color": "blue"
+      }
+     },
+     {
+      "id": "v-34",
+      "kind": "value",
+      "x": 0,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Geschw.",
+      "value": "telemetry.speed"
+     },
+     {
+      "id": "v-35",
+      "kind": "value",
+      "x": 1,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Höhe",
+      "value": "telemetry.radarAltitude"
+     },
+     {
+      "id": "v-36",
+      "kind": "value",
+      "x": 2,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Wasserstoff",
+      "value": "telemetry.hydrogenFuel",
+      "unit": "%"
+     },
+     {
+      "id": "v-37",
+      "kind": "value",
+      "x": 3,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Quantum",
+      "value": "telemetry.quantumFuel",
+      "unit": "%"
+     },
+     {
+      "id": "v-38",
+      "kind": "value",
+      "x": 4,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Boost",
+      "value": "telemetry.boost",
+      "unit": "%"
+     },
+     {
+      "id": "w-39",
+      "kind": "widget",
+      "x": 5,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Warnungen",
+      "widget": "warnings"
+     }
+    ]
+   },
+   {
+    "id": "combat",
+    "name": "Kampf",
+    "icon": "Shield",
+    "cols": 6,
+    "rows": 4,
+    "cells": [
+     {
+      "id": "b-40",
+      "kind": "button",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Schild vorn",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "ShieldHalf"
+     },
+     {
+      "id": "b-41",
+      "kind": "button",
+      "x": 1,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Schild hinten",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Shield"
+     },
+     {
+      "id": "b-42",
+      "kind": "button",
+      "x": 2,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Schild links",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Shield"
+     },
+     {
+      "id": "b-43",
+      "kind": "button",
+      "x": 3,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Schild rechts",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Shield"
+     },
+     {
+      "id": "b-44",
+      "kind": "button",
+      "x": 4,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Schilde gleich",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "ShieldCheck"
+     },
+     {
+      "id": "v-45",
+      "kind": "value",
+      "x": 5,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Waffen bereit",
+      "value": "telemetry.weaponsReady"
+     },
+     {
+      "id": "b-46",
+      "kind": "button",
+      "x": 0,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Waffen +",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Plus"
+     },
+     {
+      "id": "b-47",
+      "kind": "button",
+      "x": 1,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Triebwerke +",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Plus"
+     },
+     {
+      "id": "b-48",
+      "kind": "button",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Schilde +",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Plus"
+     },
+     {
+      "id": "b-49",
+      "kind": "button",
+      "x": 3,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Energie zurück",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "RotateCcw"
+     },
+     {
+      "id": "v-50",
+      "kind": "value",
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Täuschkörper",
+      "value": "telemetry.decoys"
+     },
+     {
+      "id": "v-51",
+      "kind": "value",
+      "x": 5,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Störsender",
+      "value": "telemetry.noise"
+     },
+     {
+      "id": "b-52",
+      "kind": "button",
+      "x": 0,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Ziel lösen",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "CircleOff"
+     },
+     {
+      "id": "b-53",
+      "kind": "button",
+      "x": 1,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Ziel 1",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Target"
+     },
+     {
+      "id": "b-54",
+      "kind": "button",
+      "x": 2,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Ziel 2",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Target"
+     },
+     {
+      "id": "b-55",
+      "kind": "button",
+      "x": 3,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Ziel 3",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Target"
+     },
+     {
+      "id": "b-56",
+      "kind": "button",
+      "x": 4,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Täuschkörper",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Sparkles",
+      "color": "orange"
+     },
+     {
+      "id": "b-57",
+      "kind": "button",
+      "x": 5,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "label": "Störsender",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Radio",
+      "color": "orange"
+     },
+     {
+      "id": "b-58",
+      "kind": "button",
+      "x": 0,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Gimbal",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Lock",
+      "binding": {
+       "value": "telemetry.gimbalsLocked",
+       "op": "truthy",
+       "color": "blue"
+      }
+     },
+     {
+      "id": "v-59",
+      "kind": "value",
+      "x": 1,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "label": "Waffengruppe",
+      "value": "telemetry.weaponPreset"
+     },
+     {
+      "id": "w-60",
+      "kind": "widget",
+      "x": 2,
+      "y": 3,
+      "w": 4,
+      "h": 1,
+      "label": "Körper",
+      "widget": "vitals"
+     }
+    ]
+   },
+   {
+    "id": "scan",
+    "name": "Scannen & Bergbau",
+    "icon": "Radar",
+    "cols": 6,
+    "rows": 3,
+    "cells": [
+     {
+      "id": "b-61",
+      "kind": "button",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Ping",
+      "mode": "tap",
+      "input": {
+       "kind": "action",
+       "action": "v_invoke_ping"
+      },
+      "icon": "Radar",
+      "color": "blue"
+     },
+     {
+      "id": "b-62",
+      "kind": "button",
+      "x": 1,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Scanmodus",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "ScanLine"
+     },
+     {
+      "id": "b-63",
+      "kind": "button",
+      "x": 2,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Winkel +",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Plus"
+     },
+     {
+      "id": "b-64",
+      "kind": "button",
+      "x": 3,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Winkel −",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Minus"
+     },
+     {
+      "id": "b-65",
+      "kind": "button",
+      "x": 4,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Bergbaumodus",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Pickaxe"
+     },
+     {
+      "id": "b-66",
+      "kind": "button",
+      "x": 5,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Bergungsmodus",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Recycle"
+     },
+     {
+      "id": "b-67",
+      "kind": "button",
+      "x": 0,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Laser an",
+      "mode": "hold",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Zap"
+     },
+     {
+      "id": "b-68",
+      "kind": "button",
+      "x": 1,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Brechen/Abbauen",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Hammer"
+     },
+     {
+      "id": "b-69",
+      "kind": "button",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Modul 1",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Box"
+     },
+     {
+      "id": "b-70",
+      "kind": "button",
+      "x": 3,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Modul 2",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Box"
+     },
+     {
+      "id": "b-71",
+      "kind": "button",
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Modul 3",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Box"
+     },
+     {
+      "id": "b-72",
+      "kind": "button",
+      "x": 5,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Fracht abwerfen",
+      "mode": "hold",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "PackageX",
+      "color": "red"
+     },
+     {
+      "id": "w-73",
+      "kind": "widget",
+      "x": 0,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "label": "Ort",
+      "widget": "location"
+     },
+     {
+      "id": "w-74",
+      "kind": "widget",
+      "x": 3,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "label": "Körper",
+      "widget": "vitals"
+     }
+    ]
+   },
+   {
+    "id": "common",
+    "name": "Allgemein",
+    "icon": "LayoutGrid",
+    "cols": 6,
+    "rows": 3,
+    "cells": [
+     {
+      "id": "b-75",
+      "kind": "button",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "mobiGlas",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Smartphone"
+     },
+     {
+      "id": "b-76",
+      "kind": "button",
+      "x": 1,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Sternenkarte",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Map"
+     },
+     {
+      "id": "b-77",
+      "kind": "button",
+      "x": 2,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Inventar",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Backpack"
+     },
+     {
+      "id": "b-78",
+      "kind": "button",
+      "x": 3,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Chat",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "MessageSquare"
+     },
+     {
+      "id": "b-79",
+      "kind": "button",
+      "x": 4,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Nachtsicht",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Eye"
+     },
+     {
+      "id": "w-80",
+      "kind": "widget",
+      "x": 5,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "label": "Uhr",
+      "widget": "clock"
+     },
+     {
+      "id": "b-81",
+      "kind": "button",
+      "x": 0,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Annehmen",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Check",
+      "color": "green"
+     },
+     {
+      "id": "b-82",
+      "kind": "button",
+      "x": 1,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Ablehnen",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "X",
+      "color": "red"
+     },
+     {
+      "id": "b-83",
+      "kind": "button",
+      "x": 2,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Kamera",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Camera"
+     },
+     {
+      "id": "b-84",
+      "kind": "button",
+      "x": 3,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Nach hinten",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "Undo2"
+     },
+     {
+      "id": "b-85",
+      "kind": "button",
+      "x": 4,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Helm",
+      "mode": "tap",
+      "input": {
+       "kind": "none"
+      },
+      "icon": "HardHat"
+     },
+     {
+      "id": "v-86",
+      "kind": "value",
+      "x": 5,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "label": "Kontostand",
+      "value": "telemetry.balance",
+      "unit": "aUEC"
+     },
+     {
+      "id": "w-87",
+      "kind": "widget",
+      "x": 0,
+      "y": 2,
+      "w": 6,
+      "h": 1,
+      "label": "Körper",
+      "widget": "vitals"
+     }
+    ]
+   }
+  ]
+ }
+}
