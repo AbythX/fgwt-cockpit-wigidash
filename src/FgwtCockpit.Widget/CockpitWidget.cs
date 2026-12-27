@@ -25,7 +25,7 @@ public sealed class CockpitWidget : IWidgetObject
     public string Description => "Mein Cockpit über die FGWT Companion App, ohne eigene Anmeldung.";
 
     /// <inheritdoc />
-    public Version Version => new(0, 2, 0);
+    public Version Version { get; } = typeof(CockpitWidget).Assembly.GetName().Version;
 
     /// <inheritdoc />
     public SdkVersion TargetSdk => WidgetUtility.CurrentSdkVersion;

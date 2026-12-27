@@ -1,0 +1,106 @@
+# Builds and checks the widget; a tag "v1.2.3" on main also makes the GitHub release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      # Where the build looks for WigiDashWidgetFramework.dll (Directory.Build.props).
+      WigiDashDir: ${{ github.workspace }}\framework\bin\Release\net472
+      SIMULATOR: tools\FgwtCockpit.Simulator\bin\Release\net472\FgwtCockpit.Simulator.exe
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: The tag is the version, and on main
+        if: github.ref_type == 'tag'
+        run: |
+          $version = ([xml](Get-Content src/FgwtCockpit.Widget/FgwtCockpit.Widget.csproj)).Project.PropertyGroup.Version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The project has version $version, the tag is $env:GITHUB_REF_NAME" }
+          git merge-base --is-ancestor HEAD origin/main
+          if ($LASTEXITCODE) { throw 'The tag is not on main' }
+
+      # Only to compile against; it is not part of the download. The widget runs with the DLL of WigiDash Manager.
+      - uses: actions/checkout@v7
+        with:
+          repository: ElmorLabs-WigiDash/WigiDashWidgetFramework
+          ref: 2cd683c13dbdb7fe08cbd9a2b44bfab2e1aa805e
+          path: framework
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build
+        run: |
+          # The framework is not ours: without this repository's rules.
+          dotnet build framework/WidgetFramework.csproj -c Release -p:ImportDirectoryBuildProps=false
+          if ($LASTEXITCODE) { exit 1 }
+          dotnet build tools/FgwtCockpit.Simulator -c Release
+
+      - name: Check the widget
+        run: '& $env:SIMULATOR check src\FgwtCockpit.Widget\bin\Release\net472\05657287-E261-4365-9647-C1DFB4F12B67.dll artifacts\pictures'
+
+      - name: Check the editor
+        run: '& $env:SIMULATOR editor artifacts\editor'
+
+      - name: Pack
+        run: tools/pack.ps1 artifacts/release
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: widget
+          path: artifacts/release/*.zip
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures
+          path: |
+            artifacts/pictures
+            artifacts/editor
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: widget
+          path: release
+
+      - name: Publish
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v head="## $version" '$0 == head { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::CHANGELOG.md has no section $version"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" release/*.zip --verify-tag --title "FGWT Cockpit $version" --notes-file notes.md

@@ -68,11 +68,18 @@ internal sealed class EditorCheck : IDisposable
         _companion.Dispose();
     }
 
-    /// <summary>The look WigiDash Manager gives every control, as its App.xaml does.</summary>
+    /// <summary>The look WigiDash Manager gives every control, as its App.xaml does; Windows' own where it is not installed.</summary>
     private static void LoadManagerLook()
     {
-        var look = Assembly.LoadFrom(ManagerFolder + "HandyControl.dll");
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+
+        if (!File.Exists(ManagerFolder + "HandyControl.dll"))
+        {
+            Report.Info("WigiDash Manager is not installed: checked without its look");
+            return;
+        }
+
+        var look = Assembly.LoadFrom(ManagerFolder + "HandyControl.dll");
         app.Resources.MergedDictionaries.Add((ResourceDictionary)Activator.CreateInstance(look.GetType("HandyControl.Themes.ThemeResources")));
         app.Resources.MergedDictionaries.Add((ResourceDictionary)Activator.CreateInstance(look.GetType("HandyControl.Themes.Theme")));
     }

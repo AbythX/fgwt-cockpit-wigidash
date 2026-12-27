@@ -1,0 +1,19 @@
+﻿FGWT Cockpit für das G.SKILL WigiDash
+=====================================
+
+Installieren
+1. Diese ZIP-Datei vor dem Entpacken zulassen: Rechtsklick > Eigenschaften > "Zulassen" anhaken > OK.
+   Sonst blockiert Windows das Widget.
+2. WigiDash Manager ganz beenden, auch im Infobereich neben der Uhr.
+3. Windows-Taste + R, diesen Pfad eingeben und OK:
+   %APPDATA%\G.SKILL\WigiDashManager\Widgets
+4. Den Ordner 05657287-E261-4365-9647-C1DFB4F12B67 aus der ZIP-Datei dort hineinkopieren.
+5. WigiDash Manager starten und "FGWT Cockpit" (5x4) auf eine Seite legen.
+
+Das Widget braucht eine FGWT Companion App, die sich mit ihm verbinden kann; sonst zeigt es "Offline".
+Anleitung, Stand und Hilfe: https://github.com/AbythX/fgwt-cockpit-wigidash
+Companion App: https://github.com/PForgeDE/fgwt-Companion-app
+
+Inoffizielles, unabhängiges und kostenloses Fanprojekt; weder von Cloud Imperium Games oder Roberts Space
+Industries noch von G.SKILL unterstützt oder empfohlen. Die Liste der Spielaktionen stammt aus StarDeck,
+Copyright Cloud Imperium Games. Lizenzen: Ordner "Lizenzen".

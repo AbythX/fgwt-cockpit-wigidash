@@ -15,14 +15,15 @@ nur mit der **[FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-ap
 **Inoffizielles Fanprojekt.** Unabhängig und kostenlos; weder von Cloud Imperium Games oder Roberts Space Industries noch
 von G.SKILL unterstützt oder empfohlen.
 
-## Stand
+**[Download](https://github.com/AbythX/fgwt-cockpit-wigidash/releases/latest)** ·
+[Installieren](#installieren) · [Erste Schritte](#erste-schritte) · [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
 
-Prototyp, Version 0.2.0.
+## Stand
 
 - **Die veröffentlichte FGWT Companion App (geprüft: 26.12.14) kann sich noch nicht mit dem Widget verbinden.** Die
   Gegenseite ist entwickelt, aber noch nicht erschienen. Bis dahin zeigt das Widget „Offline“; der Editor funktioniert.
-- Es gibt noch keinen fertigen Download, das Widget muss selbst gebaut werden.
-- Spielaktionen und Telemetrie im laufenden Spiel werden noch getestet.
+- Mit einer Entwicklungsversion der Companion App hat Star Citizen am 27.12.2026 Knopfdrücke vom WigiDash angenommen. Die
+  Live-Werte im laufenden Spiel werden noch geprüft.
 
 ## Funktionen
 
@@ -36,34 +37,76 @@ Prototyp, Version 0.2.0.
 
 ## Voraussetzungen
 
-- G.SKILL WigiDash mit WigiDash Manager (geprüft mit 1.2.9519)
-- [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) mit eingeschaltetem Modul „Mein Cockpit“, für Werte
-  auch „Telemetrie“
-- Zum Bauen: ein aktuelles .NET SDK (C# 15) und ein installierter WigiDash Manager
+- Windows mit G.SKILL WigiDash und WigiDash Manager (geprüft mit 1.2.9519)
+- Die [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) auf demselben PC, in einer Version, die sich mit
+  dem Widget verbinden kann (siehe [Stand](#stand))
 
 ## Installieren
 
-1. Bauen:
+1. `FGWT-Cockpit-WigiDash-….zip` vom [neuesten Release](https://github.com/AbythX/fgwt-cockpit-wigidash/releases/latest)
+   herunterladen, nicht „Source code“.
+2. **Vor dem Entpacken zulassen:** Rechtsklick auf die ZIP-Datei → **Eigenschaften** → unten **Zulassen** anhaken → **OK**.
+   Sonst blockiert Windows das Widget. Dann entpacken.
+3. WigiDash Manager ganz beenden, auch im Infobereich neben der Uhr.
+4. <kbd>Windows</kbd>+<kbd>R</kbd> drücken, diesen Pfad eingeben und **OK**:
    ```
-   dotnet build src/FgwtCockpit.Widget -c Release
+   %APPDATA%\G.SKILL\WigiDashManager\Widgets
    ```
-   Liegt WigiDash Manager nicht im Standardordner: `-p:WigiDashDir="<Ordner>"`.
-2. WigiDash Manager beenden.
-3. `05657287-E261-4365-9647-C1DFB4F12B67.dll` aus `src\FgwtCockpit.Widget\bin\Release\net472` hierhin kopieren (Ordner anlegen):
-   ```
-   %APPDATA%\G.SKILL\WigiDashManager\Widgets\05657287-E261-4365-9647-C1DFB4F12B67\
-   ```
-4. WigiDash Manager starten und „FGWT Cockpit“ (5×4) auf eine Seite legen.
+5. Den Ordner `05657287-E261-4365-9647-C1DFB4F12B67` aus der ZIP-Datei dort hineinkopieren.
+6. WigiDash Manager starten.
 
-Zum Entfernen das Widget von der Seite nehmen, WigiDash Manager beenden und den Ordner löschen.
+**Aktualisieren:** genauso, den vorhandenen Ordner dabei ersetzen. Das Layout bleibt, es liegt im WigiDash-Profil.
 
-## Bedienen
+**Entfernen:** das Widget von der Seite nehmen, WigiDash Manager beenden und den Ordner löschen.
 
-- Tab antippen: Seite des Cockpits wechseln. Ob Wischen im Cockpit oder zwischen den WigiDash-Seiten wechselt, entscheidet
-  WigiDash Manager.
-- Einstellungen des Widgets → „Cockpit bearbeiten …“: Seiten, Knöpfe, Aktionen, Tasten und Werte.
+## Erste Schritte
+
+1. In WigiDash Manager „FGWT Cockpit“ (5×4, eine ganze Seite) auf eine leere Seite legen. Es startet mit einer Vorlage.
+2. In der Companion App das Modul **Mein Cockpit** einschalten, für Live-Werte auch **Telemetrie**. Für Knöpfe müssen dort
+   Spielaktionen erlaubt sein, für Tastenknöpfe auch Tasten.
+3. Star Citizen starten. Oben rechts auf dem Panel steht der Zustand:
+
+   | Anzeige | Bedeutung |
+   |---|---|
+   | Offline | Keine Verbindung zur Companion App |
+   | Kein Spiel | Verbunden, Star Citizen läuft nicht |
+   | Spiel hinten | Das Spiel läuft, ist aber nicht im Vordergrund |
+   | Bereit | Alles da |
+
+4. Einen Knopf antippen. Darunter steht, was daraus wurde:
+
+   | Anzeige | Bedeutung |
+   |---|---|
+   | Angenommen | Das Spiel hat die Aktion angenommen |
+   | Bestätigt | Auch der zugehörige Live-Wert hat sich geändert |
+   | Unbestätigt | Keine Antwort oder keine Änderung innerhalb von 3 Sekunden |
+   | nicht verfügbar | Das Spiel bietet die Aktion gerade nicht an |
+
+## Bearbeiten
+
+In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben steht die Schriftgröße.
+
+- Links auf ein freies Feld klicken legt einen Knopf an, auf eine Zelle klicken wählt sie aus. Rechts stehen ihre Felder:
+  Beschriftung, Symbol, Farbe, Größe, Aktion oder Tasten.
+- **Bindung** lässt die Zelle nach einem Live-Wert leuchten; ein leuchtender Knopf kann etwas anderes auslösen, zum Beispiel
+  „Licht aus“ statt „Licht an“.
+- **Speichern** zeigt das Layout sofort auf dem Panel.
+- Tab antippen wechselt die Seite des Cockpits. Wischen kann WigiDash Manager selbst verwenden, um die WigiDash-Seite zu
+  wechseln.
 - Läuft das Spiel, bietet der Editor die Aktionen an, die es selbst meldet, sonst
   [die Liste aus StarDeck](#woher-die-spielaktionen-kommen).
+
+## Wenn etwas nicht klappt
+
+- **Das Widget fehlt in WigiDash Manager:** meist wurde die ZIP-Datei nicht zugelassen. Rechtsklick auf die DLL im
+  Widget-Ordner → **Eigenschaften** → **Zulassen**, dann WigiDash Manager neu starten. Der Ordner muss direkt unter
+  `Widgets` liegen.
+- **„Offline“:** läuft die Companion App, ist **Mein Cockpit** eingeschaltet, und kann ihre Version das schon?
+- **„Tasten aus“:** Tasten in der Companion App erlauben.
+- **Überall „—“:** **Telemetrie** einschalten; viele Werte gibt es nur im Schiff.
+
+Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), am besten mit den Zeilen zu „FgwtCockpit“ aus
+`%APPDATA%\G.SKILL\WigiDashManager\Logs`.
 
 ## Grenzen
 
@@ -85,6 +128,9 @@ sendet, steht in [ihrer Dokumentation](https://github.com/PForgeDE/fgwt-Companio
 
 Fehler, Fragen zum Datenschutz und Wünsche: [Issues](https://github.com/AbythX/fgwt-cockpit-wigidash/issues). Sie sind
 öffentlich, also keine persönlichen Daten hineinschreiben. Sicherheitslücken: [SECURITY.md](SECURITY.md).
+
+Selbst bauen: ein .NET SDK 11 und `dotnet build src/FgwtCockpit.Widget -c Release`. Liegt WigiDash Manager nicht im
+Standardordner, `-p:WigiDashDir="<Ordner>"` anhängen.
 
 Mitentwickeln: [CONTRIBUTING.md](CONTRIBUTING.md) · Technik und Pipe-Protokoll: [docs/entwicklung.md](docs/entwicklung.md)
 

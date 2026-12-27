@@ -23,14 +23,25 @@ FgwtCockpit.Simulator.exe editor <Bildordner>
 
 - `check` lädt das Widget wie WigiDash Manager und prüft es gegen eine nachgestellte Companion App. `COCKPIT_TEXT=130` als
   Umgebungsvariable prüft mit größerer Schrift.
-- `editor` bedient das echte Editorfenster außerhalb des Bildschirms. Es braucht `HandyControl.dll` aus dem Standardordner von
-  WigiDash Manager.
+- `editor` bedient das echte Editorfenster außerhalb des Bildschirms. Ist WigiDash Manager im
+  Standardordner installiert, prüft es mit dessen Aussehen.
 - `live <DLL> <Bildordner>` verbindet das Widget mit der laufenden Companion App. Mit `tap` am Ende drückt es einmal
   „Fahrwerk“; läuft das Spiel, kommt das dort an.
 - `serve` spielt die Companion App mit erfundenen Werten, um das Widget auf dem Gerät auszuprobieren.
 
-Eine Prüfung auf GitHub gibt es nicht: Der Build braucht `WigiDashWidgetFramework.dll` aus WigiDash Manager, die G.SKILL gehört
-und hier nicht liegt.
+## Workflow und Release
+
+[`.github/workflows/build.yml`](../.github/workflows/build.yml) baut und prüft jeden Stand von `main` und jeden Pull Request.
+`WigiDashWidgetFramework.dll` übersetzt es dafür aus dem
+[Quelltext von ElmorLabs](https://github.com/ElmorLabs-WigiDash/WigiDashWidgetFramework) (fester Commit). Sie dient nur zum
+Bauen und ist nicht im Download; das Widget nutzt die DLL aus WigiDash Manager.
+
+Ein Release:
+
+1. `Version` in `src/FgwtCockpit.Widget/FgwtCockpit.Widget.csproj` erhöhen und in `CHANGELOG.md` einen Abschnitt `## x.y.z` schreiben.
+2. Nach `main` bringen, dann `git tag vx.y.z` und `git push origin vx.y.z`.
+
+Der Workflow prüft, ob Tag und Version zusammenpassen, und veröffentlicht die ZIP-Datei mit dem Abschnitt aus dem Changelog.
 
 ## Erzeugte Dateien
 
