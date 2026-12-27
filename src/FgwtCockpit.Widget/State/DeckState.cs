@@ -209,8 +209,11 @@ internal sealed class DeckState(Layout layout)
         if (isAll)
             Values.Clear();
 
-        foreach (var value in values ?? [with(StringComparer.Ordinal)])
-            Values[value.Key] = value.Value;
+        if (values is not null)
+        {
+            foreach (var value in values)
+                Values[value.Key] = value.Value;
+        }
 
         foreach (var cell in Page.Cells)
         {
