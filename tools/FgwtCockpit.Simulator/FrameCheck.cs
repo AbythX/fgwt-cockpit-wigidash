@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Connection;
 using FgwtCockpit.Widget.Drawing;
@@ -23,6 +24,34 @@ internal static class FrameCheck
         CheckNames(report);
         Measure();
     }
+
+    /// <summary>Reads a recorded frame: each of its values must be one the editor offers, of the type it says.</summary>
+    /// <param name="file">A JSON object with the frame as <c>frame</c>, as in <c>deck.frame</c>.</param>
+    /// <returns>The exit code.</returns>
+    public static int Read(string file)
+    {
+        var report = new Report();
+        var values = JsonText.Read(File.ReadAllText(file)).Object("frame") is { } frame ? FrameValues.Of(frame) : [];
+        string[] unknown = [.. values.Keys.Where(name => Catalog.Value(name) is null)];
+        string[] different = [.. values.Where(value => Catalog.Value(value.Key) is { } known && !IsOfType(value.Value, known)).Select(value => value.Key)];
+
+        foreach (var value in values)
+            Report.Info($"{value.Key} = {ValueText.Of(value.Value, value.Key)}");
+
+        report.Verify($"{values.Count} values", values.Count > 0);
+        report.Verify("the editor offers all of them " + string.Join(", ", unknown), unknown.Length == 0);
+        report.Verify("they are of the type it says " + string.Join(", ", different), different.Length == 0);
+
+        return report.Finish();
+    }
+
+    private static bool IsOfType(object? value, CatalogValue known) => known.Type switch
+    {
+        "number" => JsonRead.Number(value) is not null,
+        "boolean" => value is bool,
+        "state" => known.States.Contains(value as string, StringComparer.Ordinal),
+        _ => value is string,
+    };
 
     private static DeckState State(string cells) =>
         new(new Layout(JsonText.Read($$"""{"version":1,"pages":[{"id":"p","name":"P","cols":4,"rows":4,"cells":[{{cells}}]}]}""")!));

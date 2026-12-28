@@ -25,6 +25,7 @@ FgwtCockpit.Simulator.exe editor <Bildordner>
   Umgebungsvariable prüft mit größerer Schrift.
 - `editor` bedient das echte Editorfenster außerhalb des Bildschirms. Ist WigiDash Manager im
   Standardordner installiert, prüft es mit dessen Aussehen.
+- `frame <Datei>` liest eine aufgezeichnete Telemetrie (`{"frame": …}`) und vergleicht sie mit dem, was der Editor anbietet.
 - `live <DLL> <Bildordner>` verbindet das Widget mit der laufenden Companion App. Mit `tap` am Ende drückt es einmal
   „Fahrwerk“; läuft das Spiel, kommt das dort an.
 - `serve` spielt die Companion App mit erfundenen Werten, um das Widget auf dem Gerät auszuprobieren.
