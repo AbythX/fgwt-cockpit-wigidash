@@ -20,10 +20,11 @@ von G.SKILL unterstützt oder empfohlen.
 
 ## Stand
 
-- **Die veröffentlichte FGWT Companion App (geprüft: 26.12.14) kann sich noch nicht mit dem Widget verbinden.** Die
-  Gegenseite ist entwickelt, aber noch nicht erschienen. Bis dahin zeigt das Widget „Offline“; der Editor funktioniert.
-- Mit einer Entwicklungsversion der Companion App hat Star Citizen am 27.12.2026 Knopfdrücke vom WigiDash angenommen. Die
-  Live-Werte im laufenden Spiel werden noch geprüft.
+- **Das Widget braucht die FGWT Companion App ab Version 26.12.16.** Ältere Versionen können sich nicht mit ihm verbinden;
+  das Widget zeigt dann „Offline“.
+- Im laufenden Spiel bestätigt (28.12.2026, Widget 0.3.0): die Verbindung und der automatische Wechsel zwischen „Schiff“ und
+  „Zu Fuß“. Knopfdrücke hat Star Citizen am 27.12.2026 mit einer Entwicklungsversion der Companion App angenommen. Nicht
+  jeder Live-Wert und jede Aktion ist einzeln geprüft.
 
 ## Funktionen
 
@@ -31,6 +32,7 @@ von G.SKILL unterstützt oder empfohlen.
 - Knöpfe lösen Spielaktionen oder Tasten aus und zeigen, was daraus wurde: angenommen, bestätigt oder abgelehnt
 - Knöpfe leuchten nach Telemetriewerten und können dann etwas anderes auslösen
 - Editor mit Vorschau; das Layout hat dasselbe Format wie auf der FGWT-Webseite und lässt sich dort im- und exportieren
+- Wechselt von selbst zwischen den Tabs für Schiff und zu Fuß
 - Schriftgröße von 85 bis 150 %
 
 ![Der Editor](docs/bilder/editor.png)
@@ -38,8 +40,7 @@ von G.SKILL unterstützt oder empfohlen.
 ## Voraussetzungen
 
 - Windows mit G.SKILL WigiDash und WigiDash Manager (geprüft mit 1.2.9519)
-- Die [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) auf demselben PC, in einer Version, die sich mit
-  dem Widget verbinden kann (siehe [Stand](#stand))
+- Die [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) auf demselben PC, ab Version 26.12.16
 
 ## Installieren
 
@@ -104,7 +105,7 @@ In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben ste
 - **Das Widget fehlt in WigiDash Manager:** meist wurde die ZIP-Datei nicht zugelassen. Rechtsklick auf die DLL im
   Widget-Ordner → **Eigenschaften** → **Zulassen**, dann WigiDash Manager neu starten. Der Ordner muss direkt unter
   `Widgets` liegen.
-- **„Offline“:** läuft die Companion App, ist **Mein Cockpit** eingeschaltet, und kann ihre Version das schon?
+- **„Offline“:** läuft die Companion App, ist **Mein Cockpit** eingeschaltet, und ist es Version 26.12.16 oder neuer?
 - **„Tasten aus“:** Tasten in der Companion App erlauben.
 - **Überall „—“:** **Telemetrie** einschalten; viele Werte gibt es nur im Schiff.
 
