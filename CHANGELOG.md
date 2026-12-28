@@ -1,15 +1,23 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.4.0
 
 - Der Editor bietet alle Telemetriewerte des Spiels an, zum Beispiel VTOL, G-Kraft, Energie, einzelne Waffen, Bildrate und
-  Ping. Braucht eine Companion App, die die ganze Telemetrie an das Widget sendet; mit älteren bleiben diese Werte leer.
+  Ping.
 - Neuer Wert `telemetry.lightAmplification`: ob LAMP (Restlichtverstärker) an ist, im Schiff und im Geschützturm. Knöpfe mit
-  den LAMP-Aktionen zeigen ihn von selbst.
+  den LAMP-Aktionen zeigen ihn von selbst. Eingeschaltet im Spiel noch nicht geprüft.
 - Ob eine Aktion gehalten werden kann, kommt vom Spiel, wenn die Companion App es mitsendet.
 - Werte und Aktionen sind im Editor sortiert; die Listen der Werte haben einen Filter.
 
+> **Wichtig:** Die neuen Telemetriewerte, auch LAMP, und die Angabe zum Halten brauchen eine neuere FGWT Companion App als
+> 26.12.16. Diese Version ist noch nicht veröffentlicht; bis dahin bleiben die neuen Werte leer. Alles andere funktioniert
+> wie bisher ab Version 26.12.16.
+
 **Hinweis:** Layouts mit den neuen, langen Wertnamen (`telemetry.vehicle.state…`) nimmt die FGWT-Webseite noch nicht an.
+
+**Installieren:** `FGWT-Cockpit-WigiDash-0.4.0.zip` unten herunterladen und der
+[Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren
+Eigenschaften „Zulassen“. Bei einem Update WigiDash Manager vorher ganz beenden und die alte DLL ersetzen.
 
 ## 0.3.0
 
