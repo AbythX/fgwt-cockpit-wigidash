@@ -5,6 +5,8 @@
 - Das Cockpit wechselt von selbst zum Tab „Schiff“, wenn man sich setzt, und zu „Zu Fuß“, wenn man aufsteht. Andere Tabs oder
   „Nicht wechseln“ stehen in den Einstellungen des Widgets. Braucht Telemetrie.
 
+**Voraussetzung:** FGWT Companion App ab Version 26.12.16. Mit älteren Versionen zeigt das Widget „Offline“.
+
 **Installieren:** `FGWT-Cockpit-WigiDash-0.3.0.zip` unten herunterladen und der
 [Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren
 Eigenschaften „Zulassen“. Bei einem Update WigiDash Manager vorher ganz beenden und die alte DLL ersetzen.
