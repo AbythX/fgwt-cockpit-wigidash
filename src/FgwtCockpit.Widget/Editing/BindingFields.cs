@@ -1,5 +1,6 @@
 using System.Globalization;
 using FgwtCockpit.Widget.Catalogs;
+using FgwtCockpit.Widget.Drawing;
 using FgwtCockpit.Widget.Json;
 
 namespace FgwtCockpit.Widget.Editing;
@@ -13,7 +14,7 @@ internal sealed class BindingFields(LayoutEditor editor, FieldList fields)
     {
         var binding = cell.Object("binding");
         string name = binding.Text("value") ?? "";
-        fields.Choice("binding", "binding", Options.Values(now, name).Prepend(Options.None), name, editor.Bind);
+        fields.SearchableChoice("binding", "binding", Options.Values(now, name).Prepend(Options.None), name, editor.Bind);
 
         if (binding is null)
             return;
@@ -24,17 +25,18 @@ internal sealed class BindingFields(LayoutEditor editor, FieldList fields)
         fields.Choice("op", "op", Options.Texts(isNumber ? Catalog.Ops : Catalog.Ops.Take(4)), op, value => editor.SetBinding("op", value));
 
         if (op is not ("truthy" or "falsy"))
-            ShowCompare(binding.Get("compare"), known, isNumber);
+            ShowCompare(name, binding.Get("compare"), known, isNumber);
 
         fields.Choice("glow", "glow", Options.Texts(Catalog.Colors), binding.Text("color") ?? "primary", value => editor.SetBinding("color", value));
     }
 
-    private void ShowCompare(object? compare, CatalogValue? known, bool isNumber)
+    private void ShowCompare(string name, object? compare, CatalogValue? known, bool isNumber)
     {
         if (known is { States.Count: > 0 })
         {
             var states = compare is string state ? known.States.Concat([state]) : known.States;
-            fields.Choice("compare", "compare", Options.Texts(states.Distinct(StringComparer.Ordinal)), compare as string, value => editor.SetBinding("compare", value));
+            var options = states.Distinct(StringComparer.Ordinal).Select(state => (state, ValueText.Of(state, name)));
+            fields.Choice("compare", "compare", options, compare as string, value => editor.SetBinding("compare", value));
         }
         else if (known?.Type == "boolean")
         {

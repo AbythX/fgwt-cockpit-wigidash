@@ -13,6 +13,7 @@ internal sealed class FakeCompanion : IDisposable
     [
         "v_deploy_landing_system", "v_retract_landing_system", "v_lights_on", "v_lights_off", "v_atc_request", "v_flightready",
         "v_master_mode_set_scm", "v_master_mode_set_nav", "v_open_all_doors", "v_close_all_doors", "v_toggle_all_doors", "v_toggle_qdrive_engagement",
+        "v_light_amplification_toggle",
     ];
 
     /// <summary>What an action does to the invented values.</summary>
@@ -25,6 +26,8 @@ internal sealed class FakeCompanion : IDisposable
         ["v_open_all_doors"] = ("telemetry.doorsOpen", true),
         ["v_close_all_doors"] = ("telemetry.doorsOpen", false),
     };
+
+    private static readonly string[] Holdable = ["v_toggle_qdrive_engagement"];
 
     private readonly string _name;
 
@@ -89,6 +92,9 @@ internal sealed class FakeCompanion : IDisposable
 
     public bool HasHello => _received.Any(message => (string?)message["type"] == "deck.hello");
 
+    /// <summary>Gets a value indicating whether the widget asked for whole frames.</summary>
+    public bool WantsFrames => _received.Any(message => (string?)message["type"] == "deck.hello" && message.TryGetValue("frame", out object? wants) && wants is true);
+
     public static string? ActionOf(JsonObject press) =>
         press["input"] is JsonObject input && input.TryGetValue("action", out object? action) ? action as string : null;
 
@@ -97,6 +103,19 @@ internal sealed class FakeCompanion : IDisposable
         Values[name] = value;
         Send(new { type = "deck.values", values = new JsonObject(StringComparer.Ordinal) { [name] = value } });
     }
+
+    /// <summary>Sends a whole telemetry frame with night vision on or off, and a frame rate that no page of the starter layout shows.</summary>
+    public void SendFrame(bool isLampOn, double fps) => Send(new
+    {
+        type = "deck.frame",
+        at = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+        frame = new
+        {
+            vehicle = new { state = new { type = "VEHICLE_TYPE_SPACESHIP", flight = new { settings = new { flight_light_amplification = isLampOn } } } },
+            weapons = new { weapons = new[] { new { name = "Erfundene Waffe", ready_to_fire = true } } },
+            game = new { debug = new { fps } },
+        },
+    });
 
     /// <inheritdoc />
     public void Dispose()
@@ -154,7 +173,11 @@ internal sealed class FakeCompanion : IDisposable
         switch (message["type"])
         {
             case "deck.hello":
-                Send(new { type = "deck.ready", companion = new { connected = true, capabilities = new { actions = Actions, keys = true, game = "focused" } }, values = Values });
+                Send(new { type = "deck.ready", companion = new { connected = true, capabilities = new { actions = Actions, holdable = Holdable, keys = true, game = "focused" } }, values = Values });
+
+                if (WantsFrames)
+                    SendFrame(isLampOn: false, fps: 60);
+
                 break;
 
             case "deck.press":

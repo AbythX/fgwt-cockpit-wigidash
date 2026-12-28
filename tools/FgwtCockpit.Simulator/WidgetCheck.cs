@@ -49,6 +49,7 @@ internal sealed class WidgetCheck : IDisposable
         _report.Verify("picture has the panel's size", _widget.PictureSize == _widget.Size.ToSize());
         _widget.Save("1-ship");
 
+        CheckFrames();
         CheckPresses();
         CheckRefusals();
         CheckPages();
@@ -89,6 +90,24 @@ internal sealed class WidgetCheck : IDisposable
                 .Select(match => match.Groups["name"].Value).Where(name => !icons.ContainsKey(name)).Distinct(StringComparer.Ordinal),
         ];
         _report.Verify("has every icon of the starter layout " + string.Join(", ", missing), missing.Length == 0);
+    }
+
+    /// <summary>Page "ship" shows nothing that only a frame has.</summary>
+    private void CheckFrames()
+    {
+        _report.Verify("asks for whole telemetry frames", _companion.WantsFrames);
+        int before = _widget.Frames;
+
+        for (int i = 0; i < 10; i++)
+        {
+            _companion.SendFrame(isLampOn: i % 2 == 0, fps: i);
+            Thread.Sleep(50);
+        }
+
+        Thread.Sleep(300);
+        _report.Verify("frames without a value of the page: draws nothing", _widget.Frames == before);
+        _companion.Set("telemetry.speed", 215);
+        _report.Verify("a value of the page after them: draws", Report.Until(() => _widget.Frames > before));
     }
 
     /// <summary>Page "ship" is 8 x 5; its buttons are in rows 3 and 4.</summary>

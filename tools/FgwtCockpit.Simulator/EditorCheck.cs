@@ -88,6 +88,7 @@ internal sealed class EditorCheck : IDisposable
     {
         _report.Verify("connected", Report.Until(() => _instance.Live().IsOnline, 6000));
         _report.Verify("starter layout is valid", LayoutRules.ProblemsOf(Catalog.Starter()).Count == 0);
+        FrameCheck.Run(_report);
         SettingsCheck.Run(_instance, _report, _folder);
 
         using (var editor = new EditorDriver(_instance))
@@ -143,6 +144,9 @@ internal sealed class EditorCheck : IDisposable
     {
         var values = editor.Options("binding");
         _report.Verify("values: the catalog and what the Companion sends besides", values.Contains("telemetry.lights") && values.Contains("custom.example"));
+        _report.Verify(
+            "values: the frame's, those that come and those that do not",
+            values.Contains("telemetry.lightAmplification") && values.Contains("telemetry.game.debug.fps") && values.Contains("telemetry.actor.state.crime_stat"));
         string[] named = [.. values.Where(name => name.Length > 0)];
         _report.Verify("values are sorted by name", named.SequenceEqual(named.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)));
         editor.Pick("binding", "telemetry.lights");
@@ -193,6 +197,13 @@ internal sealed class EditorCheck : IDisposable
         editor.Type("compare", "20");
         editor.Pick("glow", "red");
         editor.Picture(Path.Combine(_folder, "editor-value.png"));
+        const string VehicleType = "telemetry.vehicle.state.type";
+        editor.Pick("value", VehicleType);
+        editor.Pick("binding", VehicleType);
+        editor.Pick("op", "eq");
+        editor.Pick("compare", "VEHICLE_TYPE_SPACESHIP");
+        editor.Picture(Path.Combine(_folder, "editor-frame.png"));
+        _report.Verify("a value of the frame can be shown and compared", LayoutRules.ProblemsOf(editor.Editor.Draft).Count == 0);
         editor.Click("copy");
         _report.Verify("copies into a free place", editor.Editor.Cells.Length == 4);
         editor.Click("delete");

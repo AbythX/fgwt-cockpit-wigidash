@@ -59,6 +59,11 @@ Copyright Cloud Imperium Games. This product includes material developed by Clou
 - Used in: `src/FgwtCockpit.Widget/Resources/actions.json` (193 actions)
 - Changes: converted from TOML to JSON by `tools/generate-actions.mjs`; name, category and holdability kept, comments left
   out. The widget does not offer the actions it blocks (self destruct, eject, emergency exit, jettison).
+- Source: the same repository, `api.proto` and `types.proto` in
+  `crates/sc-telemetry-proto/proto/sc/game/telemetry/v1`, commit `8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b` of 2026-12-18
+- Used in: `src/FgwtCockpit.Widget/Resources/frame.json` (180 values)
+- Changes: converted to a JSON list by `tools/generate-frame.mjs`; paths, types and names of states kept, comments, the
+  frame's header and its events left out.
 - Licence and notice, unchanged: `third-party/stardeck/LICENSE`, `third-party/stardeck/NOTICE`
 
 Only that data was taken over; no StarDeck code, artwork, icons or fonts. The NOTICE is StarDeck's own and also names parts

@@ -49,8 +49,12 @@ internal static class Actions
     public static bool IsAllowed(string? action) =>
         action is not null && NamePattern.IsMatch(action) && !BlockedPrefixes.Any(prefix => action.StartsWith(prefix, StringComparison.Ordinal));
 
-    /// <summary>Whether the game takes a hold time for an action; one the list does not have is left to the game.</summary>
-    public static bool IsHoldable(string? action) => Find(action)?.IsHoldable != false;
+    /// <summary>Whether the game takes a hold time for an action.</summary>
+    /// <param name="action">The action; null for keys, which can always be held.</param>
+    /// <param name="holdable">Those the game says it takes one for; null when the Companion does not tell. Then the published list counts, and an action it does not have is left to the game.</param>
+    /// <returns>Whether it does.</returns>
+    public static bool IsHoldable(string? action, ICollection<string>? holdable) =>
+        action is null || (holdable?.Contains(action) ?? Find(action)?.IsHoldable != false);
 
     /// <summary>An action as the editor's list shows it: its group, its German name if it has one, its name.</summary>
     public static string Describe(string action)

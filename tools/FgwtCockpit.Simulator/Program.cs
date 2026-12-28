@@ -8,6 +8,7 @@ internal static class Program
     private const string Usage = """
         check <widget.dll> <picture folder>        loads the widget like WigiDash Manager and checks it against the fake Companion
         editor <picture folder>                    drives the editor window and checks what it saves
+        frame <frame.json>                         reads a recorded telemetry frame and compares it with what the editor offers
         serve                                      the fake Companion on the real pipe name, to try the widget on the device
         live <widget.dll> <picture folder> [tap]   the widget with the running Companion app; "tap" presses "Fahrwerk ausfahren" once
         """;
@@ -28,6 +29,9 @@ internal static class Program
 
             case ("editor", 2):
                 return EditorCheck.Run(paths[0]);
+
+            case ("frame", 2):
+                return FrameCheck.Read(paths[0]);
 
             case ("live", 3 or 4):
                 return LiveCheck.Run(paths[0], paths[1], args.Contains("tap", StringComparer.Ordinal));

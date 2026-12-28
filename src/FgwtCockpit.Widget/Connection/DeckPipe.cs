@@ -110,7 +110,7 @@ internal sealed class DeckPipe : IDisposable
         try
         {
             _connected(true);
-            TrySend(new(StringComparer.Ordinal) { ["type"] = "deck.hello", ["role"] = "panel", ["device"] = "WigiDash", ["protocol"] = 1 });
+            TrySend(new(StringComparer.Ordinal) { ["type"] = "deck.hello", ["role"] = "panel", ["device"] = "WigiDash", ["protocol"] = 1, ["frame"] = true });
             Read(pipe);
         }
         finally

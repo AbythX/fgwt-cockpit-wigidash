@@ -22,6 +22,10 @@ von G.SKILL unterstützt oder empfohlen.
 
 - **Das Widget braucht die FGWT Companion App ab Version 26.12.16.** Ältere Versionen können sich nicht mit ihm verbinden;
   das Widget zeigt dann „Offline“.
+- **Die ganze Telemetrie und LAMP (ab Widget 0.4.0) brauchen eine neuere Companion App als 26.12.16.** Sie ist noch nicht
+  veröffentlicht; bis dahin bleiben diese Werte leer. Mit einer Entwicklungsversion kamen die Werte von Schiff, Turm, Waffen
+  und Spieler am 28.12.2026 aus dem laufenden Spiel an. LAMP war dabei nie eingeschaltet, und Force-Feedback-Werte sendete
+  das Spiel nicht.
 - Im laufenden Spiel bestätigt (28.12.2026, Widget 0.3.0): die Verbindung und der automatische Wechsel zwischen „Schiff“ und
   „Zu Fuß“. Knopfdrücke hat Star Citizen am 27.12.2026 mit einer Entwicklungsversion der Companion App angenommen. Nicht
   jeder Live-Wert und jede Aktion ist einzeln geprüft.
@@ -97,6 +101,9 @@ In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben ste
 - **Automatisch wechseln** in den Einstellungen des Widgets legt fest, welcher Tab im Schiff und welcher zu Fuß erscheint.
   Gewechselt wird nur beim Hinsetzen und Aufstehen; ein selbst gewählter Tab bleibt bis dahin. Als „im Schiff“ zählt jeder
   Sitz, den das Spiel meldet. Braucht **Telemetrie**.
+- Die Listen der Live-Werte enthalten auch die ganze Telemetrie des Spiels, mit den Namen des Spiels
+  (`telemetry.vehicle.state…`). Das Feld **Filter** darunter sucht darin. Diese Werte brauchen eine neuere Companion
+  App als 26.12.16, sonst bleiben sie leer.
 - Läuft das Spiel, bietet der Editor die Aktionen an, die es selbst meldet, sonst
   [die Liste aus StarDeck](#woher-die-spielaktionen-kommen).
 
@@ -117,6 +124,7 @@ Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), 
 - WigiDash meldet nur fertige Berührungen. Ein Halten-Knopf hält die Eingabe deshalb 1 Sekunde; eine andere Dauer geht über
   „Tippen“ mit Haltedauer, sofern das Spiel sie für die Aktion annimmt.
 - „Körper“ zeigt „Keine Daten“: Diese Werte gibt es nur auf der Webseite.
+- Layouts mit den langen Wertnamen der ganzen Telemetrie nimmt die FGWT-Webseite noch nicht an.
 - „Auftrag“ füllt sich erst mit der nächsten Änderung, wenn das Spiel die Angaben schon vor dem Verbinden gesendet hat.
 - Selbstzerstörung, Schleudersitz, Notausstieg und Abwerfen sind gesperrt.
 - Ein Druck ist eine Aktion: keine Makros, keine Wiederholungen, nichts läuft von selbst.

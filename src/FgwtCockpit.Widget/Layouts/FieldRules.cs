@@ -3,14 +3,15 @@ using FgwtCockpit.Widget.Catalogs;
 
 namespace FgwtCockpit.Widget.Layouts;
 
-/// <summary>What single fields of a layout may hold, as the website's schema has it.</summary>
+/// <summary>What single fields of a layout may hold, as the website's schema has it; only names of values may be longer.</summary>
 internal static class FieldRules
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(1);
 
     private static readonly Regex Icon = new(@"\A[A-Za-z0-9]{1,40}\z", RegexOptions.CultureInvariant, Patience);
 
-    private static readonly Regex ValueName = new(@"\A[a-z][a-zA-Z0-9]{0,31}(\.[a-zA-Z][a-zA-Z0-9]{0,31}){1,3}\z", RegexOptions.CultureInvariant, Patience);
+    /// <summary>Wider than the website's: the fields of the telemetry frame have underscores, list places and longer paths.</summary>
+    private static readonly Regex ValueName = new(@"\A[a-z][a-zA-Z0-9]{0,31}(\.[a-zA-Z0-9][a-zA-Z0-9_]{0,63}){1,15}\z", RegexOptions.CultureInvariant, Patience);
 
     public static bool IsId(object? value) => value is string { Length: >= 1 and <= 40 };
 
