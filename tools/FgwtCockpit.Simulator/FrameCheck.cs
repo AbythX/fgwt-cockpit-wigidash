@@ -126,6 +126,8 @@ internal static class FrameCheck
         report.Verify("hold: an older app, the published list counts", !Holds(0, ""));
         report.Verify("hold: what the game says counts", Holds(0, """ "holdable":["v_open_all_doors"], """));
         report.Verify("hold: none can be held, keys still can", !Holds(0, """ "holdable":[], """) && Holds(1, """ "holdable":[], """));
+        Take(state, """{"type":"deck.companion","connected":true,"capabilities":{"actions":[],"holdable":[],"keys":true,"game":"stopped"}}""");
+        report.Verify("hold: the game does not run, the published list counts", Actions.IsHoldable("v_invoke_ping", state.Holdable) && !Actions.IsHoldable("v_open_all_doors", state.Holdable));
     }
 
     private static void CheckNames(Report report)

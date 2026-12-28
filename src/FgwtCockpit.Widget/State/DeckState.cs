@@ -211,7 +211,9 @@ internal sealed class DeckState(Layout layout)
         _actions.Clear();
         _actions.UnionWith(capabilities.List("actions").OfType<string>());
 
-        Holdable = capabilities.Get("holdable") is object?[] holdable ? new HashSet<string>(holdable.OfType<string>(), StringComparer.Ordinal) : null;
+
+        // While the game does not run both lists are empty: that says nothing about what can be held.
+        Holdable = _actions.Count > 0 && capabilities.Get("holdable") is object?[] holdable ? new HashSet<string>(holdable.OfType<string>(), StringComparer.Ordinal) : null;
 
         if (IsCompanionConnected)
             return;
