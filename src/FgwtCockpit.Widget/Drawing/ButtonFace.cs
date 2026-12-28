@@ -51,7 +51,7 @@ internal sealed class ButtonFace(Canvas canvas)
         if (state.StateNameOf(cell) is { } name)
             return (ValueText.Of(state.Value(name), name), Palette.Soft);
 
-        bool holds = cell.IsHold && Actions.IsHoldable(cell.Action);
+        bool holds = cell.IsHold && Actions.IsHoldable(cell.Action, state.Holdable);
 
         return holds ? ("Hält " + ValueText.Seconds(cell.HoldMs ?? DefaultHoldMs), Palette.Amber) : ("", Palette.Muted);
     }

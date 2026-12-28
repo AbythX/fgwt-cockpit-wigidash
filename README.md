@@ -97,6 +97,9 @@ In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben ste
 - **Automatisch wechseln** in den Einstellungen des Widgets legt fest, welcher Tab im Schiff und welcher zu Fuß erscheint.
   Gewechselt wird nur beim Hinsetzen und Aufstehen; ein selbst gewählter Tab bleibt bis dahin. Als „im Schiff“ zählt jeder
   Sitz, den das Spiel meldet. Braucht **Telemetrie**.
+- Die Listen der Live-Werte enthalten auch die ganze Telemetrie des Spiels, mit den Namen des Spiels
+  (`telemetry.vehicle.state…`). Das Feld **Filter** darunter sucht darin. Diese Werte brauchen eine Companion App, die sie
+  sendet, sonst bleiben sie leer.
 - Läuft das Spiel, bietet der Editor die Aktionen an, die es selbst meldet, sonst
   [die Liste aus StarDeck](#woher-die-spielaktionen-kommen).
 
@@ -117,6 +120,7 @@ Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), 
 - WigiDash meldet nur fertige Berührungen. Ein Halten-Knopf hält die Eingabe deshalb 1 Sekunde; eine andere Dauer geht über
   „Tippen“ mit Haltedauer, sofern das Spiel sie für die Aktion annimmt.
 - „Körper“ zeigt „Keine Daten“: Diese Werte gibt es nur auf der Webseite.
+- Layouts mit den langen Wertnamen der ganzen Telemetrie nimmt die FGWT-Webseite noch nicht an.
 - „Auftrag“ füllt sich erst mit der nächsten Änderung, wenn das Spiel die Angaben schon vor dem Verbinden gesendet hat.
 - Selbstzerstörung, Schleudersitz, Notausstieg und Abwerfen sind gesperrt.
 - Ein Druck ist eine Aktion: keine Makros, keine Wiederholungen, nichts läuft von selbst.

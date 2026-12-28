@@ -23,6 +23,12 @@ internal static class ValueText
         ["navigation"] = Catalog.T("navigation"),
         ["stealth"] = Catalog.T("stealth"),
         ["idle"] = Catalog.T("idle"),
+        ["opened"] = Catalog.T("open"),
+        ["closed"] = Catalog.T("closed"),
+        ["locked"] = "Verriegelt",
+        ["unlocked"] = "Entriegelt",
+        ["off"] = Catalog.T("off"),
+        ["unspecified"] = "Unbekannt",
     };
 
     /// <summary>A value in words.</summary>
@@ -41,6 +47,10 @@ internal static class ValueText
             return Of(number, digits: 2);
 
         string text = value.ToString();
+
+        // The frame has the game's own names: VEHICLE_MASTER_MODE_SCM is "scm".
+        if (Catalog.Value(name)?.StatePrefix is { Length: > 0 } prefix && text.StartsWith(prefix, StringComparison.Ordinal))
+            text = text.Substring(prefix.Length).ToLowerInvariant();
 
         return States.TryGetValue(text, out string state) ? state : text.Replace('_', ' ');
     }

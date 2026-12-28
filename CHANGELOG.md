@@ -1,5 +1,16 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Der Editor bietet alle Telemetriewerte des Spiels an, zum Beispiel VTOL, G-Kraft, Energie, einzelne Waffen, Bildrate und
+  Ping. Braucht eine Companion App, die die ganze Telemetrie an das Widget sendet; mit älteren bleiben diese Werte leer.
+- Neuer Wert `telemetry.lightAmplification`: ob LAMP (Restlichtverstärker) an ist, im Schiff und im Geschützturm. Knöpfe mit
+  den LAMP-Aktionen zeigen ihn von selbst.
+- Ob eine Aktion gehalten werden kann, kommt vom Spiel, wenn die Companion App es mitsendet.
+- Werte und Aktionen sind im Editor sortiert; die Listen der Werte haben einen Filter.
+
+**Hinweis:** Layouts mit den neuen, langen Wertnamen (`telemetry.vehicle.state…`) nimmt die FGWT-Webseite noch nicht an.
+
 ## 0.3.0
 
 - Das Cockpit wechselt von selbst zum Tab „Schiff“, wenn man sich setzt, und zu „Zu Fuß“, wenn man aufsteht. Andere Tabs oder

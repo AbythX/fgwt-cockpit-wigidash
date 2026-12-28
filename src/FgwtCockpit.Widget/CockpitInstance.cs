@@ -158,7 +158,7 @@ public sealed class CockpitInstance : IWidgetInstance
     internal LiveView Live()
     {
         lock (_gate)
-            return new LiveView(_state.IsOnline, _state.Actions, new JsonObject(_state.Values, StringComparer.Ordinal));
+            return new LiveView(_state.IsOnline, _state.Actions, _state.Holdable, new JsonObject(_state.Values, StringComparer.Ordinal));
     }
 
     /// <summary>Keeps the layout with the WigiDash profile and shows it at once.</summary>

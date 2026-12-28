@@ -30,7 +30,7 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
                 break;
 
             case "value":
-                fields.Choice("value", "value", Options.Values(now, cell.Text("value")), cell.Text("value"), editor.SetValue);
+                fields.SearchableChoice("value", "value", Options.Values(now, cell.Text("value")), cell.Text("value"), editor.SetValue);
                 fields.Input("unit", "unit", cell.Text("unit"), 12, text => editor.SetCell("unit", Options.TextOrNone(text)));
                 new BindingFields(editor, fields).Show(cell, now);
                 break;
@@ -55,10 +55,10 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
 
     private void ShowButton(JsonObject cell, LiveView now)
     {
-        fields.Choice(
+        fields.SearchableChoice(
             "state", "state", Options.Values(now, cell.Text("state")).Prepend(Options.None), cell.Text("state") ?? "", value => editor.SetCell("state", Options.TextOrNone(value)));
         _inputs.Show("input", cell.Object("input"), now);
-        ShowMode(cell);
+        ShowMode(cell, now);
         new BindingFields(editor, fields).Show(cell, now);
 
         if (cell.Object("binding") is null)
@@ -68,7 +68,7 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
         _inputs.Show("activeInput", cell.Object("activeInput"), now);
     }
 
-    private void ShowMode(JsonObject cell)
+    private void ShowMode(JsonObject cell, LiveView now)
     {
         string? mode = cell.Text("mode");
         var input = cell.Object("input");
@@ -77,7 +77,7 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
         if (mode == "tap")
             fields.Input("holdMs", "duration", Convert.ToString(cell.Get("holdMs"), CultureInfo.InvariantCulture), 4, SetHoldTime);
 
-        if (input.Text("kind") == "action" && !Actions.IsHoldable(input.Text("action")))
+        if (input.Text("kind") == "action" && !Actions.IsHoldable(input.Text("action"), now.Holdable))
             fields.Note("Das Spiel nimmt für diese Aktion keine Haltedauer an; ein Tipp löst sie einmal aus.");
         else if (mode == "hold")
             fields.Note("Auf dem WigiDash hält ein Tipp die Eingabe 1 Sekunde. Für eine andere Dauer: „Tippen“ mit Haltedauer.");

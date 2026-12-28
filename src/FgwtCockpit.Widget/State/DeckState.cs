@@ -18,6 +18,12 @@ internal sealed class DeckState(Layout layout)
 
     private readonly Dictionary<string, Feedback> _feedback = [with(StringComparer.Ordinal)];
 
+    /// <summary>The values the app names itself.</summary>
+    private readonly JsonObject _named = [with(StringComparer.Ordinal)];
+
+    /// <summary>The values of the latest telemetry frame.</summary>
+    private JsonObject _frame = [with(StringComparer.Ordinal)];
+
     private bool _isKeysOn;
 
     private bool _hasCapabilities;
@@ -37,10 +43,14 @@ internal sealed class DeckState(Layout layout)
     /// <summary>Gets where the game stands: <c>stopped</c>, <c>running</c> or <c>focused</c>.</summary>
     public string? Game { get; private set; }
 
+    /// <summary>Gets all values by name: those the app names itself and those of the telemetry frame.</summary>
     public Dictionary<string, object?> Values { get; } = [with(StringComparer.Ordinal)];
 
     /// <summary>Gets the actions the game offers now; null while the app did not say.</summary>
     public IReadOnlyList<string>? Actions => _hasCapabilities ? [.. _actions.OrderBy(name => name, StringComparer.Ordinal)] : null;
+
+    /// <summary>Gets or sets the actions that take a hold time; null when the app does not tell.</summary>
+    public ICollection<string>? Holdable { get; set; }
 
     /// <summary>Gets or sets the size of the text, 1 as designed.</summary>
     public float TextScale { get; set; } = 1;
@@ -123,13 +133,14 @@ internal sealed class DeckState(Layout layout)
         IsPipeConnected = isConnected;
         IsCompanionConnected = _isKeysOn = _hasCapabilities = false;
         Game = null;
+        Holdable = null;
         _actions.Clear();
-        Values.Clear();
+        ClearValues();
         _feedback.Clear();
     }
 
     /// <summary>Takes a message of the app.</summary>
-    /// <returns>Whether it was one the widget knows.</returns>
+    /// <returns>Whether the picture may look different now.</returns>
     public bool Take(JsonObject message)
     {
         switch (message.Text("type"))
@@ -146,6 +157,9 @@ internal sealed class DeckState(Layout layout)
             case "deck.values":
                 TakeValues(message.Object("values"), message.Flag("full"));
                 return true;
+
+            case "deck.frame":
+                return message.Object("frame") is { } frame && TakeFrame(frame);
 
             case "deck.result":
                 TakeResult(message);
@@ -197,23 +211,57 @@ internal sealed class DeckState(Layout layout)
         _actions.Clear();
         _actions.UnionWith(capabilities.List("actions").OfType<string>());
 
+        Holdable = capabilities.Get("holdable") is object?[] holdable ? new HashSet<string>(holdable.OfType<string>(), StringComparer.Ordinal) : null;
+
         if (IsCompanionConnected)
             return;
 
-        Values.Clear();
+        ClearValues();
         _feedback.Clear();
     }
 
     private void TakeValues(JsonObject? values, bool isAll)
     {
         if (isAll)
-            Values.Clear();
+            _named.Clear();
 
         if (values is not null)
         {
             foreach (var value in values)
-                Values[value.Key] = value.Value;
+                _named[value.Key] = value.Value;
         }
+
+        ShowValues();
+    }
+
+    /// <summary>Takes a whole frame; it replaces the one before.</summary>
+    /// <returns>Whether the page shows any of what changed: most of a frame is on no page.</returns>
+    private bool TakeFrame(JsonObject frame)
+    {
+        object?[] before = ValuesOnPage();
+        _frame = FrameValues.Of(frame);
+        ShowValues();
+
+        return !before.SequenceEqual(ValuesOnPage());
+    }
+
+    private object?[] ValuesOnPage() =>
+        [.. Page.Cells.SelectMany(cell => new[] { cell.Value, cell.State, cell.Binding?.Value, ActionStates.Of(cell.Action) }).Select(Value)];
+
+    private void ClearValues()
+    {
+        _named.Clear();
+        _frame.Clear();
+        Values.Clear();
+    }
+
+    /// <summary>Puts the values together, the app's own names first, and confirms the taps they show the effect of.</summary>
+    private void ShowValues()
+    {
+        Values.Clear();
+
+        foreach (var value in _frame.Concat(_named))
+            Values[value.Key] = value.Value;
 
         foreach (var cell in Page.Cells)
         {

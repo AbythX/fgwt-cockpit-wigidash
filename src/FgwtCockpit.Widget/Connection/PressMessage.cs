@@ -23,7 +23,7 @@ internal static class PressMessage
         var message = new JsonObject(StringComparer.Ordinal) { ["type"] = "deck.press", ["id"] = id, ["input"] = input };
 
         // The game refuses a hold time for an action that cannot be held (opening doors): that is a tap then.
-        bool isHoldable = input.Text("kind") != "action" || Actions.IsHoldable(input.Text("action"));
+        bool isHoldable = input.Text("kind") != "action" || Actions.IsHoldable(input.Text("action"), state.Holdable);
         int? hold = cell.HoldMs ?? (cell.IsHold ? ButtonFace.DefaultHoldMs : null);
 
         if (isHoldable && hold is not null)

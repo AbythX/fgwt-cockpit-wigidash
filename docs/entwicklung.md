@@ -47,6 +47,7 @@ Der Workflow prüft, ob Tag und Version zusammenpassen, und veröffentlicht die 
 
 ```
 node tools/generate-actions.mjs <actions.toml aus StarDeck> src/FgwtCockpit.Widget/Resources/actions.json
+node tools/generate-frame.mjs <Ordner mit api.proto und types.proto aus StarDeck> src/FgwtCockpit.Widget/Resources/frame.json
 node tools/generate-catalog.mjs <Quelltext der FGWT-Webseite> src/FgwtCockpit.Widget/Resources
 node tools/generate-icons.mjs <lucide-static/icons> <symbols.ts der FGWT-Webseite> src/FgwtCockpit.Widget/Drawing/IconData.cs
 ```
@@ -60,10 +61,14 @@ jeden Druck selbst.
 
 | Richtung | Nachricht | Inhalt |
 |---|---|---|
-| Widget → App | `deck.hello` | `role: panel`, `device`, `protocol: 1` |
+| Widget → App | `deck.hello` | `role: panel`, `device`, `protocol: 1`, `frame: true` (bittet um `deck.frame`) |
 | Widget → App | `deck.press` | `id`, `input`, `holdMs?` |
-| App → Widget | `deck.companion` | `connected`, `capabilities` (`actions`, `keys`, `game`) |
+| App → Widget | `deck.companion` | `connected`, `capabilities` (`actions`, `holdable?`, `keys`, `game`) |
 | App → Widget | `deck.values` | `values`, `full`; ein Wert `null` ist nicht mehr da |
+| App → Widget | `deck.frame` | `at`, `frame`: die ganze Telemetrie, das Neueste jedes Teils; ersetzt die vorige, `{}` heißt keine |
 | App → Widget | `deck.result` | `id`, `status`, `reason?` |
+
+Aus `deck.frame` macht das Widget Werte mit dem Namen `telemetry.<Pfad>`. Eine Liste hat unter ihrem Pfad ihre Anzahl, ihre
+Einträge stehen darunter ab 0. Fehlt `holdable`, gilt die Liste aus StarDeck.
 
 Das Widget versteht auch `deck.ready` (`companion` und `values` in einer Nachricht); nur der Simulator sendet es.

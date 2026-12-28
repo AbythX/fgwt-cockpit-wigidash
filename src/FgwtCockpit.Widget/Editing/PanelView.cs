@@ -66,6 +66,7 @@ internal sealed class PanelView : IDisposable
     public void Draw(LiveView now)
     {
         var state = State();
+        state.Holdable = now.Holdable;
 
         foreach (var value in now.Values)
             state.Values[value.Key] = value.Value;

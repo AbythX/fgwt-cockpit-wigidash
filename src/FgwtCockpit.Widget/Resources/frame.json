@@ -1,0 +1,902 @@
+{
+ "values": [
+  {
+   "name": "telemetry.vehicle.state.name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.vehicle.state.class_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.vehicle.state.manufacturer",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.vehicle.state.type",
+   "type": "state",
+   "states": [
+    "VEHICLE_TYPE_UNSPECIFIED",
+    "VEHICLE_TYPE_SPACESHIP",
+    "VEHICLE_TYPE_GROUND",
+    "VEHICLE_TYPE_GRAVLEV",
+    "VEHICLE_TYPE_BOAT"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.lights_enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.doors.open_state",
+   "type": "state",
+   "states": [
+    "DOOR_OPEN_STATE_UNSPECIFIED",
+    "DOOR_OPEN_STATE_OPENED",
+    "DOOR_OPEN_STATE_CLOSED"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.doors.lock_state",
+   "type": "state",
+   "states": [
+    "DOOR_LOCK_STATE_UNSPECIFIED",
+    "DOOR_LOCK_STATE_UNLOCKED",
+    "DOOR_LOCK_STATE_LOCKED"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.pwr",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.wpn",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.thr",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.shld",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.cool",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.qdrv",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.radr",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.prox",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.hit",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.annunciators.misl",
+   "type": "state",
+   "states": [
+    "ANNUNCIATOR_STATE_UNSPECIFIED",
+    "ANNUNCIATOR_STATE_NOMINAL",
+    "ANNUNCIATOR_STATE_OFF",
+    "ANNUNCIATOR_STATE_MINOR_FLASHING",
+    "ANNUNCIATOR_STATE_MINOR_ON",
+    "ANNUNCIATOR_STATE_MAJOR_FLASHING",
+    "ANNUNCIATOR_STATE_MAJOR_ON"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.state.is_landed",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.state.gear",
+   "type": "state",
+   "states": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_UNSPECIFIED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.state.vtol",
+   "type": "state",
+   "states": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_UNSPECIFIED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.state.transformation",
+   "type": "state",
+   "states": [
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_UNSPECIFIED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYING",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED",
+    "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTING"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_coupled.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_coupled.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_esp.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_esp.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_gravity_compensation.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_gravity_compensation.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_g_safe.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_g_safe.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_cruise_mode.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_cruise_mode.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_spacebreak_enables_boost",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_speed_limiter.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_speed_limiter.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_proximity_assist.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_proximity_assist.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_proximity_assist_landing.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_proximity_assist_landing.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_stability.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_stability.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_core.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_core.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.advanced_hud_enabled_scm",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.advanced_hud_enabled_nav",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.advanced_hud_labels",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.course_prediction",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_wind_compensation.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_wind_compensation.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_g_safe_disabled_by_boost",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_command_behaviour.enabled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.ifcs_command_behaviour.active",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.settings.flight_light_amplification",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.speed",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.hydrogen_fuel",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.quantum_fuel",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.g_meter.current",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.g_meter.max",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.boost.engaged",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.boost.output",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.boost.reserves",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.boost.critical",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.altitude",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.radar_altitude",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.vertical_speed_indicator",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.atmospheric_density",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.flight.instruments.heading",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.powerplants",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.engines",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.weapons",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.coolers",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.life_support",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.gravity_generators",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.sensors",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.shield_generators",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.power.shield_emitters",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.shields.level",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.shields.faces",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.shields.faces.0",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.health",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.master_mode.mode",
+   "type": "state",
+   "states": [
+    "VEHICLE_MASTER_MODE_UNSPECIFIED",
+    "VEHICLE_MASTER_MODE_NAVIGATION",
+    "VEHICLE_MASTER_MODE_SCM",
+    "VEHICLE_MASTER_MODE_STEALTH"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.master_mode.spooled",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.vehicle.state.quantum_travel.state",
+   "type": "state",
+   "states": [
+    "QUANTUM_TRAVEL_STATE_UNSPECIFIED",
+    "QUANTUM_TRAVEL_STATE_OFF",
+    "QUANTUM_TRAVEL_STATE_IDLE",
+    "QUANTUM_TRAVEL_STATE_ALIGNING",
+    "QUANTUM_TRAVEL_STATE_TRAVELING",
+    "QUANTUM_TRAVEL_STATE_COOLDOWN"
+   ]
+  },
+  {
+   "name": "telemetry.vehicle.state.quantum_travel.spool_ratio",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.quantum_travel.calibration_ratio",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.quantum_travel.destination.id",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.vehicle.state.quantum_travel.destination.display_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.vehicle.state.quantum_travel.eta_seconds",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.vehicle.state.quantum_travel.remaining_distance_m",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.weapons.settings.fallback_convergence_distance",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.settings.magnified_ui",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.settings.precision_lines",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.settings.staggered_fire",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.settings.use_lag_pips",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.settings.use_single_pips",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.settings.use_fading_pips",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.settings.gimbals_locked",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.preset_index",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.weapons.preset_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.weapons.weapons",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.weapons.weapons.0.name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.weapons.weapons.0.is_powered",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.weapons.0.ready_to_fire",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.weapons.0.contained_in_preset",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.weapons.countermeasures",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.weapons.countermeasures.0.type",
+   "type": "state",
+   "states": [
+    "COUNTERMEASURE_TYPE_UNSPECIFIED",
+    "COUNTERMEASURE_TYPE_DECOY",
+    "COUNTERMEASURE_TYPE_NOISE"
+   ]
+  },
+  {
+   "name": "telemetry.weapons.countermeasures.0.amount",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.health.current",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.health.max",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.oxygen.current",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.oxygen.max",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.hunger.current",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.hunger.max",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.thirst.current",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.thirst.max",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.body_temperature.current",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.body_temperature.max",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.heart_rate",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.gravity",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.pressure",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.vitals.intoxication_level",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.locomotion",
+   "type": "state",
+   "states": [
+    "ACTOR_LOCOMOTION_STATE_UNSPECIFIED",
+    "ACTOR_LOCOMOTION_STATE_ON_FOOT",
+    "ACTOR_LOCOMOTION_STATE_EVA",
+    "ACTOR_LOCOMOTION_STATE_SEATED"
+   ]
+  },
+  {
+   "name": "telemetry.actor.state.crew_role",
+   "type": "state",
+   "states": [
+    "ACTOR_CREW_ROLE_UNSPECIFIED",
+    "ACTOR_CREW_ROLE_PILOT",
+    "ACTOR_CREW_ROLE_GUNNER",
+    "ACTOR_CREW_ROLE_CREW"
+   ]
+  },
+  {
+   "name": "telemetry.actor.state.seat_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.uec_balance",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.operator_mode",
+   "type": "state",
+   "states": [
+    "ACTOR_OPERATOR_MODE_UNSPECIFIED",
+    "ACTOR_OPERATOR_MODE_INACTIVE",
+    "ACTOR_OPERATOR_MODE_FLIGHT",
+    "ACTOR_OPERATOR_MODE_COMBAT",
+    "ACTOR_OPERATOR_MODE_TURRET",
+    "ACTOR_OPERATOR_MODE_MISSILE",
+    "ACTOR_OPERATOR_MODE_SCANNING",
+    "ACTOR_OPERATOR_MODE_MINING",
+    "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION",
+    "ACTOR_OPERATOR_MODE_REFUEL",
+    "ACTOR_OPERATOR_MODE_SALVAGE"
+   ]
+  },
+  {
+   "name": "telemetry.actor.state.location.hierarchy",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.location.hierarchy.0.id",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.location.hierarchy.0.display_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.location.jurisdiction.id",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.location.jurisdiction.display_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.location.armistice_zone",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.revision",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.details.contract_id",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.details.title",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.details.giver_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.details.current_objective.text",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.details.objectives_completed",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.details.objectives_total",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.tracked_contract.details.ends_at_unix_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.crime_stat",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.state.player_name",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.actor.environment.external_temperature",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.environment.ambient_radiation_rate",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.actor.environment.breathable_atmosphere",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.force_feedback.angular.x.resistance",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.angular.x.damping",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.angular.y.resistance",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.angular.y.damping",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.angular.z.resistance",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.angular.z.damping",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.linear.x.resistance",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.linear.x.damping",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.linear.y.resistance",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.linear.y.damping",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.linear.z.resistance",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.linear.z.damping",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.gunfire",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.force_feedback.stick_shaker",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.turret.light_amplification",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.game.state",
+   "type": "state",
+   "states": [
+    "GAME_STATE_UNSPECIFIED",
+    "GAME_STATE_FRONT_END",
+    "GAME_STATE_LOADING",
+    "GAME_STATE_IN_GAME"
+   ]
+  },
+  {
+   "name": "telemetry.game.menu_open",
+   "type": "boolean"
+  },
+  {
+   "name": "telemetry.game.game_mode",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.game.debug.fps",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.frame_time_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.main_thread_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.render_thread_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.gpu_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.vram.used_mb",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.vram.budget_mb",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.network.ping_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.network.packet_loss_percent",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.network.bits_per_second_in",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.network.bits_per_second_out",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.server.fps",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.server.min_frame_time_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.server.max_frame_time_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.server.hitch_count",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.universe_time_unix_ms",
+   "type": "number"
+  },
+  {
+   "name": "telemetry.game.debug.shard_id",
+   "type": "text"
+  },
+  {
+   "name": "telemetry.game.debug.shard_name",
+   "type": "text"
+  }
+ ]
+}
