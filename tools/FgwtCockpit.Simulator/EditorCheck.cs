@@ -127,6 +127,8 @@ internal sealed class EditorCheck : IDisposable
         editor.Pick("input", "action");
         var offered = editor.Options("input-action");
         _report.Verify("actions are the Companion's", offered.Contains("v_lights_on") && !offered.Contains("v_invoke_ping"));
+        string[] texts = [.. offered.Where(name => name.Length > 0).Select(Actions.Describe)];
+        _report.Verify("actions are sorted by their text", texts.SequenceEqual(texts.OrderBy(text => text, StringComparer.CurrentCulture)));
         editor.Save();
         _report.Verify("an action must be chosen before saving", editor.Editor.IsDirty && editor.Editor.Error == Catalog.T("actionHint"));
         string[] published = [.. Actions.All.Select(action => action.Name)];
@@ -141,6 +143,8 @@ internal sealed class EditorCheck : IDisposable
     {
         var values = editor.Options("binding");
         _report.Verify("values: the catalog and what the Companion sends besides", values.Contains("telemetry.lights") && values.Contains("custom.example"));
+        string[] named = [.. values.Where(name => name.Length > 0)];
+        _report.Verify("values are sorted by name", named.SequenceEqual(named.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)));
         editor.Pick("binding", "telemetry.lights");
         editor.Pick("glow", "yellow");
         editor.Type("activeLabel", "Lampe aus");

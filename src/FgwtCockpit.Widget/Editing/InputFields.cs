@@ -44,11 +44,11 @@ internal sealed class InputFields(LayoutEditor editor, FieldList fields)
 
         if (offered is { Count: > 0 })
         {
-            names = [.. offered.Where(Actions.IsAllowed).OrderBy(Actions.Describe, StringComparer.CurrentCulture)];
+            names = Sorted(offered.Where(Actions.IsAllowed));
         }
         else
         {
-            names = [.. Actions.All.Select(action => action.Name)];
+            names = Sorted(Actions.All.Select(action => action.Name));
             fields.Note("Liste aus StarDeck von Cloud Imperium Games (Stand 18.12.2026). Läuft Star Citizen und sind Spielaktionen in der Companion App erlaubt, stehen hier die, die das Spiel wirklich anbietet.");
         }
 
@@ -74,6 +74,9 @@ internal sealed class InputFields(LayoutEditor editor, FieldList fields)
         fields.Add(record);
         fields.SearchableChoice(field + "-keys", "keys", Catalog.Keys.Select(key => (key, key)).Prepend(Options.None), "", key => editor.AddKey(field, key));
     }
+
+    /// <summary>Actions in the order of the text the list shows: by group, then by name.</summary>
+    private static List<string> Sorted(IEnumerable<string> actions) => [.. actions.OrderBy(Actions.Describe, StringComparer.CurrentCulture)];
 
     private static string RecorderOf(string field) => field + "-record";
 

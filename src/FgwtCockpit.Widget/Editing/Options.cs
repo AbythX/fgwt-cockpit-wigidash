@@ -16,15 +16,15 @@ internal static class Options
 
     public static IEnumerable<(string Value, string Text)> Texts(params IEnumerable<string> keys) => keys.Select(key => (key, Catalog.T(key)));
 
-    /// <summary>The known values and whatever else the Companion sends, each with what it says now.</summary>
+    /// <summary>The known values and whatever else the Companion sends, by name, each with what it says now.</summary>
     public static IEnumerable<(string Value, string Text)> Values(LiveView now, string? chosen)
     {
-        var names = Catalog.Values.Select(value => value.Name).Concat(now.Values.Keys.OrderBy(name => name, StringComparer.Ordinal));
+        var names = Catalog.Values.Select(value => value.Name).Concat(now.Values.Keys);
 
         if (!string.IsNullOrEmpty(chosen))
             names = names.Concat([chosen!]);
 
-        return names.Distinct(StringComparer.Ordinal).Select(name => (name, now.Value(name) is { } value ? $"{name}  =  {ValueText.Of(value, name)}" : name));
+        return names.Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).Select(name => (name, now.Value(name) is { } value ? $"{name}  =  {ValueText.Of(value, name)}" : name));
     }
 
     public static string TextOf(int number) => number.ToString(CultureInfo.InvariantCulture);

@@ -10,7 +10,7 @@ namespace FgwtCockpit.Widget.Catalogs;
 /// </summary>
 internal static class Actions
 {
-    /// <summary>The groups by the game's names, in the order the editor shows them.</summary>
+    /// <summary>The groups by the game's names.</summary>
     private static readonly IReadOnlyList<(string Category, string Name)> Groups =
     [
         ("seat_general", "Türen, Sitz, Modi"),
@@ -37,14 +37,12 @@ internal static class Actions
 
     private static readonly Regex NamePattern = new(@"\A[a-z][a-z0-9_]{0,63}\z", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
-    /// <summary>Gets all actions that may be used, by group and name.</summary>
+    /// <summary>Gets all actions that may be used, in the published order.</summary>
     public static IReadOnlyList<GameAction> All { get; } =
     [
         .. Resource.Json("actions.json").Objects("actions")
             .Select(action => new GameAction(action.Text("name") ?? "", action.Text("category") ?? "", action.Flag("holdable")))
-            .Where(action => IsAllowed(action.Name))
-            .OrderBy(action => Groups.TakeWhile(group => group.Category != action.Category).Count())
-            .ThenBy(action => action.Name, StringComparer.Ordinal),
+            .Where(action => IsAllowed(action.Name)),
     ];
 
     /// <summary>Whether an action has a name FGWT takes and is not a dangerous one.</summary>
