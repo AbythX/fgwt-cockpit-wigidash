@@ -31,6 +31,8 @@ public sealed class CockpitInstance : IWidgetInstance
 
     private readonly DeckState _state;
 
+    private readonly PageFollower _follower = new();
+
     private readonly DeckRenderer _renderer;
 
     private readonly DeckPipe _pipe;
@@ -60,6 +62,8 @@ public sealed class CockpitInstance : IWidgetInstance
         _layout = LoadLayout();
         _state = new DeckState(new Layout(_layout)) { TextScale = TextSizes.Of(_host.Load("text")) };
         _state.Use(_state.Layout, _host.Load("page"));
+        _follower.SeatedPage = _host.Load("seatedPage") ?? _follower.SeatedPage;
+        _follower.FootPage = _host.Load("footPage") ?? _follower.FootPage;
         _renderer = new DeckRenderer(size.ToSize());
         _pipe = new DeckPipe(_host.Load("pipe") ?? DefaultPipe, Receive, Connected, exception => _host.Log(LogLevel.WARN, "Pipe: " + exception.Message));
         _timer = new Timer(_ => Tick(), null, FrameMs, FrameMs);
@@ -97,7 +101,11 @@ public sealed class CockpitInstance : IWidgetInstance
 
     /// <inheritdoc />
     public UserControl GetSettingsControl() => new SettingsPanel(
-        _state.TextScale, SetTextSize, owner => new EditorWindow(LayoutJson, Live, SaveLayout, _state.TextScale) { Owner = owner }.ShowDialog());
+        _state.TextScale,
+        SetTextSize,
+        owner => new EditorWindow(LayoutJson, Live, SaveLayout, _state.TextScale) { Owner = owner }.ShowDialog(),
+        new PageChoice(_state.Layout.Pages, _follower.SeatedPage, SetSeatedPage),
+        new PageChoice(_state.Layout.Pages, _follower.FootPage, SetFootPage));
 
     /// <inheritdoc />
     public void EnterSleep() => _isAsleep = true;
@@ -196,6 +204,22 @@ public sealed class CockpitInstance : IWidgetInstance
         _host.Store("text", size);
     }
 
+    private void SetSeatedPage(string id)
+    {
+        lock (_gate)
+            _follower.SeatedPage = id;
+
+        _host.Store("seatedPage", id);
+    }
+
+    private void SetFootPage(string id)
+    {
+        lock (_gate)
+            _follower.FootPage = id;
+
+        _host.Store("footPage", id);
+    }
+
     private void Tap(int x, int y)
     {
         int tab = _renderer.TabAt(_state, x, y);
@@ -238,7 +262,13 @@ public sealed class CockpitInstance : IWidgetInstance
     private void Receive(JsonObject message)
     {
         lock (_gate)
+        {
             _isDirty |= _state.Take(message);
+
+            // A page that was deleted since is not found, and then nothing turns.
+            if (_follower.Follow(_state.Value(PageFollower.ValueName)) is { } id)
+                SelectPage(_state.Layout.Pages.ToList().FindIndex(page => page.Id == id));
+        }
     }
 
     private void Tick()

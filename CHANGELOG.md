@@ -1,5 +1,10 @@
 # Änderungen
 
+## Noch nicht veröffentlicht
+
+- Das Cockpit wechselt von selbst zum Tab „Schiff“, wenn man sich setzt, und zu „Zu Fuß“, wenn man aufsteht. Andere Tabs oder
+  „Nicht wechseln“ stehen in den Einstellungen des Widgets. Braucht Telemetrie.
+
 ## 0.2.0
 
 Erste öffentliche Version.
