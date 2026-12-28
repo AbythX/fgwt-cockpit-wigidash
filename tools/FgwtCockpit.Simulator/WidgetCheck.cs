@@ -52,6 +52,7 @@ internal sealed class WidgetCheck : IDisposable
         CheckPresses();
         CheckRefusals();
         CheckPages();
+        CheckFollowing();
         MeasureSpeed();
         CheckSleep();
         CheckRestart();
@@ -141,6 +142,24 @@ internal sealed class WidgetCheck : IDisposable
         _report.Verify("pages by swipe, the last one is kept", Report.Until(() => IsPage("common")) && _companion.Presses.Count == 5);
         _widget.Instance.ClickEvent(ClickType.Single, 40, 20);
         _report.Verify("page by tab", Report.Until(() => IsPage("ship")));
+    }
+
+    /// <summary>Turns the page when the player leaves or takes a seat, and only then.</summary>
+    private void CheckFollowing()
+    {
+        const string Where = "telemetry.locomotion";
+        _companion.Set(Where, "on_foot");
+        _report.Verify("on foot: turns to its page", Report.Until(() => IsPage("foot")));
+        _widget.Instance.ClickEvent(ClickType.SwipeLeft, 500, 300);
+        Report.Until(() => IsPage("contract"));
+        _companion.Set(Where, "eva");
+        _companion.Set(Where, "on_foot");
+        Thread.Sleep(400);
+        _report.Verify("still on foot: the page turned to by hand stays", IsPage("contract"));
+        _widget.Instance.EnterSleep();
+        _companion.Set(Where, "seated");
+        _report.Verify("seated, even asleep: turns to the ship's page", Report.Until(() => IsPage("ship")));
+        _widget.Instance.ExitSleep();
     }
 
     private bool IsPage(string id) => _manager.Settings.TryGetValue("page", out string page) && page == id;

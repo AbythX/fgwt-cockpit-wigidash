@@ -20,7 +20,9 @@ internal static class SettingsCheck
         double room = button.ActualHeight - button.Padding.Top - button.Padding.Bottom;
         Report.Info($"button {button.ActualWidth:0}x{button.ActualHeight:0}, its text {text:0} high, room {room:0}");
         report.Verify("with WigiDash Manager's styles the button's text is not cut", room + 0.5 >= text);
-        EditorDriver.All(control).OfType<ComboBox>().Single().SelectedIndex = 2;
+        var boxes = EditorDriver.All(control).OfType<ComboBox>().ToList();
+        report.Verify("offers the starter layout's pages for ship and foot", boxes.Count == 3 && boxes[1].SelectedIndex == 1 && boxes[2].SelectedIndex == 2);
+        boxes[0].SelectedIndex = 2;
         EditorDriver.Picture(Path.Combine(folder, "settings.png"), control, Brushes.White);
         window.Close();
     }
@@ -42,7 +44,7 @@ internal static class SettingsCheck
 
     private static Window Show(UIElement content, double width)
     {
-        var window = new Window { Content = content, Width = width, Height = 160, Background = Brushes.White };
+        var window = new Window { Content = content, Width = width, Height = 220, Background = Brushes.White };
         EditorDriver.PutAside(window);
         window.Show();
         EditorDriver.Settle();

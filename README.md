@@ -93,6 +93,9 @@ In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben ste
 - **Speichern** zeigt das Layout sofort auf dem Panel.
 - Tab antippen wechselt die Seite des Cockpits. Wischen kann WigiDash Manager selbst verwenden, um die WigiDash-Seite zu
   wechseln.
+- **Automatisch wechseln** in den Einstellungen des Widgets legt fest, welcher Tab im Schiff und welcher zu Fuß erscheint.
+  Gewechselt wird nur beim Hinsetzen und Aufstehen; ein selbst gewählter Tab bleibt bis dahin. Als „im Schiff“ zählt jeder
+  Sitz, den das Spiel meldet. Braucht **Telemetrie**.
 - Läuft das Spiel, bietet der Editor die Aktionen an, die es selbst meldet, sonst
   [die Liste aus StarDeck](#woher-die-spielaktionen-kommen).
 
