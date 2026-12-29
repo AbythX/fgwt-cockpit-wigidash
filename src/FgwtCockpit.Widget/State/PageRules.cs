@@ -3,6 +3,7 @@ namespace FgwtCockpit.Widget.State;
 /// <summary>
 /// When which page is shown; the first rule that matches counts. What the player does with the ship
 /// (<c>operator_mode</c>) comes only with the whole telemetry frame; without it those rules never match.
+/// Its COMBAT is no rule: a pilot in plain SCM flight had it too (seen in the game on 2026-12-29).
 /// </summary>
 internal static class PageRules
 {
@@ -22,7 +23,7 @@ internal static class PageRules
     [
         new(Foot, "Zu Fuß", "foot", IsOutOfSeat),
         new("quantum", "Quantum", "quantum", values => Is(values, Mode, "QUANTUM_NAVIGATION") || Is(values, QuantumState, "ALIGNING", "TRAVELING")),
-        new("combat", "Waffen, Turm", "combat", values => Is(values, Mode, "COMBAT", "MISSILE", "TURRET") || Is(values, "telemetry.crewRole", "GUNNER")),
+        new("combat", "Raketen, Turm", "combat", values => Is(values, Mode, "MISSILE", "TURRET") || Is(values, "telemetry.crewRole", "GUNNER")),
         new("mining", "Scan, Bergbau", "mining", values => Is(values, Mode, "SCANNING", "MINING")),
         new("salvage", "Bergung", "salvage", values => Is(values, Mode, "SALVAGE")),
         new("start", "Gelandet, Fahrwerk draußen", "start", IsLanding),

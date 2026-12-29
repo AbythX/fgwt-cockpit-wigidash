@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.5.1
+
+- **Die Seite „Kampf“ öffnet sich nicht mehr bei jedem Flug.** Das Spiel meldet den Waffenmodus auch beim normalen Fliegen im
+  SCM-Modus. Von selbst kommt „Kampf“ jetzt nur noch im Raketenmodus, im Geschützturm und auf dem Platz des Schützen; sonst
+  kommt „Flug“ und mit ausgefahrenem Fahrwerk „Start“.
+
+**Installieren:** `FGWT-Cockpit-WigiDash-0.5.1.zip` unten herunterladen und der
+[Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren
+Eigenschaften „Zulassen“. Bei einem Update WigiDash Manager vorher ganz beenden und die alte DLL ersetzen.
+
 ## 0.5.0
 
 - Neues Aussehen: Tabs am linken Rand, zehn Warnlampen des Schiffs am oberen, dazu Anzeigen und Tasten wie in einem Cockpit.
