@@ -212,14 +212,15 @@ internal sealed class WidgetCheck : IDisposable
     /// <summary>What the player does with the ship turns the page, too.</summary>
     private void CheckSituations()
     {
-        foreach (var (mode, page) in new[] { ("COMBAT", "combat"), ("MINING", "mining"), ("SALVAGE", "salvage"), ("QUANTUM_NAVIGATION", "quantum"), ("FLIGHT", "ship") })
+        foreach (var (mode, page) in new[] { ("MISSILE", "combat"), ("COMBAT", "ship"), ("MINING", "mining"), ("TURRET", "combat"), ("SALVAGE", "salvage"), ("QUANTUM_NAVIGATION", "quantum"), ("FLIGHT", "ship"), ("COMBAT", "ship") })
         {
             _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_" + mode);
             _report.Verify($"{mode}: page {page}", Report.Until(() => IsPage(page)));
         }
 
+        CheckFlightKeys();
         _companion.Set("telemetry.gear", "deploying");
-        _report.Verify("landing gear comes out: page start", Report.Until(() => IsPage("start")));
+        _report.Verify("landing gear comes out, in the mode a pilot usually has: page start", Report.Until(() => IsPage("start")));
         Thread.Sleep(300);
         _widget.Save("5-gear-moving");
         _companion.Set("telemetry.gear", "retracted");
@@ -228,10 +229,22 @@ internal sealed class WidgetCheck : IDisposable
         _widget.Save("5-ship");
     }
 
+    /// <summary>The landing request and the doors are on the flight page.</summary>
+    private void CheckFlightKeys()
+    {
+        int before = _companion.Presses.Count;
+        _companion.Set("telemetry.doorsOpen", value: false);
+        Thread.Sleep(200);
+        _widget.Tap("ship", "Landeanfrage");
+        _widget.Tap("ship", "Türen");
+        _report.Verify("flight page: landing request and open all doors", Report.Until(() => _companion.Presses.Skip(before).Select(FakeCompanion.ActionOf).SequenceEqual(["v_atc_request", "v_open_all_doors"])));
+        _companion.Set("telemetry.doorsOpen", value: false);
+    }
+
     private void CheckAuto()
     {
         _widget.TapPage(8);
-        _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_COMBAT");
+        _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_MISSILE");
         _companion.SetFrame("telemetry.vehicle.state.annunciators.hit", "ANNUNCIATOR_STATE_MAJOR_ON");
         _companion.SetFrame("telemetry.vehicle.state.annunciators.shld", "ANNUNCIATOR_STATE_MINOR_ON");
         Thread.Sleep(400);

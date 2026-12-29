@@ -15,19 +15,20 @@ namespace FgwtCockpit.Simulator;
 /// <summary>Uses the editor's real window, outside the screen, through its fields as a player would.</summary>
 internal sealed class EditorDriver : IDisposable
 {
-    private readonly EditorWindow _window;
-
     /// <summary>Opens the editor of a cockpit.</summary>
     /// <param name="instance">The cockpit.</param>
     public EditorDriver(CockpitInstance instance)
     {
-        _window = new EditorWindow(instance.LayoutJson, instance.Live, instance.SaveLayout, 1.15f);
-        PutAside(_window);
-        _window.Show();
+        Window = new EditorWindow(instance.LayoutJson, instance.Live, instance.SaveLayout, 1.15f);
+        PutAside(Window);
+        Window.Show();
         Settle();
     }
 
-    public LayoutEditor Editor => _window.Editor;
+    /// <summary>Gets the window itself, for the mouse and the keys.</summary>
+    public EditorWindow Window { get; }
+
+    public LayoutEditor Editor => Window.Editor;
 
     /// <summary>Gets the selected cell.</summary>
     public JsonObject Cell => Editor.Cell ?? throw new InvalidOperationException("No cell is selected");
@@ -66,15 +67,17 @@ internal sealed class EditorDriver : IDisposable
         encoder.Save(file);
     }
 
-    public void Picture(string path) => Picture(path, (FrameworkElement)_window.Content, _window.Background);
+    public void Picture(string path) => Picture(path, (FrameworkElement)Window.Content, Window.Background);
 
-    public void ClickPanel(double x, double y) => _window.PanelClick(x, y);
+    public void ClickPanel(double x, double y) => Window.PanelClick(x, y);
 
-    public bool Has(string tag) => All(_window).OfType<FrameworkElement>().Any(element => tag.Equals(element.Tag));
+    public bool IsOn(string tag) => Field<Button>(tag).IsEnabled;
 
-    public void Save() => _window.Save();
+    public bool Has(string tag) => All(Window).OfType<FrameworkElement>().Any(element => tag.Equals(element.Tag));
 
-    public void Refresh() => _window.Refresh();
+    public void Save() => Window.Save();
+
+    public void Refresh() => Window.Refresh();
 
     /// <summary>Closes the window.</summary>
     /// <param name="answer">The answer if it asks.</param>
@@ -82,9 +85,9 @@ internal sealed class EditorDriver : IDisposable
     public bool TryClose(MessageBoxResult answer)
     {
         bool isClosed = false;
-        _window.Ask = (_, _) => answer;
-        _window.Closed += (_, _) => isClosed = true;
-        _window.Close();
+        Window.Ask = (_, _) => answer;
+        Window.Closed += (_, _) => isClosed = true;
+        Window.Close();
 
         return isClosed;
     }
@@ -114,16 +117,16 @@ internal sealed class EditorDriver : IDisposable
     public void Press(string tag, Key key)
     {
         Field<TextBox>(tag).RaiseEvent(
-            new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(_window)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(Window)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
         Settle();
     }
 
     public string Keys(string field) => string.Join("+", Cell.Object(field).List("keys"));
 
     /// <inheritdoc />
-    public void Dispose() => _window.Dispose();
+    public void Dispose() => Window.Dispose();
 
     private T Field<T>(string tag)
         where T : FrameworkElement =>
-        All(_window).OfType<T>().FirstOrDefault(element => tag.Equals(element.Tag)) ?? throw new InvalidOperationException("No field " + tag);
+        All(Window).OfType<T>().FirstOrDefault(element => tag.Equals(element.Tag)) ?? throw new InvalidOperationException("No field " + tag);
 }

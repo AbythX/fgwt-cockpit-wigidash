@@ -107,6 +107,7 @@ internal sealed class EditorCheck : IDisposable
 
         CheckTaps();
         SwitchCheck.Run(_instance, _report, _folder);
+        MoveCheck.Run(_instance, _report, _folder);
         CheckClosing();
         CheckPages();
         CheckRestart();

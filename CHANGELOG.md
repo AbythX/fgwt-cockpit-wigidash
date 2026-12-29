@@ -1,5 +1,25 @@
 # Änderungen
 
+## 0.5.1
+
+- **Die Seite „Kampf“ öffnet sich nicht mehr bei jedem Flug.** Das Spiel meldet den Waffenmodus auch beim normalen Fliegen im
+  SCM-Modus. Von selbst kommt „Kampf“ jetzt nur noch im Raketenmodus, im Geschützturm und auf dem Platz des Schützen; sonst
+  kommt „Flug“ und mit ausgefahrenem Fahrwerk „Start“.
+- **Editor:** Zellen lassen sich mit der Maus oder den Pfeiltasten verschieben und tauschen den Platz, wenn dort schon eine ist.
+  Dazu Rückgängig, Wiederholen und Löschen, auch mit Strg+Z, Strg+Y und Entf.
+- **Startvorlage, Seite „Flug“:** Landeanfrage und ein Schalter für alle Türen sind dazugekommen. Schwerkraft und Näherung
+  stehen dafür nur noch auf „Start“ und „Abbau“, Näherung auch auf „Bergung“.
+
+Vorhandene Layouts bleiben, wie sie sind. „Auf Startvorlage zurücksetzen“ im Editor holt die neue Vorlage und ersetzt dabei das
+eigene Layout.
+
+**Noch nicht geprüft:** Im Spiel der neue Wechsel zu „Flug“, „Start“ und „Kampf“ sowie die Tasten Landeanfrage und Türen. Im
+Editor das Ziehen mit einer echten Maus und die Tastenkürzel; geprüft ist beides nur im Testprogramm.
+
+**Installieren:** `FGWT-Cockpit-WigiDash-0.5.1.zip` unten herunterladen und der
+[Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren
+Eigenschaften „Zulassen“. Bei einem Update WigiDash Manager vorher ganz beenden und die alte DLL ersetzen.
+
 ## 0.5.0
 
 - Neues Aussehen: Tabs am linken Rand, zehn Warnlampen des Schiffs am oberen, dazu Anzeigen und Tasten wie in einem Cockpit.

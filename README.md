@@ -110,6 +110,12 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
   Beschriftung, Symbol, Farbe, Größe, Aktion oder Tasten.
 - **Bindung** lässt die Zelle nach einem Live-Wert leuchten; ein leuchtender Knopf kann etwas anderes auslösen, zum Beispiel
   „Licht aus“ statt „Licht an“.
+- **Verschieben:** Zelle mit der Maus an ihren neuen Platz ziehen, oder auswählen und die Pfeiltasten nehmen. Ist der Platz
+  belegt, tauschen beide; ist der Tausch nicht möglich, rückt die andere auf den nächsten freien Platz. Das Bild zeigt schon beim
+  Ziehen, wie es wird. <kbd>Esc</kbd> bricht ab.
+- **Löschen** oder <kbd>Entf</kbd> entfernt die ausgewählte Zelle.
+- **Rückgängig** (<kbd>Strg</kbd>+<kbd>Z</kbd>) und **Wiederholen** (<kbd>Strg</kbd>+<kbd>Y</kbd>) gelten für alle Änderungen,
+  solange der Editor offen ist, bis zu 100 Schritte.
 - **Speichern** zeigt das Layout sofort auf dem Panel.
 - Ein Tab am linken Rand wechselt die Seite des Cockpits. Wischen kann WigiDash Manager selbst verwenden, um die WigiDash-Seite zu
   wechseln.
@@ -150,13 +156,14 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
 |---|---|---|
 | Zu Fuß oder im freien Raum | Zu Fuß | ab 26.12.16 |
 | Quantum-Modus oder Quantum-Reise | Quantum | die Reise ab 26.12.16, der Modus ab 26.12.17 |
-| Waffen- oder Raketenmodus, Geschützturm | Kampf | der Platz des Schützen ab 26.12.16, die Modi ab 26.12.17 |
+| Raketenmodus, Geschützturm | Kampf | der Platz des Schützen ab 26.12.16, die Modi ab 26.12.17 |
 | Scan oder Bergbau | Abbau | ab 26.12.17 |
 | Bergung | Bergung | ab 26.12.17 |
 | Gelandet oder Fahrwerk nicht eingefahren | Start | ab 26.12.16 |
 | Sonst im Sitz | Flug | ab 26.12.16 |
 
 - Gewechselt wird nur, wenn eine andere Situation eintritt; eine selbst gewählte Seite bleibt bis dahin.
+- Der Waffenmodus allein öffnet „Kampf“ nicht: Das Spiel meldet ihn auch beim normalen Fliegen im SCM-Modus.
 - **Auto** unten links hält die Seite fest; dann steht dort **Fest**.
 - **Wie sonst im Sitz** überspringt eine Situation, **Nicht wechseln** lässt die Seite, wie sie ist. Fehlt eine Seite im
   Layout, wird ihre Situation übersprungen.
