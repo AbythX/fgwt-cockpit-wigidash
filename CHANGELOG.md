@@ -20,9 +20,10 @@ Layout, vorher also exportieren. Enthält das eigene Layout schon Seiten wie „
 jetzt auch zu ihnen wechseln. In den Einstellungen lässt sich das ändern.
 
 > **Wichtig:** Der Wechsel zu Kampf, Bergbau und Bergung nach dem Modus des Schiffs, die Warnlampen und die meisten
-> Schalterstellungen brauchen eine neuere FGWT Companion App als 26.12.16. Diese Version ist noch nicht veröffentlicht.
+> Schalterstellungen brauchen die FGWT Companion App ab Version 26.12.17, am besten 26.12.18. Mit 26.12.16 funktioniert das
+> Widget auch, dort steht an diesen Schaltern „Keine Daten“.
 
-**Noch nicht im Spiel geprüft:** Welche Aktion zu welchem Live-Wert gehört, ist nach den Namen zugeordnet. Ob die FGWT-Webseite
+**Noch nicht im Spiel geprüft:** Schalter, Warnlampen und Seitenwechsel mit der Companion App 26.12.18. Welche Aktion zu welchem Live-Wert gehört, ist nach den Namen zugeordnet. Ob die FGWT-Webseite
 Layouts mit Schaltern und den neuen Anzeigen annimmt, ist auch nicht geprüft.
 
 **Installieren:** `FGWT-Cockpit-WigiDash-0.5.0.zip` unten herunterladen und der

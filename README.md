@@ -22,11 +22,12 @@ von G.SKILL unterstützt oder empfohlen.
 
 - **Das Widget braucht die FGWT Companion App ab Version 26.12.16.** Ältere Versionen können sich nicht mit ihm verbinden;
   das Widget zeigt dann „Offline“.
-- **Die ganze Telemetrie und LAMP brauchen eine neuere Companion App als 26.12.16.** Sie ist noch nicht veröffentlicht; bis
-  dahin bleiben diese Werte leer. Das betrifft auch die Warnlampen, die meisten Schalterstellungen und den Wechsel zu
-  Kampf, Bergbau und Bergung, siehe [Schalter und Seitenwechsel](#schalter-und-seitenwechsel). Mit einer Entwicklungsversion kamen die Werte von Schiff, Turm, Waffen
+- **Die ganze Telemetrie und LAMP brauchen die Companion App ab Version 26.12.17, am besten 26.12.18:** 26.12.17 konnte auf
+  ihrer Seite „Daten & Aktionen“ einfrieren. Mit 26.12.16 bleiben diese Werte leer. Das betrifft auch die Warnlampen, die
+  meisten Schalterstellungen und den Wechsel zu Kampf, Bergbau und Bergung, siehe
+  [Schalter und Seitenwechsel](#schalter-und-seitenwechsel). Mit einer Entwicklungsversion kamen die Werte von Schiff, Turm, Waffen
   und Spieler am 28.12.2026 aus dem laufenden Spiel an. LAMP war dabei nie eingeschaltet, und Force-Feedback-Werte sendete
-  das Spiel nicht.
+  das Spiel nicht. Mit 26.12.18 ist das im laufenden Spiel noch nicht geprüft.
 - Im laufenden Spiel bestätigt (28.12.2026, Widget 0.3.0): die Verbindung und der automatische Wechsel zwischen „Schiff“ und
   „Zu Fuß“. Knopfdrücke hat Star Citizen am 27.12.2026 mit einer Entwicklungsversion der Companion App angenommen. Nicht
   jeder Live-Wert und jede Aktion ist einzeln geprüft.
@@ -51,7 +52,8 @@ von G.SKILL unterstützt oder empfohlen.
 ## Voraussetzungen
 
 - Windows mit G.SKILL WigiDash und WigiDash Manager (geprüft mit 1.2.9519)
-- Die [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) auf demselben PC, ab Version 26.12.16
+- Die [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) auf demselben PC, ab Version 26.12.16; für alle
+  Werte 26.12.18
 
 ## Installieren
 
@@ -112,8 +114,8 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
 - Ein Tab am linken Rand wechselt die Seite des Cockpits. Wischen kann WigiDash Manager selbst verwenden, um die WigiDash-Seite zu
   wechseln.
 - Die Listen der Live-Werte enthalten auch die ganze Telemetrie des Spiels, mit den Namen des Spiels
-  (`telemetry.vehicle.state…`). Das Feld **Filter** darunter sucht darin. Diese Werte brauchen eine neuere Companion
-  App als 26.12.16, sonst bleiben sie leer.
+  (`telemetry.vehicle.state…`). Das Feld **Filter** darunter sucht darin. Diese Werte brauchen die Companion App
+  ab Version 26.12.17, sonst bleiben sie leer.
 - Läuft das Spiel, bietet der Editor die Aktionen an, die es selbst meldet, sonst
   [die Liste aus StarDeck](#woher-die-spielaktionen-kommen).
 
@@ -140,17 +142,17 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
 - Betrifft „Nur im Sitz“ die meisten Tasten einer Seite, steht der Grund einmal groß über einer Anzeige.
 - Das Spiel meldet, ob man sitzt, nicht ob man an Bord ist. Auch wer im eigenen Schiff herumläuft, ist „Nicht im Sitz“.
 - Was eine Taste braucht, richtet sich nach ihrer Aktion. **Geht nur** im Editor ändert das, zum Beispiel auf „Immer“.
-- „Kein Strom“ braucht eine neuere Companion App als 26.12.16.
+- „Kein Strom“ braucht die Companion App ab Version 26.12.17.
 
 **Automatisch wechseln:** In den Einstellungen des Widgets hat jede Situation ihre Seite. Die erste, die zutrifft, zählt:
 
 | Situation | Seite der Startvorlage | Companion App |
 |---|---|---|
 | Zu Fuß oder im freien Raum | Zu Fuß | ab 26.12.16 |
-| Quantum-Modus oder Quantum-Reise | Quantum | die Reise ab 26.12.16, der Modus neuer |
-| Waffen- oder Raketenmodus, Geschützturm | Kampf | der Platz des Schützen ab 26.12.16, die Modi neuer |
-| Scan oder Bergbau | Abbau | neuer |
-| Bergung | Bergung | neuer |
+| Quantum-Modus oder Quantum-Reise | Quantum | die Reise ab 26.12.16, der Modus ab 26.12.17 |
+| Waffen- oder Raketenmodus, Geschützturm | Kampf | der Platz des Schützen ab 26.12.16, die Modi ab 26.12.17 |
+| Scan oder Bergbau | Abbau | ab 26.12.17 |
+| Bergung | Bergung | ab 26.12.17 |
 | Gelandet oder Fahrwerk nicht eingefahren | Start | ab 26.12.16 |
 | Sonst im Sitz | Flug | ab 26.12.16 |
 
@@ -158,7 +160,7 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
 - **Auto** unten links hält die Seite fest; dann steht dort **Fest**.
 - **Wie sonst im Sitz** überspringt eine Situation, **Nicht wechseln** lässt die Seite, wie sie ist. Fehlt eine Seite im
   Layout, wird ihre Situation übersprungen.
-- Alles davon braucht **Telemetrie**. „Neuer“ heißt: neuer als 26.12.16 und noch nicht veröffentlicht.
+- Alles davon braucht **Telemetrie** in der Companion App.
 
 ## Wenn etwas nicht klappt
 
@@ -168,7 +170,8 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
 - **„Offline“:** läuft die Companion App, ist **Mein Cockpit** eingeschaltet, und ist es Version 26.12.16 oder neuer?
 - **„Tasten aus“:** Tasten in der Companion App erlauben.
 - **Überall „—“:** **Telemetrie** einschalten; viele Werte gibt es nur im Schiff.
-- **Ein Schalter zeigt keine Stellung:** Sein Wert kommt nicht an. Viele brauchen eine neuere Companion App als 26.12.16.
+- **„Keine Daten“ oder „?“ an einem Schalter:** Sein Wert kommt nicht an. Viele brauchen die Companion App ab Version
+  26.12.17. Dort lässt sich unter „Daten & Aktionen“ auch einstellen, welche Werte Panels auf diesem PC bekommen.
 
 Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), am besten mit den Zeilen zu „FgwtCockpit“ aus
 `%APPDATA%\G.SKILL\WigiDashManager\Logs`.
