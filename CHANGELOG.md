@@ -5,6 +5,11 @@
 - **Die Seite „Kampf“ öffnet sich nicht mehr bei jedem Flug.** Das Spiel meldet den Waffenmodus auch beim normalen Fliegen im
   SCM-Modus. Von selbst kommt „Kampf“ jetzt nur noch im Raketenmodus, im Geschützturm und auf dem Platz des Schützen; sonst
   kommt „Flug“ und mit ausgefahrenem Fahrwerk „Start“.
+- **Startvorlage, Seite „Flug“:** Landeanfrage und ein Schalter für alle Türen sind dazugekommen. Schwerkraft und Näherung
+  stehen dafür nur noch auf „Start“ und „Abbau“, Näherung auch auf „Bergung“.
+
+Vorhandene Layouts bleiben, wie sie sind. „Auf Startvorlage zurücksetzen“ im Editor holt die neue Vorlage und ersetzt dabei das
+eigene Layout.
 
 **Installieren:** `FGWT-Cockpit-WigiDash-0.5.1.zip` unten herunterladen und der
 [Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren

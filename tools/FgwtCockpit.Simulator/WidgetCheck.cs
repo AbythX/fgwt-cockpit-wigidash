@@ -218,6 +218,7 @@ internal sealed class WidgetCheck : IDisposable
             _report.Verify($"{mode}: page {page}", Report.Until(() => IsPage(page)));
         }
 
+        CheckFlightKeys();
         _companion.Set("telemetry.gear", "deploying");
         _report.Verify("landing gear comes out, in the mode a pilot usually has: page start", Report.Until(() => IsPage("start")));
         Thread.Sleep(300);
@@ -226,6 +227,18 @@ internal sealed class WidgetCheck : IDisposable
         _report.Verify("landing gear is in: page ship", Report.Until(() => IsPage("ship")));
         Thread.Sleep(300);
         _widget.Save("5-ship");
+    }
+
+    /// <summary>The landing request and the doors are on the flight page.</summary>
+    private void CheckFlightKeys()
+    {
+        int before = _companion.Presses.Count;
+        _companion.Set("telemetry.doorsOpen", value: false);
+        Thread.Sleep(200);
+        _widget.Tap("ship", "Landeanfrage");
+        _widget.Tap("ship", "Türen");
+        _report.Verify("flight page: landing request and open all doors", Report.Until(() => _companion.Presses.Skip(before).Select(FakeCompanion.ActionOf).SequenceEqual(["v_atc_request", "v_open_all_doors"])));
+        _companion.Set("telemetry.doorsOpen", value: false);
     }
 
     private void CheckAuto()
