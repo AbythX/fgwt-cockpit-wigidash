@@ -92,6 +92,7 @@ internal sealed class EditorCheck : IDisposable
         _report.Verify("starter layout is valid", LayoutRules.ProblemsOf(Catalog.Starter()).Count == 0);
         FrameCheck.Run(_report);
         SettingsCheck.Run(_instance, _report, _folder);
+        LanguageCheck.Run(_instance, _manager, _report, _folder);
 
         using (var editor = new EditorDriver(_instance))
         {
@@ -285,5 +286,25 @@ internal sealed class EditorCheck : IDisposable
 
         using (var third = Create())
             _report.Verify("a broken layout: starter layout and a warning", third.LayoutJson.List("pages").Length == StarterPages && _manager.HasLogged("WARN"));
+
+        CheckLanguageAtStart();
+    }
+
+    /// <summary>The language of a cockpit from before there was a choice, and what a change leaves alone.</summary>
+    private void CheckLanguageAtStart()
+    {
+        using (var broken = Create())
+        {
+            LanguageCheck.Choose(broken, Words.English);
+            _report.Verify("another language leaves a broken layout as it is", _manager.Settings["layout"] == "{ broken");
+        }
+
+        using (var english = Create())
+            _report.Verify("English is there after a restart", Words.Language == Words.English && english.LayoutJson.Objects("pages")[1].Text("name") == "Flight");
+
+        _manager.Settings.TryRemove("language", out _);
+
+        using (Create())
+            _report.Verify("a layout from before the choice: German", Words.Language == Words.German);
     }
 }

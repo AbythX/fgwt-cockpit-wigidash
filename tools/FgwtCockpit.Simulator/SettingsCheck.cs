@@ -26,7 +26,7 @@ internal static class SettingsCheck
         Report.Info($"button {button.ActualWidth:0}x{button.ActualHeight:0}, its text {text:0} high, room {room:0}");
         report.Verify("with WigiDash Manager's styles the button's text is not cut", room + 0.5 >= text);
         var boxes = EditorDriver.All(control).OfType<ComboBox>().ToList();
-        var rules = boxes.Skip(1).ToList();
+        var rules = boxes.Skip(2).ToList();
         report.Verify("a page to choose for each situation", rules.Count == PageRules.All.Count);
         report.Verify("on foot and in a seat: the starter layout's pages", rules[0].Items.Count == Pages + 1 && IsStarterPage(rules[0], "foot") && IsStarterPage(rules[6], "ship"));
         report.Verify(

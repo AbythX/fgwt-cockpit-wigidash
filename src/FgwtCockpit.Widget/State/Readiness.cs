@@ -27,9 +27,9 @@ internal static class Readiness
     public static string? DoubtOf(Cell cell, IReadOnlyDictionary<string, object?> values)
     {
         if (cell.Needs.Contains(Needs.Pilot, StringComparer.Ordinal) && values.TryGetValue("telemetry.crewRole", out object? role) && role is "gunner" or "crew")
-            return "Nur Pilot";
+            return Catalog.T("Nur Pilot");
 
-        return cell.Needs.Contains(Needs.Power, StringComparer.Ordinal) && values.TryGetValue(PowerValue, out object? isOn) && isOn is false ? "Kein Strom" : null;
+        return cell.Needs.Contains(Needs.Power, StringComparer.Ordinal) && values.TryGetValue(PowerValue, out object? isOn) && isOn is false ? Catalog.T("Kein Strom") : null;
     }
 
     /// <summary>The instrument that carries the banner while most of a page's buttons need a seat and there is none.</summary>

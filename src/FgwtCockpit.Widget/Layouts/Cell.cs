@@ -1,3 +1,4 @@
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Json;
 
 namespace FgwtCockpit.Widget.Layouts;
@@ -50,10 +51,10 @@ internal sealed class Cell(JsonObject json)
     public string Face { get; } = json.Text("face") ?? CellFace.Push;
 
     /// <summary>Gets the word on a switch's side that lights with the binding.</summary>
-    public string OnText { get; } = json.Text("onText") ?? "An";
+    public string OnText { get => field ?? Catalog.T("An"); } = json.Text("onText");
 
     /// <summary>Gets the word on a switch's other side.</summary>
-    public string OffText { get; } = json.Text("offText") ?? "Aus";
+    public string OffText { get => field ?? Catalog.T("Aus"); } = json.Text("offText");
 
     /// <summary>Gets the colour of a switch's other side; null for grey.</summary>
     public string? OffColor { get; } = json.Text("offColor");

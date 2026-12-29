@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.State;
 using static FgwtCockpit.Widget.Drawing.InstrumentParts;
 using static FgwtCockpit.Widget.Drawing.ValueText;
@@ -33,13 +34,13 @@ internal sealed class ShipInstruments(Canvas canvas, InstrumentParts parts)
         var numbers = isHigh ? Part(area, 0.8f, 1) : Side(area, share + 0.02f, 1);
         var first = isHigh ? Side(numbers, 0, 0.5f) : Part(numbers, 0.06f, 0.48f);
         var second = isHigh ? Side(numbers, 0.5f, 1) : Part(numbers, 0.52f, 0.94f);
-        parts.Figure(first, Number(state, "shields", " %"), "Schilde", area.Width > 260 ? 30 : 23, Palette.Cyan);
-        parts.Figure(second, Number(state, "hull", " %"), "Hülle", area.Width > 260 ? 30 : 23, Palette.Foreground);
+        parts.Figure(first, Number(state, "shields", " %"), Catalog.T("Schilde"), area.Width > 260 ? 30 : 23, Palette.Cyan);
+        parts.Figure(second, Number(state, "hull", " %"), Catalog.T("Hülle"), area.Width > 260 ? 30 : 23, Palette.Foreground);
     }
 
     public void Reserves(DeckState state, RectangleF area)
     {
-        (string Field, string Name, string Short)[] tanks = [("hydrogenFuel", "Wasserstoff", "H2"), ("quantumFuel", "Quantum", "Quantum"), ("boost", "Boost", "Boost")];
+        (string Field, string Name, string Short)[] tanks = [("hydrogenFuel", Catalog.T("Wasserstoff"), "H2"), ("quantumFuel", "Quantum", "Quantum"), ("boost", "Boost", "Boost")];
         bool isHigh = area.Height > area.Width;
 
         for (int i = 0; i < tanks.Length; i++)
@@ -60,7 +61,7 @@ internal sealed class ShipInstruments(Canvas canvas, InstrumentParts parts)
         Guns(Side(top, 0, 0.6f), ready, all);
         var text = Side(top, 0.63f, 1);
         canvas.Text(Number(state, "weaponsReady") + " / " + Number(state, "weapons"), Part(text, 0, 0.5f), 30, isBold: true, Palette.Foreground);
-        canvas.Text("feuerbereit", Part(text, 0.5f, 0.75f), LabelSize, isBold: true, Palette.Muted);
+        canvas.Text(Catalog.T("feuerbereit"), Part(text, 0.5f, 0.75f), LabelSize, isBold: true, Palette.Muted);
         canvas.Text(Of(state, "weaponPreset"), Part(text, 0.75f, 1), LabelSize, isBold: true, Palette.Cyan);
 
         var bottom = Part(area, 0.66f, 1);
@@ -72,27 +73,27 @@ internal sealed class ShipInstruments(Canvas canvas, InstrumentParts parts)
     {
         (string Field, string Name)[] systems =
         [
-            ("powerplants", "Kraftwerk"), ("coolers", "Kühler"), ("life_support", "Lebenserhaltung"),
-            ("gravity_generators", "Schwerkraft"), ("sensors", "Sensoren"), ("shield_emitters", "Schildemitter"),
+            ("powerplants", Catalog.T("Kraftwerk")), ("coolers", Catalog.T("Kühler")), ("life_support", Catalog.T("Lebenserhaltung")),
+            ("gravity_generators", Catalog.T("Schwerkraft")), ("sensors", Catalog.T("Sensoren")), ("shield_emitters", Catalog.T("Schildemitter")),
         ];
         parts.Checks(area, [.. systems.Select(system => (system.Name, state.Value("telemetry.vehicle.state.power." + system.Field) as bool?, Of(state, "vehicle.state.power." + system.Field)))]);
     }
 
     public void Connection(DeckState state, RectangleF area) => parts.Rows(
         area,
-        ("Bildrate", Number(state, "game.debug.fps", " FPS")),
+        (Catalog.T("Bildrate"), Number(state, "game.debug.fps", " FPS")),
         ("Ping", Number(state, "game.debug.network.ping_ms", " ms")),
         ("Server", Number(state, "game.debug.server.fps", " FPS")),
-        ("Paketverlust", Number(state, "game.debug.network.packet_loss_percent", " %", 1)));
+        (Catalog.T("Paketverlust"), Number(state, "game.debug.network.packet_loss_percent", " %", 1)));
 
     public void Vehicle(DeckState state, RectangleF area)
     {
         canvas.Text(Of(state, "ship"), Part(area, 0, 0.26f), 21, isBold: true, Palette.Cyan);
         parts.Rows(
             Part(area, 0.28f, 1),
-            ("Tempo", Number(state, "speed", " m/s")),
-            ("Fahrwerk", Of(state, "gear")),
-            ("Wasserstoff", Number(state, "hydrogenFuel", " %")),
+            (Catalog.T("Tempo"), Number(state, "speed", " m/s")),
+            (Catalog.T("Fahrwerk"), Of(state, "gear")),
+            (Catalog.T("Wasserstoff"), Number(state, "hydrogenFuel", " %")),
             ("Quantum", Number(state, "quantumFuel", " %")));
     }
 

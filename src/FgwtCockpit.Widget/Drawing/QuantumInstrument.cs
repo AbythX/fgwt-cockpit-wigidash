@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.State;
 using static FgwtCockpit.Widget.Drawing.InstrumentParts;
 using static FgwtCockpit.Widget.Drawing.ValueText;
@@ -34,13 +35,13 @@ internal sealed class QuantumInstrument(Canvas canvas, InstrumentParts parts)
         Dials(state, new RectangleF(dials, area.Top, 3 * dial, area.Height));
 
         var arrival = new RectangleF(right, area.Top, eta, area.Height);
-        canvas.Text("Ankunft in", Part(arrival, 0.22f, 0.42f), LabelSize, isBold: true, Palette.Muted);
+        canvas.Text(Catalog.T("Ankunft in"), Part(arrival, 0.22f, 0.42f), LabelSize, isBold: true, Palette.Muted);
         canvas.Text(Eta(state), Part(arrival, 0.42f, 0.76f), 32, isBold: true, Palette.Amber);
     }
 
     private static string Eta(DeckState state) => Duration(NumberOf(state, Travel + "eta_seconds"));
 
-    private static bool IsUnderWay(DeckState state) => Of(state, "quantumState") is "Richtet aus" or "Unterwegs";
+    private static bool IsUnderWay(DeckState state) => Of(state, "quantumState") is var words && (words == Catalog.T("Richtet aus") || words == Catalog.T("Unterwegs"));
 
     private static Color ReadyColor(double? percent) => percent >= 99.5 ? Palette.Green : Palette.Lit;
 
@@ -49,24 +50,24 @@ internal sealed class QuantumInstrument(Canvas canvas, InstrumentParts parts)
         canvas.Text(Of(state, "quantumDestination"), Part(area, 0, 0.26f), 22, isBold: true, Palette.Foreground);
         parts.Rows(
             Part(area, 0.28f, 1),
-            ("Zustand", Of(state, "quantumState")),
-            ("Ankunft in", Eta(state)),
-            ("Entfernung", Distance(NumberOf(state, Travel + "remaining_distance_m"))));
+            (Catalog.T("Zustand"), Of(state, "quantumState")),
+            (Catalog.T("Ankunft in"), Eta(state)),
+            (Catalog.T("Entfernung"), Distance(NumberOf(state, Travel + "remaining_distance_m"))));
     }
 
     private void Destination(DeckState state, RectangleF area)
     {
-        canvas.Text("Ziel", Part(area, 0, 0.16f), LabelSize, isBold: true, Palette.Muted, StringAlignment.Near);
+        canvas.Text(Catalog.T("Ziel"), Part(area, 0, 0.16f), LabelSize, isBold: true, Palette.Muted, StringAlignment.Near);
         canvas.Text(Of(state, "quantumDestination"), Part(area, 0.16f, 0.5f), 32, isBold: true, Palette.Foreground, StringAlignment.Near);
-        parts.Rows(Part(area, 0.52f, 1), ("Zustand", Of(state, "quantumState")), ("Entfernung", Distance(NumberOf(state, Travel + "remaining_distance_m"))));
+        parts.Rows(Part(area, 0.52f, 1), (Catalog.T("Zustand"), Of(state, "quantumState")), (Catalog.T("Entfernung"), Distance(NumberOf(state, Travel + "remaining_distance_m"))));
     }
 
     private void Dials(DeckState state, RectangleF area)
     {
         double? spool = PercentOf(state, Travel + "spool_ratio"), aim = PercentOf(state, Travel + "calibration_ratio"), fuel = NumberOf(state, "quantumFuel");
-        Dial(Side(area, 0, 0.32f), spool, "Hochfahren", ReadyColor(spool));
-        Dial(Side(area, 0.34f, 0.66f), aim, "Kalibriert", ReadyColor(aim));
-        Dial(Side(area, 0.68f, 1), fuel, "Treibstoff", Palette.OfLevel(fuel));
+        Dial(Side(area, 0, 0.32f), spool, Catalog.T("Hochfahren"), ReadyColor(spool));
+        Dial(Side(area, 0.34f, 0.66f), aim, Catalog.T("Kalibriert"), ReadyColor(aim));
+        Dial(Side(area, 0.68f, 1), fuel, Catalog.T("Treibstoff"), Palette.OfLevel(fuel));
     }
 
     private void Dial(RectangleF area, double? percent, string name, Color color) =>

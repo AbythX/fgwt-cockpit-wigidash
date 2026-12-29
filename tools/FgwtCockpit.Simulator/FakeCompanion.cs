@@ -15,7 +15,7 @@ internal sealed class FakeCompanion : IDisposable
 
     private readonly ConcurrentQueue<JsonObject> _received = new();
 
-    private readonly Dictionary<string, object> _frame = FakeGame.FrameStart();
+    private readonly ConcurrentDictionary<string, object> _frame = new(FakeGame.FrameStart(), StringComparer.Ordinal);
 
     private readonly object _gate = new();
 
@@ -105,6 +105,9 @@ internal sealed class FakeCompanion : IDisposable
         _frame[name] = value;
         SendFrame();
     }
+
+    /// <summary>Sends an empty frame: like Companion 26.12.16, which sends none.</summary>
+    public void DropFrame() => Send(new { type = "deck.frame", frame = new JsonObject(StringComparer.Ordinal) });
 
     /// <inheritdoc />
     public void Dispose()

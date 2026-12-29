@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.State;
 using static FgwtCockpit.Widget.Drawing.InstrumentParts;
 using static FgwtCockpit.Widget.Drawing.ValueText;
@@ -37,8 +38,8 @@ internal sealed class LandingInstruments(Canvas canvas, InstrumentParts parts)
         parts.Rows(
             new RectangleF(area.Right - rows, area.Top, rows, area.Height),
             (FlightInstruments.ClimbOf(state), Exact(state, "verticalSpeed", " m/s")),
-            ("Tempo", Number(state, "speed", " m/s")),
-            ("Kurs", Number(state, "heading", "°")));
+            (Catalog.T("Tempo"), Number(state, "speed", " m/s")),
+            (Catalog.T("Kurs"), Number(state, "heading", "°")));
     }
 
     public void Hover(DeckState state, RectangleF area)
@@ -51,7 +52,7 @@ internal sealed class LandingInstruments(Canvas canvas, InstrumentParts parts)
 
         var rest = new RectangleF(area.Left + scene + (hasScene ? 14 : 0), area.Top, area.Width - scene - (hasScene ? 14 : 0), area.Height);
         Height(state, Part(rest, 0, 0.48f), 36);
-        parts.Rows(Part(rest, 0.5f, 1), (FlightInstruments.ClimbOf(state), Exact(state, "verticalSpeed", " m/s")), ("Tempo", Number(state, "speed", " m/s")));
+        parts.Rows(Part(rest, 0.5f, 1), (FlightInstruments.ClimbOf(state), Exact(state, "verticalSpeed", " m/s")), (Catalog.T("Tempo"), Number(state, "speed", " m/s")));
     }
 
     public void Checklist(DeckState state, RectangleF area)
@@ -59,19 +60,19 @@ internal sealed class LandingInstruments(Canvas canvas, InstrumentParts parts)
         bool? areDoorsOpen = state.Value("telemetry.doorsOpen") as bool?, hasShields = state.Value("telemetry.vehicle.state.power.shield_generators") as bool?;
         (bool? isGearStill, string gear) = state.Value("telemetry.gear") switch
         {
-            "deployed" => (true, "Unten"),
-            "retracted" => (true, "Oben"),
+            "deployed" => (true, Catalog.T("Unten")),
+            "retracted" => (true, Catalog.T("Oben")),
             null => ((bool?)null, None),
-            _ => (false, "Fährt"),
+            _ => (false, Catalog.T("Fährt")),
         };
         parts.Checks(
             area,
             [
-                ("Türen", !areDoorsOpen, state.Value("telemetry.doorsOpen") switch { true => "Auf", false => "Zu", _ => ValueText.None }),
-                ("Schilde", hasShields, Of(hasShields)),
-                ("Triebwerke", state.Value("telemetry.engines") as bool?, Of(state, "engines")),
-                ("Wasserstoff", IsEnough(state, "hydrogenFuel"), Number(state, "hydrogenFuel", " %")),
-                ("Fahrwerk", isGearStill, gear),
+                (Catalog.T("Türen"), !areDoorsOpen, state.Value("telemetry.doorsOpen") switch { true => Catalog.T("Auf"), false => Catalog.T("Zu"), _ => ValueText.None }),
+                (Catalog.T("Schilde"), hasShields, Of(hasShields)),
+                (Catalog.T("Triebwerke"), state.Value("telemetry.engines") as bool?, Of(state, "engines")),
+                (Catalog.T("Wasserstoff"), IsEnough(state, "hydrogenFuel"), Number(state, "hydrogenFuel", " %")),
+                (Catalog.T("Fahrwerk"), isGearStill, gear),
                 ("Quantum", IsEnough(state, "quantumFuel"), Number(state, "quantumFuel", " %")),
             ]);
     }
@@ -79,7 +80,7 @@ internal sealed class LandingInstruments(Canvas canvas, InstrumentParts parts)
     private static bool? IsEnough(DeckState state, string field) => NumberOf(state, field) is { } percent ? percent >= EnoughFuel : null;
 
     private void Height(DeckState state, RectangleF area, float size) =>
-        parts.Figure(area, Number(state, "radarAltitude", " m"), "über Boden", size, Palette.Foreground);
+        parts.Figure(area, Number(state, "radarAltitude", " m"), Catalog.T("über Boden"), size, Palette.Foreground);
 
     /// <summary>The ship over the ground. The scale is not even: the last metres have the most room.</summary>
     private void Scene(DeckState state, RectangleF area)

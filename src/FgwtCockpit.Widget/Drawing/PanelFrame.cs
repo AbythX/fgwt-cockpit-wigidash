@@ -66,7 +66,7 @@ internal sealed class PanelFrame(Canvas canvas, Size size)
         var area = RectangleF.Inflate(KeyArea(state, state.Layout.Pages.Count), -5, -5);
         var tone = state.IsAuto ? Palette.Green : Palette.Amber;
         canvas.Box(area, Palette.Mix(tone, 0.26), Palette.Mix(tone, 0.18), tone, 2, 7);
-        DrawKey(state.IsAuto ? "Navigation" : "Lock", state.IsAuto ? "Auto" : "Fest", area, Palette.Foreground);
+        DrawKey(state.IsAuto ? "Navigation" : "Lock", state.IsAuto ? "Auto" : Catalog.T("Fest"), area, Palette.Foreground);
     }
 
     /// <summary>Icon and name; with many pages there is room for the name alone.</summary>
@@ -89,11 +89,11 @@ internal sealed class PanelFrame(Canvas canvas, Size size)
     {
         var (how, why) = state switch
         {
-            { IsEditing: true } => ("Vorschau", state.Page.Name),
-            { IsAuto: false } => ("Seite fest", "wechselt nicht"),
-            { IsByHand: true } => ("Von Hand", "bis zum nächsten Wechsel"),
-            { Situation: { } situation } => ("Automatisch", situation),
-            _ => ("Automatisch", "wartet auf Telemetrie"),
+            { IsEditing: true } => (Catalog.T("Vorschau"), state.Page.Name),
+            { IsAuto: false } => (Catalog.T("Seite fest"), Catalog.T("wechselt nicht")),
+            { IsByHand: true } => (Catalog.T("Von Hand"), Catalog.T("bis zum nächsten Wechsel")),
+            { Situation: { } situation } => (Catalog.T("Automatisch"), Catalog.T(situation)),
+            _ => (Catalog.T("Automatisch"), Catalog.T("wartet auf Telemetrie")),
         };
         canvas.Text(how, new RectangleF(RailWidth + 8, 5, 184, 19), 14, isBold: true, Palette.Blue, StringAlignment.Near);
         canvas.Text(why, new RectangleF(RailWidth + 8, 24, 184, 19), 14, isBold: true, Palette.Soft, StringAlignment.Near);
@@ -125,9 +125,9 @@ internal sealed class PanelFrame(Canvas canvas, Size size)
         {
             { IsEditing: true } => ("Editor", Palette.Amber),
             { IsOnline: false } => ("Offline", Palette.Red),
-            { Game: "focused" } => ("Bereit", Palette.Green),
-            { Game: "running" } => ("Spiel hinten", Palette.Amber),
-            _ => ("Kein Spiel", Palette.Amber),
+            { Game: "focused" } => (Catalog.T("Bereit"), Palette.Green),
+            { Game: "running" } => (Catalog.T("Spiel hinten"), Palette.Amber),
+            _ => (Catalog.T("Kein Spiel"), Palette.Amber),
         };
         canvas.Dot(color, new RectangleF(StatusLeft, 19, 10, 10));
         canvas.Text(text, new RectangleF(StatusLeft + 15, 12, size.Width - StatusLeft - 19, 24), 14, isBold: true, Palette.Soft, StringAlignment.Near);

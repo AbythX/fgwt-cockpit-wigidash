@@ -75,8 +75,9 @@ node tools/generate-icons.mjs <lucide-static/icons> <symbols.ts der FGWT-Webseit
 
 Der Quelltext der Webseite ist nicht öffentlich; die erzeugten Dateien liegen deshalb hier.
 
-Von Hand gepflegt sind in `Resources` nur `starter.json` (die Startvorlage) und `own-texts.json` (Texte, die es auf der Webseite
-nicht gibt). Die Startvorlage der Webseite in `catalog.json` nutzt das Widget nicht.
+Von Hand gepflegt sind in `Resources` nur `starter.json` (die Startvorlage), `own-texts.json` (Texte, die es auf der Webseite
+nicht gibt) und `own-texts-en.json` (Englisch). Dort sind die Schlüssel Namen oder die deutschen Wörter; `Schloss/Zu` gilt nur für
+„Zu“ am Knopf „Schloss“. Die Startvorlage der Webseite in `catalog.json` nutzt das Widget nicht.
 
 ## Pipe `fgwt-companion-deck`, Version 1
 

@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.State;
 using static FgwtCockpit.Widget.Drawing.InstrumentParts;
 using static FgwtCockpit.Widget.Drawing.ValueText;
@@ -18,22 +19,22 @@ internal sealed class FlightInstruments(Canvas canvas, InstrumentParts parts)
     /// <summary>Which way the ship goes, for the label of its vertical speed.</summary>
     public static string ClimbOf(DeckState state) => NumberOf(state, "verticalSpeed") switch
     {
-        > 0.05 => "Steigt",
-        < -0.05 => "Sinkt",
-        null => "Vertikal",
-        _ => "Hält",
+        > 0.05 => Catalog.T("Steigt"),
+        < -0.05 => Catalog.T("Sinkt"),
+        null => Catalog.T("Vertikal"),
+        _ => Catalog.T("Hält"),
     };
 
     public void Flight(DeckState state, RectangleF area)
     {
         canvas.Text(Number(state, "speed", " m/s"), Part(area, 0, 0.42f), 54, isBold: true, Palette.Foreground);
-        parts.Rows(Part(area, 0.42f, 1), ("Höhe", Number(state, "altitude", " m")), ("Boden", Number(state, "radarAltitude", " m")), ("Kurs", Number(state, "heading", "°")));
+        parts.Rows(Part(area, 0.42f, 1), (Catalog.T("Höhe"), Number(state, "altitude", " m")), (Catalog.T("Boden"), Number(state, "radarAltitude", " m")), (Catalog.T("Kurs"), Number(state, "heading", "°")));
     }
 
     public void Motion(DeckState state, RectangleF area)
     {
         canvas.Text(Number(state, "speed", " m/s"), Part(area, 0, 0.46f), 40, isBold: true, Palette.Foreground);
-        parts.Rows(Part(area, 0.46f, 1), ("G-Kraft", Exact(state, ForceNow, " g")), ("Kurs", Number(state, "heading", "°")));
+        parts.Rows(Part(area, 0.46f, 1), (Catalog.T("G-Kraft"), Exact(state, ForceNow, " g")), (Catalog.T("Kurs"), Number(state, "heading", "°")));
     }
 
     public void Force(DeckState state, RectangleF area)

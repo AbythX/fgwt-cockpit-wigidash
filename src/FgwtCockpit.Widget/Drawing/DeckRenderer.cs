@@ -111,8 +111,8 @@ internal sealed class DeckRenderer : IDisposable
         _canvas.Glow(area, Palette.Amber, 10);
         _canvas.Box(area, Palette.Mix(Palette.Amber, 0.12), Palette.Mix(Palette.Amber, 0.06), Palette.Amber, 2);
         float top = area.Top + ((height - title - text) / 2);
-        _canvas.Text("Nicht im Sitz", new RectangleF(area.Left + 10, top, width - 20, title), 24, isBold: true, Palette.Foreground);
-        _canvas.Text("Gestreifte Tasten gehen nur im Sitz", new RectangleF(area.Left + 10, top + title, width - 20, text), 15, isBold: true, Palette.Amber);
+        _canvas.Text(Catalog.T("Nicht im Sitz"), new RectangleF(area.Left + 10, top, width - 20, title), 24, isBold: true, Palette.Foreground);
+        _canvas.Text(Catalog.T("Gestreifte Tasten gehen nur im Sitz"), new RectangleF(area.Left + 10, top + title, width - 20, text), 15, isBold: true, Palette.Amber);
     }
 
     private void DrawReadout(DeckState state, Cell cell, RectangleF area)

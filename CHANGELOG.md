@@ -7,6 +7,9 @@
   lassen sich mit einem zweiten Tipp sichern.
 - **Was gerade nicht geht, ist zu sehen:** Grau gestreifte Tasten sind gesperrt, zum Beispiel VTOL zu Fuß. Abgedunkelte Tasten
   („Nur Pilot“, „Kein Strom“) wirken wahrscheinlich nicht, lassen sich aber antippen.
+- **Keine Daten:** Kommt der Wert eines Schalters nicht an, steht das jetzt dabei, bei großer Schrift als „?“ auf dem Schieber.
+- **Englisch:** Panel, Editor und Einstellungen gibt es auch auf Englisch, wählbar in den Einstellungen des Widgets. Eigene
+  Beschriftungen bleiben, wie sie sind.
 - Das Log von WigiDash Manager enthält jetzt den Text der Meldungen; vorher stand dort nur „FgwtCockpit“.
 - **Neue Startvorlage** mit acht Seiten: Start, Flug, Quantum, Kampf, Abbau, Bergung, Zu Fuß, Systeme.
 - **Neue Anzeigen**, zum Beispiel Fluganzeige, Landeanflug, Startcheck, Quantum-Navigation, Waffen und Bordsysteme.

@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.State;
 using static FgwtCockpit.Widget.Drawing.ValueText;
 
@@ -31,12 +32,12 @@ internal sealed class FlightDisplay(Canvas canvas, InstrumentParts parts, Flight
         float line = canvas.Scaled(22);
         var left = new RectangleF(area.Left, area.Top, TapeWidth, area.Height);
         var right = new RectangleF(area.Right - TapeWidth, area.Top, TapeWidth, area.Height);
-        canvas.Text("Tempo", new RectangleF(left.Left, left.Top, TapeWidth, line), 15, isBold: true, Palette.Cyan);
-        canvas.Text("Höhe", new RectangleF(right.Left, right.Top, TapeWidth, line), 15, isBold: true, Palette.Cyan);
+        canvas.Text(Catalog.T("Tempo"), new RectangleF(left.Left, left.Top, TapeWidth, line), 15, isBold: true, Palette.Cyan);
+        canvas.Text(Catalog.T("Höhe"), new RectangleF(right.Left, right.Top, TapeWidth, line), 15, isBold: true, Palette.Cyan);
         Tape(Between(left, line), NumberOf(state, "speed"), Number(state, "speed", " m/s"), (1.25f, 10, 50), isLeft: true);
         Tape(Between(right, line), NumberOf(state, "altitude"), Number(state, "altitude", " m"), (0.075f, 250, 500), isLeft: false);
         Below(left, line, FlightInstruments.ClimbOf(state), Exact(state, "verticalSpeed", " m/s"));
-        Below(right, line, "Boden", Number(state, "radarAltitude", " m"));
+        Below(right, line, Catalog.T("Boden"), Number(state, "radarAltitude", " m"));
         Compass(state, area);
     }
 
@@ -134,6 +135,6 @@ internal sealed class FlightDisplay(Canvas canvas, InstrumentParts parts, Flight
     {
         bool isWind = Winds.TryGetValue(degrees, out string? text);
         var color = degrees == 0 ? Palette.Amber : isWind ? Palette.Foreground : Palette.Muted;
-        canvas.Text(text ?? Of(degrees / 10), place, isWind ? 17 : 13, isBold: true, color);
+        canvas.Text(isWind ? Catalog.T(text!) : Of(degrees / 10), place, isWind ? 17 : 13, isBold: true, color);
     }
 }

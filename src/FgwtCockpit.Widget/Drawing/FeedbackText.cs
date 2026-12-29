@@ -19,10 +19,10 @@ internal static class FeedbackText
 
     public static (string Text, Color Color) Of(Feedback feedback) => feedback.Status switch
     {
-        FeedbackStatus.Sent => ("Gesendet", Palette.Blue),
-        FeedbackStatus.Accepted => ("Angenommen", Palette.Blue),
-        FeedbackStatus.Confirmed => ("Bestätigt", Palette.Green),
-        FeedbackStatus.Unconfirmed => ("Unbestätigt", Palette.Amber),
+        FeedbackStatus.Sent => (Catalog.T("Gesendet"), Palette.Blue),
+        FeedbackStatus.Accepted => (Catalog.T("Angenommen"), Palette.Blue),
+        FeedbackStatus.Confirmed => (Catalog.T("Bestätigt"), Palette.Green),
+        FeedbackStatus.Unconfirmed => (Catalog.T("Unbestätigt"), Palette.Amber),
         FeedbackStatus.Offline => ("Offline", Palette.Red),
         _ => (ReasonOf(feedback.Reason), Palette.Red),
     };
@@ -30,11 +30,11 @@ internal static class FeedbackText
     private static string ReasonOf(string? reason)
     {
         if (reason is null)
-            return "Abgelehnt";
+            return Catalog.T("Abgelehnt");
 
         if (Reasons.TryGetValue(reason, out string text))
-            return text;
+            return Catalog.T(text);
 
-        return Catalog.HasText(reason) ? Catalog.T(reason) : "Abgelehnt";
+        return Catalog.HasText(reason) ? Catalog.T(reason) : Catalog.T("Abgelehnt");
     }
 }

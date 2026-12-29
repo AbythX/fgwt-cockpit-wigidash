@@ -9,8 +9,8 @@ nur mit der **[FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-ap
 *Bild aus dem Simulator, mit erfundenen Werten.*
 
 > *English:* A widget for the G.SKILL WigiDash that shows live Star Citizen values and buttons through the
-> [FGWT Companion app](https://github.com/PForgeDE/fgwt-Companion-app) on the same PC. Interface and documentation are
-> in German.
+> [FGWT Companion app](https://github.com/PForgeDE/fgwt-Companion-app) on the same PC. The interface is
+> available in English (choose it in the widget's settings); the documentation is in German.
 
 **Inoffizielles Fanprojekt.** Unabhängig und kostenlos; weder von Cloud Imperium Games oder Roberts Space Industries noch
 von G.SKILL unterstützt oder empfohlen.
@@ -44,6 +44,7 @@ von G.SKILL unterstützt oder empfohlen.
 - Editor mit Vorschau; das Layout hat dasselbe Format wie auf der FGWT-Webseite und lässt sich dort im- und exportieren
 - Wechselt von selbst zur passenden Seite, zum Beispiel beim Aussteigen, Landen oder im Quantum-Modus
 - Schriftgröße von 85 bis 150 %
+- Deutsch und Englisch
 
 ![Der Editor](docs/bilder/editor.png)
 
@@ -97,7 +98,11 @@ Layout; vorher am besten mit **JSON exportieren** sichern.
 
 ## Bearbeiten
 
-In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben steht die Schriftgröße.
+In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben stehen Schriftgröße und Sprache.
+
+**Sprache:** Deutsch oder Englisch, am Anfang wie Windows. Bei der Umstellung wechseln auch die Beschriftungen, die noch aus der
+Startvorlage stammen; eigene bleiben. Texte aus dem Spiel, etwa Aufträge, kommen so, wie das Spiel sie sendet. Liegen mehrere
+Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln nur in dem, das umgestellt wird.
 
 - Links auf ein freies Feld klicken legt einen Knopf an, auf eine Zelle klicken wählt sie aus. Rechts stehen ihre Felder:
   Beschriftung, Symbol, Farbe, Größe, Aktion oder Tasten.
@@ -130,6 +135,7 @@ In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben ste
 | Grau gestreift | Geht jetzt nicht: „Nur im Sitz“, „nicht verfügbar“ oder „Tasten aus“ | sendet nichts |
 | Abgedunkelt, gelber Text | Geht wahrscheinlich nicht: „Nur Pilot“ oder „Kein Strom“ | sendet trotzdem |
 | Rot gestreifte Seite eines Schalters | Geht, braucht aber einen zweiten Tipp | zweimal |
+| „Keine Daten“ oder „?“ an einem Schalter | Sein Wert kommt nicht an, die Stellung ist unbekannt | sendet trotzdem |
 
 - Betrifft „Nur im Sitz“ die meisten Tasten einer Seite, steht der Grund einmal groß über einer Anzeige.
 - Das Spiel meldet, ob man sitzt, nicht ob man an Bord ist. Auch wer im eigenen Schiff herumläuft, ist „Nicht im Sitz“.

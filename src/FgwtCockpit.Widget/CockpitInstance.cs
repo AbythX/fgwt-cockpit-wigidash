@@ -62,6 +62,9 @@ public sealed class CockpitInstance : IWidgetInstance
     {
         (WidgetObject, WidgetSize, Guid) = (widget, size, instanceGuid);
         _host = new WidgetHost(widget, this);
+
+        Catalog.Begin(_host.Load("language"), hasLayout: _host.Load("layout") is not null);
+
         _layout = LoadLayout();
         _state = new DeckState(new Layout(_layout)) { TextScale = TextSizes.Of(_host.Load("text")) };
         _state.Use(_state.Layout, _host.Load("page"));
@@ -106,13 +109,7 @@ public sealed class CockpitInstance : IWidgetInstance
     }
 
     /// <inheritdoc />
-    public UserControl GetSettingsControl() => new SettingsPanel(
-        _state.TextScale,
-        SetTextSize,
-        owner => new EditorWindow(LayoutJson, Live, SaveLayout, _state.TextScale) { Owner = owner }.ShowDialog(),
-        [.. PageRules.All.Select(rule => (rule.Name, new PageChoice(_state.Layout.Pages, _follower.PageOf(rule.Id), rule.CanFallThrough, page => SetPage(rule, page))))],
-        _state.IsAuto,
-        SetAuto);
+    public UserControl GetSettingsControl() => new SettingsPanel(ReadSettings);
 
     /// <inheritdoc />
     public void EnterSleep() => _isAsleep = true;
@@ -187,15 +184,48 @@ public sealed class CockpitInstance : IWidgetInstance
 
     private JsonObject LoadLayout()
     {
-        if (_host.Load("layout") is not { } saved)
-            return Catalog.Starter();
-
-        if (JsonText.Read(saved) is { } layout && LayoutRules.ProblemsOf(layout).Count == 0)
+        if (SavedLayout() is { } layout)
             return layout;
 
-        _host.Log(LogLevel.WARN, "The saved layout is not valid; showing the starter layout");
+        if (_host.Load("layout") is not null)
+            _host.Log(LogLevel.WARN, "The saved layout is not valid; showing the starter layout");
 
         return Catalog.Starter();
+    }
+
+    /// <summary>The layout kept with the WigiDash profile; null when there is none, or none that is valid.</summary>
+    private JsonObject? SavedLayout() =>
+        _host.Load("layout") is { } saved && JsonText.Read(saved) is { } layout && LayoutRules.ProblemsOf(layout).Count == 0 ? layout : null;
+
+    private PanelSettings ReadSettings() => new()
+    {
+        TextScale = _state.TextScale,
+        SetTextSize = SetTextSize,
+        Edit = owner => new EditorWindow(LayoutJson, Live, SaveLayout, _state.TextScale) { Owner = owner }.ShowDialog(),
+        Rules = [.. PageRules.All.Select(rule => (rule.Name, new PageChoice(_state.Layout.Pages, _follower.PageOf(rule.Id), rule.CanFallThrough, page => SetPage(rule, page))))],
+        IsAuto = _state.IsAuto,
+        SetAuto = SetAuto,
+        SetLanguage = SetLanguage,
+    };
+
+    /// <summary>Changes the language, and the words of the layout that are still the starter layout's.</summary>
+    private void SetLanguage(string language)
+    {
+        string layout;
+
+        lock (_gate)
+        {
+            Catalog.Speak(language, _layout);
+            _state.Use(new Layout(_layout), _state.Page.Id);
+            _isDirty = true;
+            layout = JsonText.Write(_layout);
+        }
+
+        _host.Store("language", language);
+
+        // Without a layout of its own the cockpit goes on with the starter layout; one that cannot be read is left as it is.
+        if (SavedLayout() is not null)
+            _host.Store("layout", layout);
     }
 
     private void SetTextSize(int percent)

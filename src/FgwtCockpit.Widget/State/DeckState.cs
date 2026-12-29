@@ -132,15 +132,15 @@ internal sealed class DeckState(Layout layout)
 
         // One banner says it for the whole page.
         if (Readiness.LacksSeat(cell, Values))
-            return BannerPlace is null ? "Nur im Sitz" : "";
+            return BannerPlace is null ? Catalog.T("Nur im Sitz") : "";
 
         if (!_hasCapabilities)
             return null;
 
         return input.Text("kind") switch
         {
-            "action" when !_actions.Contains(input.Text("action")!) => "nicht verfügbar",
-            "keys" when !_isKeysOn => "Tasten aus",
+            "action" when !_actions.Contains(input.Text("action")!) => Catalog.T("nicht verfügbar"),
+            "keys" when !_isKeysOn => Catalog.T("Tasten aus"),
             _ => null,
         };
     }

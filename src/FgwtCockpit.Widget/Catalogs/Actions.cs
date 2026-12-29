@@ -56,11 +56,11 @@ internal static class Actions
     public static bool IsHoldable(string? action, ICollection<string>? holdable) =>
         action is null || (holdable?.Contains(action) ?? Find(action)?.IsHoldable != false);
 
-    /// <summary>An action as the editor's list shows it: its group, its German name if it has one, its name.</summary>
+    /// <summary>An action as the editor's list shows it: its group, its name in words if it has one, its name.</summary>
     public static string Describe(string action)
     {
         string? category = Find(action)?.Category;
-        string? group = Groups.FirstOrDefault(known => known.Category == category).Name;
+        string? group = Groups.FirstOrDefault(known => known.Category == category).Name is { } name ? Catalog.T(name) : null;
 
         return string.Join("  ·  ", new[] { group, Catalog.HasText(action) ? Catalog.T(action) : null, action }.Where(part => part is not null));
     }

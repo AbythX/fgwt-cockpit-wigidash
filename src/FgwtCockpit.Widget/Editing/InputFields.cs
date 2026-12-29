@@ -50,7 +50,7 @@ internal sealed class InputFields(LayoutEditor editor, FieldList fields)
         else
         {
             names = Sorted(Actions.All.Select(action => action.Name));
-            fields.Note("Liste aus StarDeck von Cloud Imperium Games (Stand 18.12.2026). Läuft Star Citizen und sind Spielaktionen in der Companion App erlaubt, stehen hier die, die das Spiel wirklich anbietet.");
+            fields.Note(Catalog.T("Liste aus StarDeck von Cloud Imperium Games (Stand 18.12.2026). Läuft Star Citizen und sind Spielaktionen in der Companion App erlaubt, stehen hier die, die das Spiel wirklich anbietet."));
         }
 
         if (chosen.Length > 0 && !names.Contains(chosen))

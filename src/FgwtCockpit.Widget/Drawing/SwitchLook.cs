@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Layouts;
 using FgwtCockpit.Widget.State;
 
@@ -19,6 +20,7 @@ internal sealed class SwitchLook
         (Name, IsOn, IsDimmed) = (cell.Label, cell.IsOn(state.Values), hint is not null);
         IsLocked = state.IsLocked(cell);
         Doubt = hint is null ? state.DoubtOf(cell) : null;
+        HasNoData = hint is null && cell.Binding is { } binding && state.Value(binding.Value) is null;
         On = SideOf(state, cell, isOn: true);
         Off = SideOf(state, cell, isOn: false);
         (Status, StatusColor) = hint is null ? StatusOf(state, cell) : (hint, Palette.Mix(Palette.Muted, 0.75));
@@ -49,6 +51,12 @@ internal sealed class SwitchLook
     /// <summary>Gets why it will probably do nothing; null when nothing speaks against it.</summary>
     public string? Doubt { get; }
 
+    /// <summary>Gets a value indicating whether the value that tells its side does not come.</summary>
+    public bool HasNoData { get; }
+
+    /// <summary>Gets a line for a small switch, which has none for what is as usual; null for none.</summary>
+    public string? Remark => Doubt ?? (HasNoData ? Catalog.T("Keine Daten") : null);
+
     /// <summary>Gets a value indicating whether the last tap came to nothing or waits for a second one.</summary>
     public bool IsRefused { get; private set; }
 
@@ -58,7 +66,7 @@ internal sealed class SwitchLook
     /// <summary>Gets the word inside a small switch.</summary>
     public string SlotText => _feedback switch
     {
-        { IsWaiting: true } => "Sendet",
+        { IsWaiting: true } => Catalog.T("Sendet"),
         { Status: FeedbackStatus.Confirmed } => "OK",
         _ => IsOn == true ? On.Text : Off.Text,
     };
@@ -102,7 +110,7 @@ internal sealed class SwitchLook
         if (!isArmed)
             return;
 
-        side.Text = "Sicher?";
+        side.Text = Catalog.T("Sicher?");
         Paint(side, Palette.Red);
     }
 
@@ -115,7 +123,7 @@ internal sealed class SwitchLook
         if (state.IsArmed(cell))
         {
             IsRefused = true;
-            return ("Nochmal tippen", Palette.Red);
+            return (Catalog.T("Nochmal tippen"), Palette.Red);
         }
 
         object? value = state.Value(cell.Binding?.Value);
@@ -133,6 +141,9 @@ internal sealed class SwitchLook
 
         if (IsOn is { } isOn)
             return (isOn ? cell.OnText : cell.OffText, Palette.Soft);
+
+        if (HasNoData)
+            return (Catalog.T("Keine Daten"), Palette.Soft);
 
         return (ValueText.Of(value, cell.Binding?.Value), isMoving ? Palette.Amber : Palette.Muted);
     }

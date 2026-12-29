@@ -90,9 +90,9 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
             fields.Input("holdMs", "duration", Convert.ToString(cell.Get("holdMs"), CultureInfo.InvariantCulture), 4, SetHoldTime);
 
         if (input.Text("kind") == "action" && !Actions.IsHoldable(input.Text("action"), now.Holdable))
-            fields.Note("Das Spiel nimmt für diese Aktion keine Haltedauer an; ein Tipp löst sie einmal aus.");
+            fields.Note(Catalog.T("Das Spiel nimmt für diese Aktion keine Haltedauer an; ein Tipp löst sie einmal aus."));
         else if (mode == "hold")
-            fields.Note("Auf dem WigiDash hält ein Tipp die Eingabe 1 Sekunde. Für eine andere Dauer: „Tippen“ mit Haltedauer.");
+            fields.Note(Catalog.T("Auf dem WigiDash hält ein Tipp die Eingabe 1 Sekunde. Für eine andere Dauer: „Tippen“ mit Haltedauer."));
     }
 
     private void SetHoldTime(string text)

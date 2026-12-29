@@ -32,6 +32,8 @@ internal sealed class WidgetCheck : IDisposable
         _dll = dll;
         _manager.Settings["pipe"] = _pipe;
 
+        _manager.Settings["language"] = Environment.GetEnvironmentVariable("COCKPIT_LANGUAGE") ?? "de";
+
         if (Environment.GetEnvironmentVariable("COCKPIT_TEXT") is { } text)
             _manager.Settings["text"] = text;
 
@@ -274,8 +276,20 @@ internal sealed class WidgetCheck : IDisposable
         _companion.SetFrame(Power, value: false);
         Show(0, "start", "7-no-power");
         _companion.SetFrame(Power, value: true);
-        _widget.TapPage(1);
-        Report.Until(() => IsPage("ship"));
+        CheckNoData();
+    }
+
+    /// <summary>Without the whole telemetry a switch says so, and its halves still work.</summary>
+    private void CheckNoData()
+    {
+        int before = _companion.Presses.Count;
+        _companion.DropFrame();
+        Show(1, "ship", "8-no-data");
+        Show(3, "combat", "8-no-data-combat");
+        Show(1, "ship", "8-no-data");
+        _widget.Tap("ship", "VTOL");
+        _report.Verify("no data: a switch still sends", Report.Until(() => _companion.Presses.Count == before + 1));
+        _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_FLIGHT");
     }
 
     private void Show(int index, string page, string picture)

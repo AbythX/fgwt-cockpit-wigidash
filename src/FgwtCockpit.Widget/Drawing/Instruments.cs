@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.State;
 
 namespace FgwtCockpit.Widget.Drawing;
@@ -56,6 +57,6 @@ internal sealed class Instruments
         if (name is not null && _byName.TryGetValue(name, out var draw))
             draw(state, area);
         else
-            _canvas.Text("Keine Daten", area, 19, isBold: false, Palette.Muted);
+            _canvas.Text(Catalog.T("Keine Daten"), area, 19, isBold: false, Palette.Muted);
     }
 }

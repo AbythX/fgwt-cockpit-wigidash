@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Drawing;
 using FgwtCockpit.Widget.State;
 
@@ -13,29 +14,34 @@ internal sealed class SettingsPanel : UserControl
     /// <summary>Five situations beside each other in WigiDash Manager's window.</summary>
     private const double RuleWidth = 160;
 
-    /// <summary>Builds the panel.</summary>
-    /// <param name="textScale">The size of the text now.</param>
-    /// <param name="setTextSize">Takes another size, in percent.</param>
-    /// <param name="edit">Opens the editor over the given window.</param>
-    /// <param name="rules">The situations in the order they are looked at, each with its page.</param>
-    /// <param name="isAuto">Whether the pages turn by themselves.</param>
-    /// <param name="setAuto">Turns that on or off.</param>
-    public SettingsPanel(
-        float textScale, Action<int> setTextSize, Action<Window?> edit, IReadOnlyList<(string Name, PageChoice Choice)> rules, bool isAuto, Action<bool> setAuto)
-    {
-        var pages = new WrapPanel { Margin = new Thickness(0, 4, 0, 0), IsEnabled = isAuto };
+    private readonly Func<PanelSettings> _read;
 
-        foreach (var (name, choice) in rules)
-            pages.Children.Add(Rule(name, choice));
+    /// <summary>Builds the panel.</summary>
+    /// <param name="read">The settings as they are now; asked again after a change of the language.</param>
+    public SettingsPanel(Func<PanelSettings> read)
+    {
+        _read = read;
+        Show();
+    }
+
+    private void Show()
+    {
+        var now = _read();
+        var pages = new WrapPanel { Margin = new Thickness(0, 6, 0, 0), IsEnabled = now.IsAuto };
+
+        foreach (var (name, choice) in now.Rules)
+            pages.Children.Add(Rule(Catalog.T(name), choice));
 
         var row = new WrapPanel();
-        row.Children.Add(EditButton(edit));
-        row.Children.Add(Label("Schriftgröße", 24));
-        row.Children.Add(SizeBox(textScale, setTextSize));
-        row.Children.Add(AutoBox(isAuto, isOn =>
+        row.Children.Add(EditButton(now.Edit));
+        row.Children.Add(Label(Catalog.T("Schriftgröße"), 16));
+        row.Children.Add(SizeBox(now.TextScale, now.SetTextSize));
+        row.Children.Add(Label(Catalog.T("language"), 16));
+        row.Children.Add(LanguageBox(now.SetLanguage));
+        row.Children.Add(AutoBox(now.IsAuto, isOn =>
         {
             pages.IsEnabled = isOn;
-            setAuto(isOn);
+            now.SetAuto(isOn);
         }));
 
         var content = new StackPanel { Margin = new Thickness(12, 4, 12, 4) };
@@ -46,16 +52,36 @@ internal sealed class SettingsPanel : UserControl
         {
             Margin = new Thickness(0, 2, 0, 0),
             TextWrapping = TextWrapping.Wrap,
-            Text = "Die erste Situation, die zutrifft, bestimmt die Seite. Für Live-Werte und Knopfdrücke muss die FGWT Companion App auf diesem PC laufen.",
+            Text = Catalog.T("Die erste Situation, die zutrifft, bestimmt die Seite. Für Live-Werte und Knopfdrücke muss die FGWT Companion App auf diesem PC laufen."),
         });
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = content };
+    }
+
+    private ComboBox LanguageBox(Action<string> setLanguage)
+    {
+        var box = Box();
+        box.Width = 104;
+
+        foreach (var (id, name) in Words.Languages)
+            box.Items.Add(new ComboBoxItem { Content = name, Tag = id, IsSelected = id == Words.Language });
+
+        box.SelectionChanged += (_, _) =>
+        {
+            if (box.SelectedItem is not ComboBoxItem { Tag: string id } || id == Words.Language)
+                return;
+
+            setLanguage(id);
+            _ = Dispatcher.BeginInvoke(Show);
+        };
+
+        return box;
     }
 
     private static Button EditButton(Action<Window?> edit)
     {
         var button = new Button
         {
-            Content = "Cockpit bearbeiten …",
+            Content = Catalog.T("Cockpit bearbeiten …"),
             Padding = new Thickness(18, 9, 18, 9),
             FontSize = TextSize,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -70,10 +96,10 @@ internal sealed class SettingsPanel : UserControl
     {
         var box = new CheckBox
         {
-            Content = "Seiten automatisch wechseln",
+            Content = Catalog.T("Seiten automatisch wechseln"),
             IsChecked = isAuto,
             FontSize = TextSize,
-            Margin = new Thickness(24, 0, 0, 0),
+            Margin = new Thickness(16, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
         };
         box.Checked += (_, _) => setAuto(true);
@@ -95,17 +121,17 @@ internal sealed class SettingsPanel : UserControl
         new() { Text = text, FontSize = TextSize, Margin = new Thickness(left, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
 
     private static ComboBox Box() =>
-        new() { Width = 150, Padding = new Thickness(8, 6, 8, 6), FontSize = TextSize, VerticalAlignment = VerticalAlignment.Center };
+        new() { Width = 120, Padding = new Thickness(8, 6, 8, 6), FontSize = TextSize, VerticalAlignment = VerticalAlignment.Center };
 
     private static ComboBox PageBox(PageChoice choice)
     {
         var box = Box();
         box.Width = RuleWidth;
-        box.Items.Add(new ComboBoxItem { Content = "Nicht wechseln", Tag = PageFollower.NoPage, IsSelected = true });
+        box.Items.Add(new ComboBoxItem { Content = Catalog.T("Nicht wechseln"), Tag = PageFollower.NoPage, IsSelected = true });
 
         // Selected last wins: a page that is no longer there leaves the entry before.
         if (choice.CanFallThrough)
-            box.Items.Add(new ComboBoxItem { Content = "Wie sonst im Sitz", Tag = PageFollower.LikeSeat, IsSelected = choice.Id != PageFollower.NoPage });
+            box.Items.Add(new ComboBoxItem { Content = Catalog.T("Wie sonst im Sitz"), Tag = PageFollower.LikeSeat, IsSelected = choice.Id != PageFollower.NoPage });
 
         foreach (var page in choice.Pages)
             box.Items.Add(new ComboBoxItem { Content = page.Name, Tag = page.Id, IsSelected = page.Id == choice.Id });
@@ -125,7 +151,7 @@ internal sealed class SettingsPanel : UserControl
         int now = (int)Math.Round(textScale * 100);
 
         foreach (var (percent, name) in TextSizes.All)
-            box.Items.Add(new ComboBoxItem { Content = name, Tag = percent, IsSelected = percent == now });
+            box.Items.Add(new ComboBoxItem { Content = Catalog.T(name), Tag = percent, IsSelected = percent == now });
 
         box.SelectionChanged += (_, _) =>
         {

@@ -148,7 +148,7 @@ internal sealed class SwitchFace(Canvas canvas)
         }
 
         // The reason to doubt goes below, if that leaves enough of the slot.
-        float label = canvas.Scaled(20), below = look.Doubt is null ? 0 : canvas.Scaled(18);
+        float label = canvas.Scaled(20), below = look.Remark is null ? 0 : canvas.Scaled(18);
         below = area.Height - label - below - 10 < MinSlot ? 0 : below;
         float height = Math.Min(36, area.Height - label - below - (below > 0 ? 10 : 12)), top = area.Top + ((area.Height - label - height - below - 4) / 2);
         var (text, color) = look.IsRefused ? (look.Status, look.StatusColor) : (look.Name, look.LabelColor);
@@ -156,13 +156,13 @@ internal sealed class SwitchFace(Canvas canvas)
         var slot = new RectangleF(area.Left + 7, top + label + 4, area.Width - 14, height);
 
         if (below > 0)
-            canvas.Text(look.Doubt!, new RectangleF(area.Left + 4, slot.Bottom + 1, area.Width - 8, below), 14, isBold: true, Palette.Amber);
+            canvas.Text(look.Remark!, new RectangleF(area.Left + 4, slot.Bottom + 1, area.Width - 8, below), 14, isBold: true, look.Doubt is null ? Palette.Soft : Palette.Amber);
 
         var side = look.IsOn == true ? look.On : look.Off;
         canvas.Box(slot, side.Bottom, side.Top, look.SlotBorder, 2, height / 2);
         float knob = Math.Min(34, slot.Width * 0.4f);
         float left = look.IsOn switch { true => slot.Right - knob - 3, false => slot.Left + 3, _ => slot.Left + ((slot.Width - knob) / 2) };
-        DrawKnob(new RectangleF(left, slot.Top + 3, knob, height - 6));
+        DrawKnob(new RectangleF(left, slot.Top + 3, knob, height - 6), look.HasNoData);
 
         if (look.IsOn is not { } isOn)
             return;
@@ -179,9 +179,16 @@ internal sealed class SwitchFace(Canvas canvas)
         canvas.Text(look.Status, new RectangleF(area.Left + 4, top + label, area.Width - 8, status), 14, isBold: true, look.StatusColor);
     }
 
-    private void DrawKnob(RectangleF area)
+    private void DrawKnob(RectangleF area, bool isUnknown)
     {
         canvas.Box(area, Color.FromArgb(241, 245, 249), Color.FromArgb(82, 97, 120), Palette.Background, 1, area.Height / 2);
+
+        if (isUnknown)
+        {
+            canvas.Text("?", area, 18, isBold: true, Palette.Background);
+            return;
+        }
+
         float middle = area.Left + (area.Width / 2);
 
         for (int i = -1; i <= 1; i++)

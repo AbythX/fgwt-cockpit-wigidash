@@ -20,7 +20,7 @@ internal sealed class PlayerInstruments(Canvas canvas, InstrumentParts parts)
     public void Rings(DeckState state, RectangleF area)
     {
         // Whether much hunger is a high or a low number the game's schema does not say, so those two do not warn.
-        (string Field, string Name, bool Warns)[] rings = [("health", "Gesundheit", true), ("oxygen", "Sauerstoff", true), ("hunger", "Hunger", false), ("thirst", "Durst", false)];
+        (string Field, string Name, bool Warns)[] rings = [("health", Catalog.T("Gesundheit"), true), ("oxygen", Catalog.T("Sauerstoff"), true), ("hunger", "Hunger", false), ("thirst", Catalog.T("Durst"), false)];
         float width = area.Width / (rings.Length + 1);
 
         for (int i = 0; i < rings.Length; i++)
@@ -35,7 +35,7 @@ internal sealed class PlayerInstruments(Canvas canvas, InstrumentParts parts)
 
     public void Vitals(DeckState state, RectangleF area)
     {
-        (string Name, string Value)[] columns = [("Gesundheit", Number(state, "health", " %")), ("Sauerstoff", Number(state, "oxygen", " %")), ("Puls", Number(state, "heartRate"))];
+        (string Name, string Value)[] columns = [(Catalog.T("Gesundheit"), Number(state, "health", " %")), (Catalog.T("Sauerstoff"), Number(state, "oxygen", " %")), (Catalog.T("Puls"), Number(state, "heartRate"))];
         canvas.Screen(area);
 
         for (int i = 0; i < columns.Length; i++)
@@ -46,16 +46,16 @@ internal sealed class PlayerInstruments(Canvas canvas, InstrumentParts parts)
     {
         var (text, color) = state.Value("telemetry.breathable") switch
         {
-            true => ("Atembar", Palette.Green),
-            false => ("Keine Atemluft", Palette.Red),
+            true => (Catalog.T("Atembar"), Palette.Green),
+            false => (Catalog.T("Keine Atemluft"), Palette.Red),
             _ => (None, Palette.Muted),
         };
         canvas.Text(text, Part(area, 0, 0.27f), 21, isBold: true, color);
         parts.Rows(
             Part(area, 0.28f, 1),
-            ("Außen", Number(state, "outsideTemperature", " °C", 1)),
-            ("Schwerkraft", Number(state, "gravity", " g", 2)),
-            ("Strahlung", Number(state, "radiation", "", 2)));
+            (Catalog.T("Außen"), Number(state, "outsideTemperature", " °C", 1)),
+            (Catalog.T("Schwerkraft"), Number(state, "gravity", " g", 2)),
+            (Catalog.T("Strahlung"), Number(state, "radiation", "", 2)));
     }
 
     public void Location(DeckState state, RectangleF area)
@@ -71,11 +71,11 @@ internal sealed class PlayerInstruments(Canvas canvas, InstrumentParts parts)
         canvas.Text(place, Part(area, 0, 0.27f), 22, isBold: true, Palette.Foreground);
         string armistice = state.Value("telemetry.actor.state.location.armistice_zone") switch
         {
-            true => "Ja",
-            false => "Nein",
+            true => Catalog.T("Ja"),
+            false => Catalog.T("Nein"),
             _ => None,
         };
-        parts.Rows(Part(area, 0.28f, 1), ("Waffenruhe", armistice), ("CrimeStat", Number(state, "actor.state.crime_stat")), ("Guthaben", Number(state, "balance", " aUEC")));
+        parts.Rows(Part(area, 0.28f, 1), (Catalog.T("Waffenruhe"), armistice), ("CrimeStat", Number(state, "actor.state.crime_stat")), (Catalog.T("Guthaben"), Number(state, "balance", " aUEC")));
     }
 
     public void Clock(RectangleF area)

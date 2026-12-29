@@ -22,11 +22,11 @@ internal static class PanelPlaces
         return new Point((int)(bounds.Left + (bounds.Width / 2)), (int)(bounds.Top + (bounds.Height / 2)));
     }
 
-    /// <summary>A cell of the starter layout, by its page and its label.</summary>
+    /// <summary>A cell of the starter layout, by its page and its German label, whatever language the panel speaks.</summary>
     public static RectangleF CellOf(string page, string label)
     {
         using var renderer = new DeckRenderer(Panel);
-        var shown = new Layout(Catalog.Starter()).Pages.Single(known => known.Id == page);
+        var shown = new Layout(Resource.Json("starter.json")).Pages.Single(known => known.Id == page);
         var cell = shown.Cells.Single(known => known.Label == label && !(known.Kind == "widget"));
 
         return renderer.BoundsOf(shown, cell.X, cell.Y, cell.W, cell.H);

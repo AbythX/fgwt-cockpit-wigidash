@@ -67,7 +67,7 @@ internal sealed class ButtonFace(Canvas canvas)
 
         bool holds = cell.IsHold && Actions.IsHoldable(cell.Action, state.Holdable);
 
-        return holds ? ("Hält " + ValueText.Seconds(cell.HoldMs ?? DefaultHoldMs), Palette.Amber) : ("", Palette.Muted);
+        return holds ? (Catalog.T("Hält ") + ValueText.Seconds(cell.HoldMs ?? DefaultHoldMs), Palette.Amber) : ("", Palette.Muted);
     }
 
     private void DrawKey(Cell cell, RectangleF area, bool isLit, bool isDimmed)

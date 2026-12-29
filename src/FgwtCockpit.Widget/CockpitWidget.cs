@@ -1,4 +1,5 @@
 using System.Drawing;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Drawing;
 using WigiDashWidgetFramework;
 using WigiDashWidgetFramework.WidgetUtility;
@@ -22,7 +23,7 @@ public sealed class CockpitWidget : IWidgetObject
     public string Website => "https://fgwt.pforge.de/";
 
     /// <inheritdoc />
-    public string Description => "Mein Cockpit über die FGWT Companion App, ohne eigene Anmeldung.";
+    public string Description => Catalog.T("Mein Cockpit über die FGWT Companion App, ohne eigene Anmeldung.");
 
     /// <inheritdoc />
     public Version Version { get; } = typeof(CockpitWidget).Assembly.GetName().Version;

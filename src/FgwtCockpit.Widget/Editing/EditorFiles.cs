@@ -33,7 +33,7 @@ internal sealed class EditorFiles(Window owner, LayoutEditor editor, Func<string
 
     public void Reset()
     {
-        if (confirm("Standard-Cockpit laden? Es ersetzt dein Layout, sobald du speicherst."))
+        if (confirm(Catalog.T("Standard-Cockpit laden? Es ersetzt dein Layout, sobald du speicherst.")))
             editor.Replace(Catalog.Starter());
     }
 }
