@@ -21,6 +21,9 @@ internal sealed class DeckState(Layout layout)
     /// <summary>The values the app names itself.</summary>
     private readonly JsonObject _named = [with(StringComparer.Ordinal)];
 
+    /// <summary>The switch whose guarded side was tapped once, and when.</summary>
+    private (string CellId, DateTime At)? _armed;
+
     /// <summary>The values of the latest telemetry frame.</summary>
     private JsonObject _frame = [with(StringComparer.Ordinal)];
 
@@ -51,6 +54,18 @@ internal sealed class DeckState(Layout layout)
 
     /// <summary>Gets or sets the actions that take a hold time; null when the app does not tell.</summary>
     public ICollection<string>? Holdable { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether pages turn by themselves.</summary>
+    public bool IsAuto { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether the page shown was turned to by hand.</summary>
+    public bool IsByHand { get; set; }
+
+    /// <summary>Gets or sets the situation the page was turned for; null until there is one.</summary>
+    public string? Situation { get; set; }
+
+    /// <summary>Gets the instrument that says for all buttons that the player is not in a seat; null while there is no need.</summary>
+    public Cell? BannerPlace => IsOnline ? Readiness.BannerPlaceOf(Page, Values) : null;
 
     /// <summary>Gets or sets the size of the text, 1 as designed.</summary>
     public float TextScale { get; set; } = 1;
@@ -85,6 +100,7 @@ internal sealed class DeckState(Layout layout)
 
         PageIndex = index;
         _feedback.Clear();
+        _armed = null;
 
         return true;
     }
@@ -101,31 +117,63 @@ internal sealed class DeckState(Layout layout)
     /// <summary>Why a button cannot be pressed now; null when it can. The order is that of the website's DeckButton.</summary>
     public string? HintOf(Cell cell)
     {
-        var input = cell.InputFor(Values);
+        // A switch that knows its side would send what leads to the other.
+        return HintOf(cell, cell.IsSwitch ? cell.InputOf(cell.IsOn(Values) != true) : cell.InputFor(Values));
+    }
 
+    /// <summary>Why an input of a button cannot be sent now.</summary>
+    public string? HintOf(Cell cell, JsonObject? input)
+    {
         if (cell.HasNoInput || IsEmpty(input))
             return Catalog.T("none");
 
         if (!IsOnline)
             return "offline";
 
+        // One banner says it for the whole page.
+        if (Readiness.LacksSeat(cell, Values))
+            return BannerPlace is null ? Catalog.T("Nur im Sitz") : "";
+
         if (!_hasCapabilities)
             return null;
 
         return input.Text("kind") switch
         {
-            "action" when !_actions.Contains(input.Text("action")!) => "nicht verfügbar",
-            "keys" when !_isKeysOn => "Tasten aus",
+            "action" when !_actions.Contains(input.Text("action")!) => Catalog.T("nicht verfügbar"),
+            "keys" when !_isKeysOn => Catalog.T("Tasten aus"),
             _ => null,
         };
+    }
+
+    /// <summary>Whether a button cannot be used as things are in the game; a lost connection is not that.</summary>
+    public bool IsLocked(Cell cell) => IsOnline && !cell.HasNoInput && HintOf(cell) is not null;
+
+    /// <summary>Why a button will probably do nothing; null when nothing speaks against it.</summary>
+    public string? DoubtOf(Cell cell) => IsOnline ? Readiness.DoubtOf(cell, Values) : null;
+
+    /// <summary>Whether a guarded side of a switch waits for its second tap.</summary>
+    public bool IsArmed(Cell cell) => _armed?.CellId == cell.Id;
+
+    /// <summary>A guarded side was tapped once; the next tap within some seconds counts.</summary>
+    public void Arm(Cell cell) => _armed = (cell.Id, DateTime.UtcNow);
+
+    /// <summary>Another tap came, or nothing for too long.</summary>
+    /// <returns>Whether a side was waiting for its second tap.</returns>
+    public bool Disarm()
+    {
+        bool wasArmed = _armed is not null;
+        _armed = null;
+
+        return wasArmed;
     }
 
     /// <summary>A button was tapped.</summary>
     /// <param name="cell">The button.</param>
     /// <param name="pressId">The press' id.</param>
     /// <param name="wasSent">Whether it is on its way to the app.</param>
-    public void Pressed(Cell cell, string pressId, bool wasSent) =>
-        _feedback[cell.Id] = new Feedback(pressId, Value(cell.Binding?.Value)) { Status = wasSent ? FeedbackStatus.Sent : FeedbackStatus.Offline };
+    /// <param name="target">The side of a switch that was tapped; null for a key.</param>
+    public void Pressed(Cell cell, string pressId, bool wasSent, bool? target = null) =>
+        _feedback[cell.Id] = new Feedback(pressId, Value(cell.Binding?.Value), target) { Status = wasSent ? FeedbackStatus.Sent : FeedbackStatus.Offline };
 
     /// <summary>The connection to the app opened or ended: nothing from before counts any more.</summary>
     public void Connected(bool isConnected)
@@ -174,7 +222,7 @@ internal sealed class DeckState(Layout layout)
     /// <returns>Whether anything changed.</returns>
     public bool Expire()
     {
-        bool hasChanged = false;
+        bool hasChanged = DateTime.UtcNow - _armed?.At > ConfirmTime && Disarm();
 
         foreach (var entry in _feedback.ToList())
         {
@@ -248,7 +296,8 @@ internal sealed class DeckState(Layout layout)
     }
 
     private object?[] ValuesOnPage() =>
-        [.. Page.Cells.SelectMany(cell => new[] { cell.Value, cell.State, cell.Binding?.Value, ActionStates.Of(cell.Action) }).Select(Value)];
+        [.. Page.Cells.SelectMany(cell => new[] { cell.Value, cell.State, cell.Binding?.Value, ActionStates.Of(cell.Action) }.Concat(WidgetValues.Of(cell.Widget)))
+            .Concat(WarningLamps.All.Select(lamp => lamp.Value)).Append(Readiness.PowerValue).Select(Value)];
 
     private void ClearValues()
     {

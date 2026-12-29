@@ -56,7 +56,7 @@ internal sealed class FieldList(Action rebuild, Action redraw, Action<string> fa
         var box = Choice(tag, label, options, chosen, change);
         box.IsTextSearchEnabled = false;
 
-        var filter = new TextBox { Padding = new Thickness(6), Tag = tag + "-search", ToolTip = "Liste filtern" };
+        var filter = new TextBox { Padding = new Thickness(6), Tag = tag + "-search", ToolTip = Catalog.T("Liste filtern") };
         filter.TextChanged += (_, _) =>
         {
             foreach (var item in box.Items.OfType<ComboBoxItem>())

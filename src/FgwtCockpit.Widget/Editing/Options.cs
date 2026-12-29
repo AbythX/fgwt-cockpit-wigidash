@@ -1,6 +1,7 @@
 using System.Globalization;
 using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Drawing;
+using FgwtCockpit.Widget.Json;
 using FgwtCockpit.Widget.Layouts;
 
 namespace FgwtCockpit.Widget.Editing;
@@ -26,6 +27,10 @@ internal static class Options
 
         return names.Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).Select(name => (name, now.Value(name) is { } value ? $"{name}  =  {ValueText.Of(value, name)}" : name));
     }
+
+    /// <summary>Whether a value is a number, by the catalog or by what it is now.</summary>
+    public static bool IsNumber(string name, LiveView now) =>
+        Catalog.Value(name) is { } known ? known.Type == "number" : JsonRead.Number(now.Value(name)) is not null;
 
     public static string TextOf(int number) => number.ToString(CultureInfo.InvariantCulture);
 

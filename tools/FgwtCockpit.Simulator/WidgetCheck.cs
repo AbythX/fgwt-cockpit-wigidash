@@ -8,9 +8,9 @@ namespace FgwtCockpit.Simulator;
 /// <summary>Loads the widget like WigiDash Manager and checks it against the fake Companion.</summary>
 internal sealed class WidgetCheck : IDisposable
 {
-    private const int Columns = 8;
+    private const string Where = "telemetry.locomotion";
 
-    private const int Rows = 5;
+    private const string Mode = "telemetry.actor.state.operator_mode";
 
     private readonly Report _report = new();
 
@@ -32,6 +32,8 @@ internal sealed class WidgetCheck : IDisposable
         _dll = dll;
         _manager.Settings["pipe"] = _pipe;
 
+        _manager.Settings["language"] = Environment.GetEnvironmentVariable("COCKPIT_LANGUAGE") ?? "de";
+
         if (Environment.GetEnvironmentVariable("COCKPIT_TEXT") is { } text)
             _manager.Settings["text"] = text;
 
@@ -47,7 +49,7 @@ internal sealed class WidgetCheck : IDisposable
         _report.Verify("connects by itself and says hello", Report.Until(() => _companion.HasHello, 6000));
         Thread.Sleep(400);
         _report.Verify("picture has the panel's size", _widget.PictureSize == _widget.Size.ToSize());
-        _widget.Save("1-ship");
+        _widget.Save("1-start");
 
         CheckFrames();
         CheckPresses();
@@ -60,6 +62,7 @@ internal sealed class WidgetCheck : IDisposable
 
         _widget.Dispose();
         _companion.Dispose();
+        _report.Verify("the manager's log has the whole message", _manager.HasLogged("INFO FgwtCockpit: Connected to the Companion app"));
         _report.Verify("no errors in the log", !_manager.HasLogged("ERROR"));
 
         foreach (string line in _manager.Log)
@@ -82,7 +85,7 @@ internal sealed class WidgetCheck : IDisposable
             "loads and is named after its GUID",
             isLoaded && string.Equals(Path.GetFileNameWithoutExtension(_dll), _widget.Widget.Guid.ToString(), StringComparison.OrdinalIgnoreCase));
 
-        using var reader = new StreamReader(_widget.Type.Assembly.GetManifestResourceStream("catalog.json"));
+        using var reader = new StreamReader(_widget.Type.Assembly.GetManifestResourceStream("starter.json"));
         var icons = (Dictionary<string, string[]>)_widget.Type.Assembly.GetType("FgwtCockpit.Widget.Drawing.IconData").GetField("Paths").GetValue(null);
         string[] missing =
         [
@@ -92,7 +95,7 @@ internal sealed class WidgetCheck : IDisposable
         _report.Verify("has every icon of the starter layout " + string.Join(", ", missing), missing.Length == 0);
     }
 
-    /// <summary>Page "ship" shows nothing that only a frame has.</summary>
+    /// <summary>Page "start" does not show the frame rate.</summary>
     private void CheckFrames()
     {
         _report.Verify("asks for whole telemetry frames", _companion.WantsFrames);
@@ -100,7 +103,7 @@ internal sealed class WidgetCheck : IDisposable
 
         for (int i = 0; i < 10; i++)
         {
-            _companion.SendFrame(isLampOn: i % 2 == 0, fps: i);
+            _companion.SetFrame("telemetry.game.debug.fps", 60 + i);
             Thread.Sleep(50);
         }
 
@@ -110,19 +113,40 @@ internal sealed class WidgetCheck : IDisposable
         _report.Verify("a value of the page after them: draws", Report.Until(() => _widget.Frames > before));
     }
 
-    /// <summary>Page "ship" is 8 x 5; its buttons are in rows 3 and 4.</summary>
+    /// <summary>The switches of page "start".</summary>
     private void CheckPresses()
     {
-        _widget.Tap(0, 3, Columns, Rows);
-        _report.Verify("landing gear: deploy", IsPress(1, "v_deploy_landing_system"));
+        _widget.Tap("start", "Fahrwerk", 0.7);
+        _report.Verify("lever down: deploy", IsPress(1, "v_deploy_landing_system"));
         Thread.Sleep(400);
         _widget.Save("2-gear-down");
-        _widget.Tap(0, 4, Columns, Rows);
-        _report.Verify("landing gear lit: retract", IsPress(2, "v_retract_landing_system"));
-        _widget.Tap(6, 3, Columns, Rows, ClickType.Long);
+        _widget.Tap("start", "Fahrwerk", 0.7);
+        Thread.Sleep(200);
+        _report.Verify("lever down again: nothing to send", _companion.Presses.Count == 1);
+        _widget.Tap("start", "Fahrwerk", 0.3);
+        _report.Verify("lever up: retract", IsPress(2, "v_retract_landing_system"));
+        _widget.Tap("start", "Türen", 0.3, ClickType.Long);
         _report.Verify("doors: one tap, no hold time the game would refuse", IsPress(3, "v_open_all_doors"));
-        _widget.Tap(1, 3, Columns, Rows, ClickType.Double);
-        _report.Verify("double tap: one press", IsPress(4, "v_lights_on"));
+        _widget.Tap("start", "Näherung", click: ClickType.Double);
+        _report.Verify("double tap on a slide switch: one press, turned over", IsPress(4, "v_ifcs_proximity_assist_off"));
+        CheckGuard();
+    }
+
+    /// <summary>A guarded side takes two taps, not too far apart.</summary>
+    private void CheckGuard()
+    {
+        _widget.Tap("start", "Strom", 0.7);
+        Thread.Sleep(300);
+        _widget.Save("2-guard");
+        _report.Verify("guarded side: the first tap sends nothing", _companion.Presses.Count == 4);
+        Thread.Sleep(3200);
+        _widget.Tap("start", "Strom", 0.7);
+        Thread.Sleep(200);
+        _report.Verify("guarded side: a tap much later is a first one again", _companion.Presses.Count == 4);
+        _widget.Tap("start", "Strom", 0.7);
+        _report.Verify("guarded side: the second tap sends", IsPress(5, "v_power_set_off"));
+        _widget.Tap("start", "Strom", 0.3);
+        _report.Verify("the other side: one tap", Report.Until(() => _companion.Presses.Count == 6));
     }
 
     /// <summary>Whether the newest press is this one, without a hold time.</summary>
@@ -132,25 +156,27 @@ internal sealed class WidgetCheck : IDisposable
     private void CheckRefusals()
     {
         _companion.RejectReason = "game_not_focused";
-        _widget.Tap(2, 3, Columns, Rows);
-        Report.Until(() => _companion.Presses.Count == 5);
+        _widget.Tap("start", "Landeanfrage");
+        Report.Until(() => _companion.Presses.Count == 7);
+        _widget.Tap("start", "Schwerkraft");
+        Report.Until(() => _companion.Presses.Count == 8);
         Thread.Sleep(300);
         _widget.Save("3-rejected");
         _companion.RejectReason = null;
 
-        // v_invoke_ping, which the fake Companion does not offer; an instrument; outside.
-        _widget.Tap(5, 3, Columns, Rows);
-        _widget.Tap(1, 1, Columns, Rows);
+        // The fake game does not offer docking; the flight instruments; outside.
+        _widget.Tap("start", "Andocken");
+        _widget.Instance.ClickEvent(ClickType.Single, 300, 150);
         _widget.Instance.ClickEvent(ClickType.Single, -5, 9999);
         Thread.Sleep(300);
-        _report.Verify("unavailable button, instrument and outside: no press", _companion.Presses.Count == 5);
+        _report.Verify("unavailable button, instrument and outside: no press", _companion.Presses.Count == 8);
     }
 
     private void CheckPages()
     {
         _widget.Instance.ClickEvent(ClickType.SwipeRight, 500, 300);
 
-        for (int i = 1; i < 7; i++)
+        for (int i = 1; i < 8; i++)
         {
             _widget.Instance.ClickEvent(ClickType.SwipeLeft, 500, 300);
             Thread.Sleep(250);
@@ -158,27 +184,120 @@ internal sealed class WidgetCheck : IDisposable
         }
 
         _widget.Instance.ClickEvent(ClickType.SwipeLeft, 500, 300);
-        _report.Verify("pages by swipe, the last one is kept", Report.Until(() => IsPage("common")) && _companion.Presses.Count == 5);
-        _widget.Instance.ClickEvent(ClickType.Single, 40, 20);
-        _report.Verify("page by tab", Report.Until(() => IsPage("ship")));
+        _report.Verify("pages by swipe, the last one is kept", Report.Until(() => IsPage("systems")) && _companion.Presses.Count == 8);
+        _widget.TapPage(1);
+        _report.Verify("page by its key", Report.Until(() => IsPage("ship")));
     }
 
     /// <summary>Turns the page when the player leaves or takes a seat, and only then.</summary>
     private void CheckFollowing()
     {
-        const string Where = "telemetry.locomotion";
         _companion.Set(Where, "on_foot");
         _report.Verify("on foot: turns to its page", Report.Until(() => IsPage("foot")));
         _widget.Instance.ClickEvent(ClickType.SwipeLeft, 500, 300);
-        Report.Until(() => IsPage("contract"));
+        Report.Until(() => IsPage("systems"));
         _companion.Set(Where, "eva");
         _companion.Set(Where, "on_foot");
         Thread.Sleep(400);
-        _report.Verify("still on foot: the page turned to by hand stays", IsPage("contract"));
+        _report.Verify("still on foot: the page turned to by hand stays", IsPage("systems"));
         _widget.Instance.EnterSleep();
         _companion.Set(Where, "seated");
         _report.Verify("seated, even asleep: turns to the ship's page", Report.Until(() => IsPage("ship")));
         _widget.Instance.ExitSleep();
+        CheckSituations();
+        CheckAuto();
+        CheckLocks();
+    }
+
+    /// <summary>What the player does with the ship turns the page, too.</summary>
+    private void CheckSituations()
+    {
+        foreach (var (mode, page) in new[] { ("COMBAT", "combat"), ("MINING", "mining"), ("SALVAGE", "salvage"), ("QUANTUM_NAVIGATION", "quantum"), ("FLIGHT", "ship") })
+        {
+            _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_" + mode);
+            _report.Verify($"{mode}: page {page}", Report.Until(() => IsPage(page)));
+        }
+
+        _companion.Set("telemetry.gear", "deploying");
+        _report.Verify("landing gear comes out: page start", Report.Until(() => IsPage("start")));
+        Thread.Sleep(300);
+        _widget.Save("5-gear-moving");
+        _companion.Set("telemetry.gear", "retracted");
+        _report.Verify("landing gear is in: page ship", Report.Until(() => IsPage("ship")));
+        Thread.Sleep(300);
+        _widget.Save("5-ship");
+    }
+
+    private void CheckAuto()
+    {
+        _widget.TapPage(8);
+        _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_COMBAT");
+        _companion.SetFrame("telemetry.vehicle.state.annunciators.hit", "ANNUNCIATOR_STATE_MAJOR_ON");
+        _companion.SetFrame("telemetry.vehicle.state.annunciators.shld", "ANNUNCIATOR_STATE_MINOR_ON");
+        Thread.Sleep(400);
+        _widget.Save("6-fixed");
+        _report.Verify("pages fixed: stays", IsPage("ship") && _manager.Settings["auto"] == "0");
+        _widget.TapPage(8);
+        _report.Verify("pages turn again: at once to the one for now", Report.Until(() => IsPage("combat")));
+        _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_FLIGHT");
+        Report.Until(() => IsPage("ship"));
+    }
+
+    /// <summary>Out of a seat the ship's buttons are locked.</summary>
+    private void CheckLocks()
+    {
+        int before = _companion.Presses.Count;
+        _companion.Set(Where, "on_foot");
+        Report.Until(() => IsPage("foot"));
+        Show(1, "ship", "7-no-seat");
+        _widget.Tap("ship", "Kopplung");
+        _widget.Tap("ship", "Limit +");
+        Thread.Sleep(200);
+        _report.Verify("no seat: the ship's switches and keys send nothing", _companion.Presses.Count == before);
+        Show(2, "quantum", "7-no-seat-quantum");
+        _widget.Tap("quantum", "Sternenkarte");
+        _report.Verify("no seat: the map still opens", Report.Until(() => _companion.Presses.Count == before + 1));
+        _companion.Set(Where, "seated");
+        Report.Until(() => IsPage("ship"));
+        CheckDoubts();
+    }
+
+    /// <summary>Without the pilot's seat or power buttons are only dimmed.</summary>
+    private void CheckDoubts()
+    {
+        const string Role = "telemetry.crewRole", Power = "telemetry.vehicle.state.power.powerplants";
+        int before = _companion.Presses.Count;
+        _companion.Set(Role, "gunner");
+        Report.Until(() => IsPage("combat"));
+        Show(1, "ship", "7-gunner");
+        _widget.Tap("ship", "Wind");
+        _report.Verify("not the pilot: dimmed, but sent", Report.Until(() => _companion.Presses.Count == before + 1));
+        _companion.Set(Role, "pilot");
+        _companion.SetFrame(Power, value: false);
+        Show(0, "start", "7-no-power");
+        _companion.SetFrame(Power, value: true);
+        CheckNoData();
+    }
+
+    /// <summary>Without the whole telemetry a switch says so, and its halves still work.</summary>
+    private void CheckNoData()
+    {
+        int before = _companion.Presses.Count;
+        _companion.DropFrame();
+        Show(1, "ship", "8-no-data");
+        Show(3, "combat", "8-no-data-combat");
+        Show(1, "ship", "8-no-data");
+        _widget.Tap("ship", "VTOL");
+        _report.Verify("no data: a switch still sends", Report.Until(() => _companion.Presses.Count == before + 1));
+        _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_FLIGHT");
+    }
+
+    private void Show(int index, string page, string picture)
+    {
+        _widget.TapPage(index);
+        Report.Until(() => IsPage(page));
+        Thread.Sleep(300);
+        _widget.Save(picture);
     }
 
     private bool IsPage(string id) => _manager.Settings.TryGetValue("page", out string page) && page == id;
@@ -218,7 +337,7 @@ internal sealed class WidgetCheck : IDisposable
         _companion.Dispose();
         Thread.Sleep(500);
         _widget.Save("4-offline");
-        _widget.Tap(0, 3, Columns, Rows);
+        _widget.Tap("ship", "VTOL");
         _companion = new FakeCompanion(_pipe);
         _report.Verify("connects again after the Companion restarted", Report.Until(() => _companion.HasHello, 6000));
         Thread.Sleep(500);

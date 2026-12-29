@@ -9,29 +9,13 @@ namespace FgwtCockpit.Simulator;
 /// <summary>Stands in for the Companion app: invented values, and presses that only change those values. Sends nothing to a game.</summary>
 internal sealed class FakeCompanion : IDisposable
 {
-    private static readonly string[] Actions =
-    [
-        "v_deploy_landing_system", "v_retract_landing_system", "v_lights_on", "v_lights_off", "v_atc_request", "v_flightready",
-        "v_master_mode_set_scm", "v_master_mode_set_nav", "v_open_all_doors", "v_close_all_doors", "v_toggle_all_doors", "v_toggle_qdrive_engagement",
-        "v_light_amplification_toggle",
-    ];
-
-    /// <summary>What an action does to the invented values.</summary>
-    private static readonly Dictionary<string, (string Name, object Value)> Effects = new(StringComparer.Ordinal)
-    {
-        ["v_deploy_landing_system"] = ("telemetry.gear", "deployed"),
-        ["v_retract_landing_system"] = ("telemetry.gear", "retracted"),
-        ["v_lights_on"] = ("telemetry.lights", true),
-        ["v_lights_off"] = ("telemetry.lights", false),
-        ["v_open_all_doors"] = ("telemetry.doorsOpen", true),
-        ["v_close_all_doors"] = ("telemetry.doorsOpen", false),
-    };
-
     private static readonly string[] Holdable = ["v_toggle_qdrive_engagement"];
 
     private readonly string _name;
 
     private readonly ConcurrentQueue<JsonObject> _received = new();
+
+    private readonly ConcurrentDictionary<string, object> _frame = new(FakeGame.FrameStart(), StringComparer.Ordinal);
 
     private readonly object _gate = new();
 
@@ -58,6 +42,15 @@ internal sealed class FakeCompanion : IDisposable
         ["telemetry.boost"] = 100,
         ["telemetry.gear"] = "retracted",
         ["telemetry.lights"] = false,
+        ["telemetry.landed"] = false,
+        ["telemetry.radiation"] = 0,
+        ["telemetry.quantumDestination"] = "Hurston",
+        ["telemetry.weaponPreset"] = "Gruppe 1",
+        ["telemetry.verticalSpeed"] = -3.2,
+        ["telemetry.coupled"] = true,
+        ["telemetry.gimbalsLocked"] = false,
+        ["telemetry.doorsLocked"] = true,
+        ["telemetry.weapons"] = 6,
         ["telemetry.engines"] = true,
         ["telemetry.health"] = 92,
         ["telemetry.oxygen"] = 100,
@@ -104,18 +97,17 @@ internal sealed class FakeCompanion : IDisposable
         Send(new { type = "deck.values", values = new JsonObject(StringComparer.Ordinal) { [name] = value } });
     }
 
-    /// <summary>Sends a whole telemetry frame with night vision on or off, and a frame rate that no page of the starter layout shows.</summary>
-    public void SendFrame(bool isLampOn, double fps) => Send(new
+    /// <summary>Sends a whole telemetry frame with one value changed.</summary>
+    /// <param name="name">The value's full name, one only a frame has.</param>
+    /// <param name="value">What it is now.</param>
+    public void SetFrame(string name, object value)
     {
-        type = "deck.frame",
-        at = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
-        frame = new
-        {
-            vehicle = new { state = new { type = "VEHICLE_TYPE_SPACESHIP", flight = new { settings = new { flight_light_amplification = isLampOn } } } },
-            weapons = new { weapons = new[] { new { name = "Erfundene Waffe", ready_to_fire = true } } },
-            game = new { debug = new { fps } },
-        },
-    });
+        _frame[name] = value;
+        SendFrame();
+    }
+
+    /// <summary>Sends an empty frame: like Companion 26.12.16, which sends none.</summary>
+    public void DropFrame() => Send(new { type = "deck.frame", frame = new JsonObject(StringComparer.Ordinal) });
 
     /// <inheritdoc />
     public void Dispose()
@@ -173,10 +165,10 @@ internal sealed class FakeCompanion : IDisposable
         switch (message["type"])
         {
             case "deck.hello":
-                Send(new { type = "deck.ready", companion = new { connected = true, capabilities = new { actions = Actions, holdable = Holdable, keys = true, game = "focused" } }, values = Values });
+                Send(new { type = "deck.ready", companion = new { connected = true, capabilities = new { actions = FakeGame.Actions, holdable = Holdable, keys = true, game = "focused" } }, values = Values });
 
                 if (WantsFrames)
-                    SendFrame(isLampOn: false, fps: 60);
+                    SendFrame();
 
                 break;
 
@@ -190,6 +182,13 @@ internal sealed class FakeCompanion : IDisposable
         }
     }
 
+    private void SendFrame() => Send(new
+    {
+        type = "deck.frame",
+        at = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+        frame = FakeGame.FrameOf(_frame),
+    });
+
     private void Play(string? action)
     {
         if (action is null)
@@ -197,7 +196,9 @@ internal sealed class FakeCompanion : IDisposable
 
         if (action == "v_toggle_all_doors")
             Set("telemetry.doorsOpen", Values["telemetry.doorsOpen"] is not true);
-        else if (Effects.TryGetValue(action, out var effect))
+        else if (FakeGame.Effects.TryGetValue(action, out var effect) && _frame.ContainsKey(effect.Name))
+            SetFrame(effect.Name, effect.Value);
+        else if (effect.Name is not null)
             Set(effect.Name, effect.Value);
     }
 }

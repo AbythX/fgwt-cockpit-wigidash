@@ -70,6 +70,8 @@ internal sealed class EditorDriver : IDisposable
 
     public void ClickPanel(double x, double y) => _window.PanelClick(x, y);
 
+    public bool Has(string tag) => All(_window).OfType<FrameworkElement>().Any(element => tag.Equals(element.Tag));
+
     public void Save() => _window.Save();
 
     public void Refresh() => _window.Refresh();

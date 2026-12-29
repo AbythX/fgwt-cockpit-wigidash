@@ -53,9 +53,19 @@ internal sealed class LoadedWidget : IDisposable
         }
     }
 
-    /// <summary>Taps the middle of a place in the grid.</summary>
-    public void Tap(int column, int row, int columns, int rows, ClickType click = ClickType.Single) =>
-        Instance.ClickEvent(click, (int)((column + 0.5) * 1016 / columns), 60 + (int)((row + 0.5) * 532 / rows));
+    /// <summary>Taps a cell of the starter layout.</summary>
+    /// <param name="page">The page's id; it must be the one shown.</param>
+    /// <param name="label">The cell's label.</param>
+    /// <param name="height">How far down in the cell, from 0 to 1: a switch has its sides above each other.</param>
+    /// <param name="click">The kind of touch.</param>
+    public void Tap(string page, string label, double height = 0.5, ClickType click = ClickType.Single)
+    {
+        var place = PanelPlaces.CellOf(page, label);
+        Instance.ClickEvent(click, (int)(place.Left + (place.Width / 2)), (int)(place.Top + (place.Height * height)));
+    }
+
+    /// <summary>Taps the key of a page of the starter layout; the one after the last is for turning by itself.</summary>
+    public void TapPage(int index) => Instance.ClickEvent(ClickType.Single, 44, (int)((index + 0.5) * 592 / 9));
 
     public void Save(string name)
     {

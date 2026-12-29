@@ -107,7 +107,7 @@ internal sealed class EditorWindow : Window, IDisposable
     private void SetLook()
     {
         PlainStyles.Use(Resources);
-        Title = "FGWT Cockpit bearbeiten";
+        Title = Catalog.T("FGWT Cockpit bearbeiten");
         (Width, Height) = (Math.Min(1480, SystemParameters.WorkArea.Width - 40), Math.Min(860, SystemParameters.WorkArea.Height - 40));
         (MinWidth, MinHeight) = (900, 560);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -120,7 +120,7 @@ internal sealed class EditorWindow : Window, IDisposable
 
         return
         [
-            _fields.Button("Seite einstellen", () => Editor.SelectCell(null)),
+            _fields.Button(Catalog.T("Seite einstellen"), () => Editor.SelectCell(null)),
             _fields.Button(Catalog.T("import"), files.Import),
             _fields.Button(Catalog.T("export"), files.Export),
             _fields.Button(Catalog.T("reset"), files.Reset),

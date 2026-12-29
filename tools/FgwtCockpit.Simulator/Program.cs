@@ -1,4 +1,5 @@
 using System.IO;
+using FgwtCockpit.Widget.Catalogs;
 
 namespace FgwtCockpit.Simulator;
 
@@ -15,6 +16,8 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        // The checks name buttons by their German labels, whatever Windows speaks.
+        Catalog.Speak(Words.German);
         string mode = args.FirstOrDefault() ?? "";
         string[] paths = [.. args.Skip(1).Take(2).Select(Path.GetFullPath)];
 

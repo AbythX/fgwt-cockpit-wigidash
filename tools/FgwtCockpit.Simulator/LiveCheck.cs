@@ -15,13 +15,13 @@ internal static class LiveCheck
 
         using (var widget = new LoadedWidget(dll, folder, manager))
         {
-            report.Verify("connects to the Companion app", Report.Until(() => manager.HasLogged("INFO Connected"), 10000));
+            report.Verify("connects to the Companion app", Report.Until(() => manager.HasLogged("INFO FgwtCockpit: Connected"), 10000));
             Thread.Sleep(1500);
             widget.Save("live-1");
 
             if (isTapping)
             {
-                widget.Tap(0, 3, 8, 5);
+                widget.Tap("start", "Fahrwerk", 0.7);
                 Thread.Sleep(700);
                 widget.Save("live-2-tapped");
             }

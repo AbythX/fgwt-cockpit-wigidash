@@ -44,6 +44,26 @@ Ein Release:
 
 Der Workflow prüft, ob Tag und Version zusammenpassen, und veröffentlicht die ZIP-Datei mit dem Abschnitt aus dem Changelog.
 
+## Schalter im Layout
+
+Ein Schalter ist eine Zelle `kind: "button"` mit einem zusätzlichen Feld `face`. An ist er, wenn `binding` zutrifft; `input`
+schaltet ein, `activeInput` schaltet aus. Fehlt `activeInput`, senden beide Seiten `input`.
+
+| Feld | Werte | Bedeutung |
+|---|---|---|
+| `face` | `rocker`, `slide`, `lever` | Wippe, Schiebeschalter, Hebel; fehlt bei einer Taste |
+| `onText`, `offText` | bis 12 Zeichen | Texte der Seiten; sonst „An“ und „Aus“ |
+| `offColor` | wie `color` | Farbe der Aus-Seite; fehlt für Grau |
+| `offCompare` | Text, Zahl, Ja/Nein | Aus nur bei diesem Wert, sonst keine Seite; fehlt: aus ist alles, was nicht an ist |
+| `guard` | `on`, `off` | Diese Seite braucht einen zweiten Tipp |
+
+Jeder Knopf, auch eine Taste, kann `needs` haben: `none`, `seat`, `pilot` oder `power`. Fehlt es, gilt, was `Catalogs/Needs.cs` für
+die Aktion sagt; das ist nach Namen und Gruppe der Aktionen zugeordnet, nicht im Spiel geprüft. Ohne Sitz ist der Knopf
+gesperrt, ohne Pilotenplatz oder Strom nur abgedunkelt (`State/Readiness.cs`).
+
+Die Regeln stehen in `Layouts/CellRules.cs`. Die Seiten für den automatischen Wechsel stehen nicht im Layout, sondern in den
+Einstellungen des Widgets. Ob die FGWT-Webseite diese Felder und die neuen Anzeigen annimmt, ist nicht geprüft.
+
 ## Erzeugte Dateien
 
 ```
@@ -54,6 +74,10 @@ node tools/generate-icons.mjs <lucide-static/icons> <symbols.ts der FGWT-Webseit
 ```
 
 Der Quelltext der Webseite ist nicht öffentlich; die erzeugten Dateien liegen deshalb hier.
+
+Von Hand gepflegt sind in `Resources` nur `starter.json` (die Startvorlage), `own-texts.json` (Texte, die es auf der Webseite
+nicht gibt) und `own-texts-en.json` (Englisch). Dort sind die Schlüssel Namen oder die deutschen Wörter; `Schloss/Zu` gilt nur für
+„Zu“ am Knopf „Schloss“. Die Startvorlage der Webseite in `catalog.json` nutzt das Widget nicht.
 
 ## Pipe `fgwt-companion-deck`, Version 1
 

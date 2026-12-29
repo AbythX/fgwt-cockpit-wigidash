@@ -31,7 +31,7 @@ internal static class LayoutRules
         var problems = pages.SelectMany((page, index) => PageProblemsOf(page as JsonObject, index + 1)).ToList();
 
         if (HasDoubles(pages.OfType<JsonObject>()))
-            problems.Add("Doppelte Seite");
+            problems.Add(Catalog.T("Doppelte Seite"));
 
         return [.. problems.Take(MaxProblems)];
     }
@@ -94,7 +94,7 @@ internal static class LayoutRules
         }
 
         if (HasDoubles(cells))
-            yield return where + "doppelte Zelle";
+            yield return where + Catalog.T("doppelte Zelle");
     }
 
     private static bool HasDoubles(IEnumerable<JsonObject> items) =>

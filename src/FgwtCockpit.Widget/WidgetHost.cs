@@ -29,5 +29,8 @@ internal sealed class WidgetHost(CockpitWidget widget, IWidgetInstance instance)
         }
     }
 
-    public void Log(LogLevel level, string message) => widget.WidgetManager?.WriteLogMessage(instance, level, "FgwtCockpit", message);
+    /// <summary>
+    /// Writes to the manager's log. WigiDash Manager 1.2.9519 prints only the third argument, so the message is in it, too.
+    /// </summary>
+    public void Log(LogLevel level, string message) => widget.WidgetManager?.WriteLogMessage(instance, level, "FgwtCockpit: " + message, message);
 }

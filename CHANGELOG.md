@@ -1,5 +1,35 @@
 # Änderungen
 
+## 0.5.0
+
+- Neues Aussehen: Tabs am linken Rand, zehn Warnlampen des Schiffs am oberen, dazu Anzeigen und Tasten wie in einem Cockpit.
+- **Schalter:** Ein Knopf kann jetzt Wippe, Schiebeschalter oder Hebel sein. Die Stellung kommt vom Spiel; einzelne Seiten
+  lassen sich mit einem zweiten Tipp sichern.
+- **Was gerade nicht geht, ist zu sehen:** Grau gestreifte Tasten sind gesperrt, zum Beispiel VTOL zu Fuß. Abgedunkelte Tasten
+  („Nur Pilot“, „Kein Strom“) wirken wahrscheinlich nicht, lassen sich aber antippen.
+- **Keine Daten:** Kommt der Wert eines Schalters nicht an, steht das jetzt dabei, bei großer Schrift als „?“ auf dem Schieber.
+- **Englisch:** Panel, Editor und Einstellungen gibt es auch auf Englisch, wählbar in den Einstellungen des Widgets. Eigene
+  Beschriftungen bleiben, wie sie sind.
+- Das Log von WigiDash Manager enthält jetzt den Text der Meldungen; vorher stand dort nur „FgwtCockpit“.
+- **Neue Startvorlage** mit acht Seiten: Start, Flug, Quantum, Kampf, Abbau, Bergung, Zu Fuß, Systeme.
+- **Neue Anzeigen**, zum Beispiel Fluganzeige, Landeanflug, Startcheck, Quantum-Navigation, Waffen und Bordsysteme.
+- **Automatischer Seitenwechsel** für sieben Situationen statt zwei. „Auto“ unten links hält die Seite fest.
+
+**Vorhandene Layouts bleiben.** Die neuen Seiten kommen mit „Auf Startvorlage zurücksetzen“ im Editor; das ersetzt das eigene
+Layout, vorher also exportieren. Enthält das eigene Layout schon Seiten wie „Kampf“ aus der alten Vorlage, kann das Cockpit
+jetzt auch zu ihnen wechseln. In den Einstellungen lässt sich das ändern.
+
+> **Wichtig:** Der Wechsel zu Kampf, Bergbau und Bergung nach dem Modus des Schiffs, die Warnlampen und die meisten
+> Schalterstellungen brauchen die FGWT Companion App ab Version 26.12.17, am besten 26.12.18. Mit 26.12.16 funktioniert das
+> Widget auch, dort steht an diesen Schaltern „Keine Daten“.
+
+**Noch nicht im Spiel geprüft:** Schalter, Warnlampen und Seitenwechsel mit der Companion App 26.12.18. Welche Aktion zu welchem Live-Wert gehört, ist nach den Namen zugeordnet. Ob die FGWT-Webseite
+Layouts mit Schaltern und den neuen Anzeigen annimmt, ist auch nicht geprüft.
+
+**Installieren:** `FGWT-Cockpit-WigiDash-0.5.0.zip` unten herunterladen und der
+[Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren
+Eigenschaften „Zulassen“. Bei einem Update WigiDash Manager vorher ganz beenden und die alte DLL ersetzen.
+
 ## 0.4.0
 
 - Der Editor bietet alle Telemetriewerte des Spiels an, zum Beispiel VTOL, G-Kraft, Energie, einzelne Waffen, Bildrate und

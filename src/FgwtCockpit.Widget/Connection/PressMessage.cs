@@ -17,9 +17,9 @@ internal static class PressMessage
     /// <param name="cell">The button.</param>
     /// <param name="state">The state it was tapped in: a lit button may send something else.</param>
     /// <returns>The message.</returns>
-    public static JsonObject Of(string id, Cell cell, DeckState state)
+    public static JsonObject Of(string id, Cell cell, DeckState state, bool? target = null)
     {
-        var input = cell.InputFor(state.Values);
+        var input = target is { } isOn ? cell.InputOf(isOn) : cell.InputFor(state.Values);
         var message = new JsonObject(StringComparer.Ordinal) { ["type"] = "deck.press", ["id"] = id, ["input"] = input };
 
         // The game refuses a hold time for an action that cannot be held (opening doors): that is a tap then.

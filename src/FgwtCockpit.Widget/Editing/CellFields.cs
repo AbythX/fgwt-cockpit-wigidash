@@ -13,6 +13,8 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
 {
     private readonly InputFields _inputs = new(editor, fields);
 
+    private readonly SwitchFields _switch = new(editor, fields);
+
     public void Show(JsonObject cell, LiveView now)
     {
         string? kind = cell.Text("kind");
@@ -55,17 +57,27 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
 
     private void ShowButton(JsonObject cell, LiveView now)
     {
+        bool isSwitch = SwitchFields.IsSwitch(cell);
+        _switch.ShowFace(cell);
         fields.SearchableChoice(
             "state", "state", Options.Values(now, cell.Text("state")).Prepend(Options.None), cell.Text("state") ?? "", value => editor.SetCell("state", Options.TextOrNone(value)));
-        _inputs.Show("input", cell.Object("input"), now);
+        _inputs.Show("input", isSwitch ? "onInput" : "input", cell.Object("input"), now);
         ShowMode(cell, now);
+        fields.Choice(
+            "needs", "needs", [("", Catalog.T("needsAuto")), .. Needs.All.Select(need => (need, Catalog.T("needs-" + need)))], cell.Text("needs") ?? "", value => editor.SetCell("needs", Options.TextOrNone(value)));
         new BindingFields(editor, fields).Show(cell, now);
 
         if (cell.Object("binding") is null)
+        {
+            _switch.Show(cell, now);
             return;
+        }
 
-        fields.Input("activeLabel", "activeLabel", cell.Text("activeLabel"), 32, text => editor.SetCell("activeLabel", Options.TextOrNone(text)));
-        _inputs.Show("activeInput", cell.Object("activeInput"), now);
+        if (!isSwitch)
+            fields.Input("activeLabel", "activeLabel", cell.Text("activeLabel"), 32, text => editor.SetCell("activeLabel", Options.TextOrNone(text)));
+
+        _inputs.Show("activeInput", isSwitch ? "offInput" : "activeInput", cell.Object("activeInput"), now);
+        _switch.Show(cell, now);
     }
 
     private void ShowMode(JsonObject cell, LiveView now)
@@ -78,9 +90,9 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
             fields.Input("holdMs", "duration", Convert.ToString(cell.Get("holdMs"), CultureInfo.InvariantCulture), 4, SetHoldTime);
 
         if (input.Text("kind") == "action" && !Actions.IsHoldable(input.Text("action"), now.Holdable))
-            fields.Note("Das Spiel nimmt für diese Aktion keine Haltedauer an; ein Tipp löst sie einmal aus.");
+            fields.Note(Catalog.T("Das Spiel nimmt für diese Aktion keine Haltedauer an; ein Tipp löst sie einmal aus."));
         else if (mode == "hold")
-            fields.Note("Auf dem WigiDash hält ein Tipp die Eingabe 1 Sekunde. Für eine andere Dauer: „Tippen“ mit Haltedauer.");
+            fields.Note(Catalog.T("Auf dem WigiDash hält ein Tipp die Eingabe 1 Sekunde. Für eine andere Dauer: „Tippen“ mit Haltedauer."));
     }
 
     private void SetHoldTime(string text)

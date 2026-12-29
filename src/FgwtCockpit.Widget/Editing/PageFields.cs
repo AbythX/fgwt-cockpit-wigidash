@@ -24,7 +24,7 @@ internal sealed class PageFields(LayoutEditor editor, FieldList fields, IconPick
             ("page-right", Catalog.T("page") + " →", editor.PageIndex < editor.Pages.Length - 1, () => editor.MovePage(1)),
             ("page-delete", Catalog.T("delete"), editor.Pages.Length > 1, Delete),
         ]);
-        fields.Note("Klicke links auf eine Zelle, um sie zu ändern, oder auf ein freies Feld, um einen Knopf anzulegen.");
+        fields.Note(Catalog.T("Klicke links auf eine Zelle, um sie zu ändern, oder auf ein freies Feld, um einen Knopf anzulegen."));
     }
 
     private void Delete()

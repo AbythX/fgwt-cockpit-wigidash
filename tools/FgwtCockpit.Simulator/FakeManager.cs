@@ -45,7 +45,8 @@ internal sealed class FakeManager : RealProxy
                 break;
 
             case "WriteLogMessage":
-                _log.Enqueue($"{args[1]} {args[3]}");
+                // The real manager drops the last argument.
+                _log.Enqueue($"{args[1]} {args[2]}");
                 break;
         }
 

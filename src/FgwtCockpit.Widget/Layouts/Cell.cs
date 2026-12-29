@@ -1,3 +1,4 @@
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Json;
 
 namespace FgwtCockpit.Widget.Layouts;
@@ -9,6 +10,10 @@ internal sealed class Cell(JsonObject json)
     private readonly JsonObject? _input = json.Object("input");
 
     private readonly JsonObject? _activeInput = json.Object("activeInput");
+
+    private readonly object? _offCompare = json.Get("offCompare");
+
+    private readonly string? _guard = json.Text("guard");
 
     public string Id { get; } = json.Text("id") ?? "";
 
@@ -42,7 +47,24 @@ internal sealed class Cell(JsonObject json)
 
     public Binding? Binding { get; } = Binding.Of(json.Object("binding"));
 
+    /// <summary>Gets how a button looks and is tapped, one of <see cref="CellFace"/>.</summary>
+    public string Face { get; } = json.Text("face") ?? CellFace.Push;
+
+    /// <summary>Gets the word on a switch's side that lights with the binding.</summary>
+    public string OnText { get => field ?? Catalog.T("An"); } = json.Text("onText");
+
+    /// <summary>Gets the word on a switch's other side.</summary>
+    public string OffText { get => field ?? Catalog.T("Aus"); } = json.Text("offText");
+
+    /// <summary>Gets the colour of a switch's other side; null for grey.</summary>
+    public string? OffColor { get; } = json.Text("offColor");
+
+    /// <summary>Gets what must be so in the game for the button to do something: what the layout says, else what its action is known to need.</summary>
+    public IReadOnlyList<string> Needs { get; } = NeedsOf(json);
+
     public bool IsButton => Kind == "button";
+
+    public bool IsSwitch => IsButton && Face != CellFace.Push;
 
     public bool IsHold { get; } = json.Text("mode") == "hold";
 
@@ -57,5 +79,35 @@ internal sealed class Cell(JsonObject json)
     /// <summary>What a tap asks for now: a lit button may have an input of its own.</summary>
     public JsonObject? InputFor(IReadOnlyDictionary<string, object?> values) => IsLit(values) ? _activeInput ?? _input : _input;
 
+    /// <summary>Which side of a switch the game reports: true for on, false for off, null for neither or unknown.</summary>
+    public bool? IsOn(IReadOnlyDictionary<string, object?> values)
+    {
+        if (Binding is null || !values.TryGetValue(Binding.Value, out object? value) || value is null)
+            return null;
+
+        if (Binding.IsLit(values))
+            return true;
+
+        return _offCompare is null || Binding.AreEqual(value, _offCompare) ? false : null;
+    }
+
+    /// <summary>What a switch sends to get to a side.</summary>
+    public JsonObject? InputOf(bool isOn) => isOn ? _input : _activeInput ?? _input;
+
+    /// <summary>Whether a switch's side takes a second tap.</summary>
+    public bool IsGuarded(bool isOn) => _guard == (isOn ? "on" : "off");
+
     public bool Covers(int x, int y) => x >= X && x < X + W && y >= Y && y < Y + H;
+
+    private static IReadOnlyList<string> NeedsOf(JsonObject json)
+    {
+        var input = json.Object("input");
+
+        return json.Text("needs") switch
+        {
+            null => Catalogs.Needs.Of(input.Text("kind") == "action" ? input.Text("action") : null),
+            Catalogs.Needs.Nothing => [],
+            { } need => [need],
+        };
+    }
 }

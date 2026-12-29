@@ -9,8 +9,8 @@ nur mit der **[FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-ap
 *Bild aus dem Simulator, mit erfundenen Werten.*
 
 > *English:* A widget for the G.SKILL WigiDash that shows live Star Citizen values and buttons through the
-> [FGWT Companion app](https://github.com/PForgeDE/fgwt-Companion-app) on the same PC. Interface and documentation are
-> in German.
+> [FGWT Companion app](https://github.com/PForgeDE/fgwt-Companion-app) on the same PC. The interface is
+> available in English (choose it in the widget's settings); the documentation is in German.
 
 **Inoffizielles Fanprojekt.** Unabhängig und kostenlos; weder von Cloud Imperium Games oder Roberts Space Industries noch
 von G.SKILL unterstützt oder empfohlen.
@@ -22,29 +22,38 @@ von G.SKILL unterstützt oder empfohlen.
 
 - **Das Widget braucht die FGWT Companion App ab Version 26.12.16.** Ältere Versionen können sich nicht mit ihm verbinden;
   das Widget zeigt dann „Offline“.
-- **Die ganze Telemetrie und LAMP (ab Widget 0.4.0) brauchen eine neuere Companion App als 26.12.16.** Sie ist noch nicht
-  veröffentlicht; bis dahin bleiben diese Werte leer. Mit einer Entwicklungsversion kamen die Werte von Schiff, Turm, Waffen
+- **Die ganze Telemetrie und LAMP brauchen die Companion App ab Version 26.12.17, am besten 26.12.18:** 26.12.17 konnte auf
+  ihrer Seite „Daten & Aktionen“ einfrieren. Mit 26.12.16 bleiben diese Werte leer. Das betrifft auch die Warnlampen, die
+  meisten Schalterstellungen und den Wechsel zu Kampf, Bergbau und Bergung, siehe
+  [Schalter und Seitenwechsel](#schalter-und-seitenwechsel). Mit einer Entwicklungsversion kamen die Werte von Schiff, Turm, Waffen
   und Spieler am 28.12.2026 aus dem laufenden Spiel an. LAMP war dabei nie eingeschaltet, und Force-Feedback-Werte sendete
-  das Spiel nicht.
+  das Spiel nicht. Mit 26.12.18 ist das im laufenden Spiel noch nicht geprüft.
 - Im laufenden Spiel bestätigt (28.12.2026, Widget 0.3.0): die Verbindung und der automatische Wechsel zwischen „Schiff“ und
   „Zu Fuß“. Knopfdrücke hat Star Citizen am 27.12.2026 mit einer Entwicklungsversion der Companion App angenommen. Nicht
   jeder Live-Wert und jede Aktion ist einzeln geprüft.
+- **Neu in 0.5.0 und noch nicht im Spiel geprüft:** Schalter, Warnlampen, die neuen Seiten und ihr automatischer Wechsel.
+  Welche Aktion zu welchem Live-Wert gehört, ist nach den Namen zugeordnet.
 
 ## Funktionen
 
-- Seiten mit Knöpfen, Live-Werten und fertigen Anzeigen (Flug, Schilde, Reserven, Vitalwerte, Auftrag …)
+- Startvorlage mit acht Seiten: Start, Flug, Quantum, Kampf, Abbau, Bergung, Zu Fuß, Systeme
+- Seiten mit Knöpfen, Live-Werten und fertigen Anzeigen (Fluganzeige, Schutz, Reserven, Vitalwerte, Auftrag …)
+- Schalter, die zeigen, was das Spiel meldet, auf Wunsch mit zweitem Tipp zur Sicherheit
+- Zehn Warnlampen des Schiffs auf jeder Seite
 - Knöpfe lösen Spielaktionen oder Tasten aus und zeigen, was daraus wurde: angenommen, bestätigt oder abgelehnt
 - Knöpfe leuchten nach Telemetriewerten und können dann etwas anderes auslösen
 - Editor mit Vorschau; das Layout hat dasselbe Format wie auf der FGWT-Webseite und lässt sich dort im- und exportieren
-- Wechselt von selbst zwischen den Tabs für Schiff und zu Fuß
+- Wechselt von selbst zur passenden Seite, zum Beispiel beim Aussteigen, Landen oder im Quantum-Modus
 - Schriftgröße von 85 bis 150 %
+- Deutsch und Englisch
 
 ![Der Editor](docs/bilder/editor.png)
 
 ## Voraussetzungen
 
 - Windows mit G.SKILL WigiDash und WigiDash Manager (geprüft mit 1.2.9519)
-- Die [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) auf demselben PC, ab Version 26.12.16
+- Die [FGWT Companion App](https://github.com/PForgeDE/fgwt-Companion-app) auf demselben PC, ab Version 26.12.16; für alle
+  Werte 26.12.18
 
 ## Installieren
 
@@ -60,7 +69,9 @@ von G.SKILL unterstützt oder empfohlen.
 5. Den Ordner `05657287-E261-4365-9647-C1DFB4F12B67` aus der ZIP-Datei dort hineinkopieren.
 6. WigiDash Manager starten.
 
-**Aktualisieren:** genauso, den vorhandenen Ordner dabei ersetzen. Das Layout bleibt, es liegt im WigiDash-Profil.
+**Aktualisieren:** genauso, den vorhandenen Ordner dabei ersetzen. Das Layout bleibt, es liegt im WigiDash-Profil. Die neuen
+Seiten kommen deshalb nicht von selbst dazu: **Auf Startvorlage zurücksetzen** im Editor holt sie und ersetzt dabei das eigene
+Layout; vorher am besten mit **JSON exportieren** sichern.
 
 **Entfernen:** das Widget von der Seite nehmen, WigiDash Manager beenden und den Ordner löschen.
 
@@ -89,23 +100,67 @@ von G.SKILL unterstützt oder empfohlen.
 
 ## Bearbeiten
 
-In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben steht die Schriftgröße.
+In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben stehen Schriftgröße und Sprache.
+
+**Sprache:** Deutsch oder Englisch, am Anfang wie Windows. Bei der Umstellung wechseln auch die Beschriftungen, die noch aus der
+Startvorlage stammen; eigene bleiben. Texte aus dem Spiel, etwa Aufträge, kommen so, wie das Spiel sie sendet. Liegen mehrere
+Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln nur in dem, das umgestellt wird.
 
 - Links auf ein freies Feld klicken legt einen Knopf an, auf eine Zelle klicken wählt sie aus. Rechts stehen ihre Felder:
   Beschriftung, Symbol, Farbe, Größe, Aktion oder Tasten.
 - **Bindung** lässt die Zelle nach einem Live-Wert leuchten; ein leuchtender Knopf kann etwas anderes auslösen, zum Beispiel
   „Licht aus“ statt „Licht an“.
 - **Speichern** zeigt das Layout sofort auf dem Panel.
-- Tab antippen wechselt die Seite des Cockpits. Wischen kann WigiDash Manager selbst verwenden, um die WigiDash-Seite zu
+- Ein Tab am linken Rand wechselt die Seite des Cockpits. Wischen kann WigiDash Manager selbst verwenden, um die WigiDash-Seite zu
   wechseln.
-- **Automatisch wechseln** in den Einstellungen des Widgets legt fest, welcher Tab im Schiff und welcher zu Fuß erscheint.
-  Gewechselt wird nur beim Hinsetzen und Aufstehen; ein selbst gewählter Tab bleibt bis dahin. Als „im Schiff“ zählt jeder
-  Sitz, den das Spiel meldet. Braucht **Telemetrie**.
 - Die Listen der Live-Werte enthalten auch die ganze Telemetrie des Spiels, mit den Namen des Spiels
-  (`telemetry.vehicle.state…`). Das Feld **Filter** darunter sucht darin. Diese Werte brauchen eine neuere Companion
-  App als 26.12.16, sonst bleiben sie leer.
+  (`telemetry.vehicle.state…`). Das Feld **Filter** darunter sucht darin. Diese Werte brauchen die Companion App
+  ab Version 26.12.17, sonst bleiben sie leer.
 - Läuft das Spiel, bietet der Editor die Aktionen an, die es selbst meldet, sonst
   [die Liste aus StarDeck](#woher-die-spielaktionen-kommen).
+
+## Schalter und Seitenwechsel
+
+**Schalter** sind Knöpfe mit einer anderen **Bauart**: Wippe, Schiebeschalter oder Hebel.
+
+- Die **Bindung** sagt, wann der Schalter an ist; ohne sie zeigt er keine Stellung. **Einschalten sendet** und **Ausschalten
+  sendet** legen die beiden Aktionen fest.
+- Die Stellung kommt immer vom Spiel, nicht vom Tippen.
+- Ein Schiebeschalter schaltet um, egal wo man ihn berührt. Kommt sein Wert nicht an, zählt die Hälfte: links aus, rechts an.
+- Mit **Aus, wenn der Wert so ist** leuchtet bei allem anderen keine Seite, zum Beispiel während das Fahrwerk fährt.
+- **Zweiter Tipp nötig** schützt eine Seite: Sie wirkt erst beim zweiten Tipp innerhalb von 3 Sekunden.
+
+**Gesperrt und abgedunkelt:** Tasten zeigen, ob sie gerade etwas bewirken können.
+
+| Aussehen | Bedeutung | Antippen |
+|---|---|---|
+| Grau gestreift | Geht jetzt nicht: „Nur im Sitz“, „nicht verfügbar“ oder „Tasten aus“ | sendet nichts |
+| Abgedunkelt, gelber Text | Geht wahrscheinlich nicht: „Nur Pilot“ oder „Kein Strom“ | sendet trotzdem |
+| Rot gestreifte Seite eines Schalters | Geht, braucht aber einen zweiten Tipp | zweimal |
+| „Keine Daten“ oder „?“ an einem Schalter | Sein Wert kommt nicht an, die Stellung ist unbekannt | sendet trotzdem |
+
+- Betrifft „Nur im Sitz“ die meisten Tasten einer Seite, steht der Grund einmal groß über einer Anzeige.
+- Das Spiel meldet, ob man sitzt, nicht ob man an Bord ist. Auch wer im eigenen Schiff herumläuft, ist „Nicht im Sitz“.
+- Was eine Taste braucht, richtet sich nach ihrer Aktion. **Geht nur** im Editor ändert das, zum Beispiel auf „Immer“.
+- „Kein Strom“ braucht die Companion App ab Version 26.12.17.
+
+**Automatisch wechseln:** In den Einstellungen des Widgets hat jede Situation ihre Seite. Die erste, die zutrifft, zählt:
+
+| Situation | Seite der Startvorlage | Companion App |
+|---|---|---|
+| Zu Fuß oder im freien Raum | Zu Fuß | ab 26.12.16 |
+| Quantum-Modus oder Quantum-Reise | Quantum | die Reise ab 26.12.16, der Modus ab 26.12.17 |
+| Waffen- oder Raketenmodus, Geschützturm | Kampf | der Platz des Schützen ab 26.12.16, die Modi ab 26.12.17 |
+| Scan oder Bergbau | Abbau | ab 26.12.17 |
+| Bergung | Bergung | ab 26.12.17 |
+| Gelandet oder Fahrwerk nicht eingefahren | Start | ab 26.12.16 |
+| Sonst im Sitz | Flug | ab 26.12.16 |
+
+- Gewechselt wird nur, wenn eine andere Situation eintritt; eine selbst gewählte Seite bleibt bis dahin.
+- **Auto** unten links hält die Seite fest; dann steht dort **Fest**.
+- **Wie sonst im Sitz** überspringt eine Situation, **Nicht wechseln** lässt die Seite, wie sie ist. Fehlt eine Seite im
+  Layout, wird ihre Situation übersprungen.
+- Alles davon braucht **Telemetrie** in der Companion App.
 
 ## Wenn etwas nicht klappt
 
@@ -115,6 +170,8 @@ In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben ste
 - **„Offline“:** läuft die Companion App, ist **Mein Cockpit** eingeschaltet, und ist es Version 26.12.16 oder neuer?
 - **„Tasten aus“:** Tasten in der Companion App erlauben.
 - **Überall „—“:** **Telemetrie** einschalten; viele Werte gibt es nur im Schiff.
+- **„Keine Daten“ oder „?“ an einem Schalter:** Sein Wert kommt nicht an. Viele brauchen die Companion App ab Version
+  26.12.17. Dort lässt sich unter „Daten & Aktionen“ auch einstellen, welche Werte Panels auf diesem PC bekommen.
 
 Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), am besten mit den Zeilen zu „FgwtCockpit“ aus
 `%APPDATA%\G.SKILL\WigiDashManager\Logs`.
@@ -123,8 +180,12 @@ Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), 
 
 - WigiDash meldet nur fertige Berührungen. Ein Halten-Knopf hält die Eingabe deshalb 1 Sekunde; eine andere Dauer geht über
   „Tippen“ mit Haltedauer, sofern das Spiel sie für die Aktion annimmt.
+- Den Helm auf- oder absetzen geht nur über einen Tastenknopf: FGWT nimmt nur Aktionsnamen in Kleinbuchstaben an, die des
+  Spiels heißt `toggleEquipHelmet`.
 - „Körper“ zeigt „Keine Daten“: Diese Werte gibt es nur auf der Webseite.
 - Layouts mit den langen Wertnamen der ganzen Telemetrie nimmt die FGWT-Webseite noch nicht an.
+- Ob sie Layouts mit Schaltern und den neuen Anzeigen annimmt, ist nicht geprüft. Die neue Startvorlage enthält beides und
+  lange Wertnamen.
 - „Auftrag“ füllt sich erst mit der nächsten Änderung, wenn das Spiel die Angaben schon vor dem Verbinden gesendet hat.
 - Selbstzerstörung, Schleudersitz, Notausstieg und Abwerfen sind gesperrt.
 - Ein Druck ist eine Aktion: keine Makros, keine Wiederholungen, nichts läuft von selbst.
@@ -132,7 +193,7 @@ Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), 
 ## Daten
 
 Das Widget öffnet keine Netzwerkverbindung und sammelt nichts. Es tauscht Werte und Knopfdrücke nur über eine lokale Named
-Pipe mit der Companion App aus und behält Werte nur, solange es verbunden ist. Layout, Seite und Schriftgröße liegen im
+Pipe mit der Companion App aus und behält Werte nur, solange es verbunden ist. Layout, Seite, Seitenwechsel und Schriftgröße liegen im
 WigiDash-Profil, Verbindungs- und Fehlermeldungen im Log von WigiDash Manager. Was die Companion App selbst liest und
 sendet, steht in [ihrer Dokumentation](https://github.com/PForgeDE/fgwt-Companion-app).
 

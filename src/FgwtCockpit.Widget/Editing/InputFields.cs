@@ -19,12 +19,13 @@ internal sealed class InputFields(LayoutEditor editor, FieldList fields)
 
     /// <summary>Shows the fields.</summary>
     /// <param name="field"><c>input</c>, or <c>activeInput</c> for the one while the button is lit.</param>
+    /// <param name="label">The key of its label.</param>
     /// <param name="input">What it is now; null for the same as while it is not lit.</param>
     /// <param name="now">What the Companion offers.</param>
-    public void Show(string field, JsonObject? input, LiveView now)
+    public void Show(string field, string label, JsonObject? input, LiveView now)
     {
         string[] kinds = field == "activeInput" ? ["same", "none", "action", "keys"] : ["none", "action", "keys"];
-        fields.Choice(field, field, Options.Texts(kinds), input.Text("kind") ?? "same", kind => editor.SetInputKind(field, kind));
+        fields.Choice(field, label, Options.Texts(kinds), input.Text("kind") ?? "same", kind => editor.SetInputKind(field, kind));
 
         switch (input.Text("kind"))
         {
@@ -49,7 +50,7 @@ internal sealed class InputFields(LayoutEditor editor, FieldList fields)
         else
         {
             names = Sorted(Actions.All.Select(action => action.Name));
-            fields.Note("Liste aus StarDeck von Cloud Imperium Games (Stand 18.12.2026). Läuft Star Citizen und sind Spielaktionen in der Companion App erlaubt, stehen hier die, die das Spiel wirklich anbietet.");
+            fields.Note(Catalog.T("Liste aus StarDeck von Cloud Imperium Games (Stand 18.12.2026). Läuft Star Citizen und sind Spielaktionen in der Companion App erlaubt, stehen hier die, die das Spiel wirklich anbietet."));
         }
 
         if (chosen.Length > 0 && !names.Contains(chosen))
