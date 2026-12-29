@@ -13,6 +13,9 @@
 Vorhandene Layouts bleiben, wie sie sind. „Auf Startvorlage zurücksetzen“ im Editor holt die neue Vorlage und ersetzt dabei das
 eigene Layout.
 
+**Noch nicht geprüft:** Im Spiel der neue Wechsel zu „Flug“, „Start“ und „Kampf“ sowie die Tasten Landeanfrage und Türen. Im
+Editor das Ziehen mit einer echten Maus und die Tastenkürzel; geprüft ist beides nur im Testprogramm.
+
 **Installieren:** `FGWT-Cockpit-WigiDash-0.5.1.zip` unten herunterladen und der
 [Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren
 Eigenschaften „Zulassen“. Bei einem Update WigiDash Manager vorher ganz beenden und die alte DLL ersetzen.
