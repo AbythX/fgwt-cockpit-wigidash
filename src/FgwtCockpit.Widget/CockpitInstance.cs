@@ -19,6 +19,9 @@ public sealed class CockpitInstance : IWidgetInstance
     private const string DefaultPipe = "fgwt-companion-deck";
 
     /// <summary>At most ten pictures a second; how many the panel shows is not measured yet.</summary>
+    /// <summary>What is kept for pages that do not turn by themselves.</summary>
+    private const string Off = "0";
+
     private const int FrameMs = 100;
 
     private readonly WidgetHost _host;
@@ -62,8 +65,11 @@ public sealed class CockpitInstance : IWidgetInstance
         _layout = LoadLayout();
         _state = new DeckState(new Layout(_layout)) { TextScale = TextSizes.Of(_host.Load("text")) };
         _state.Use(_state.Layout, _host.Load("page"));
-        _follower.SeatedPage = _host.Load("seatedPage") ?? _follower.SeatedPage;
-        _follower.FootPage = _host.Load("footPage") ?? _follower.FootPage;
+        _follower.IsAuto = _state.IsAuto = _host.Load("auto") != Off;
+
+        foreach (var rule in PageRules.All)
+            _follower.Choose(rule.Id, _host.Load(rule.Setting) ?? rule.DefaultPage);
+
         _renderer = new DeckRenderer(size.ToSize());
         _pipe = new DeckPipe(_host.Load("pipe") ?? DefaultPipe, Receive, Connected, exception => _host.Log(LogLevel.WARN, "Pipe: " + exception.Message));
         _timer = new Timer(_ => Tick(), null, FrameMs, FrameMs);
@@ -104,8 +110,9 @@ public sealed class CockpitInstance : IWidgetInstance
         _state.TextScale,
         SetTextSize,
         owner => new EditorWindow(LayoutJson, Live, SaveLayout, _state.TextScale) { Owner = owner }.ShowDialog(),
-        new PageChoice(_state.Layout.Pages, _follower.SeatedPage, SetSeatedPage),
-        new PageChoice(_state.Layout.Pages, _follower.FootPage, SetFootPage));
+        [.. PageRules.All.Select(rule => (rule.Name, new PageChoice(_state.Layout.Pages, _follower.PageOf(rule.Id), rule.CanFallThrough, page => SetPage(rule, page))))],
+        _state.IsAuto,
+        SetAuto);
 
     /// <inheritdoc />
     public void EnterSleep() => _isAsleep = true;
@@ -204,20 +211,37 @@ public sealed class CockpitInstance : IWidgetInstance
         _host.Store("text", size);
     }
 
-    private void SetSeatedPage(string id)
+    private void SetPage(PageRule rule, string id)
     {
         lock (_gate)
-            _follower.SeatedPage = id;
+            _follower.Choose(rule.Id, id);
 
-        _host.Store("seatedPage", id);
+        _host.Store(rule.Setting, id);
     }
 
-    private void SetFootPage(string id)
+    /// <summary>Lets pages turn by themselves, at once to the one for now, or keeps the page shown.</summary>
+    private void SetAuto(bool isAuto)
     {
         lock (_gate)
-            _follower.FootPage = id;
+        {
+            (_follower.IsAuto, _state.IsAuto, _isDirty) = (isAuto, isAuto, true);
 
-        _host.Store("footPage", id);
+            if (isAuto)
+                TurnTo(_follower.PageToShow);
+        }
+
+        ThreadPool.QueueUserWorkItem(_ => _host.Store("auto", _state.IsAuto ? "1" : Off));
+    }
+
+    private bool IsPage(string id) => _state.Layout.Pages.Any(page => page.Id == id);
+
+    /// <summary>Turns to the page of a situation; stays when it has none.</summary>
+    private void TurnTo(string? id)
+    {
+        if (id is not null && IsPage(id))
+            SelectPage(_state.Layout.IndexOf(id));
+
+        _state.IsByHand = false;
     }
 
     private void Tap(int x, int y)
@@ -230,11 +254,44 @@ public sealed class CockpitInstance : IWidgetInstance
             return;
         }
 
-        if (_renderer.CellAt(_state, x, y) is not { IsButton: true } cell || _state.HintOf(cell) is not null)
+        if (_renderer.IsAutoAt(_state, x, y))
+        {
+            SetAuto(!_state.IsAuto);
+            return;
+        }
+
+        if (_renderer.CellAt(_state, x, y) is not { IsButton: true } cell)
             return;
 
+        bool? target = _renderer.SideAt(_state, cell, x, y);
+
+        if (target is null ? _state.HintOf(cell) is null : MayTurn(cell, target.Value))
+            Press(cell, target);
+    }
+
+    /// <summary>Whether a tap on a switch's side sends something: not on the side it is on, and on a guarded one only the second time.</summary>
+    private bool MayTurn(Cell cell, bool target)
+    {
+        bool wasArmed = _state.IsArmed(cell);
+        _isDirty |= _state.Disarm();
+
+        if (_state.HintOf(cell, cell.InputOf(target)) is not null || cell.IsOn(_state.Values) == target)
+            return false;
+
+        if (!cell.IsGuarded(target) || wasArmed)
+            return true;
+
+        _state.Arm(cell);
+        _isDirty = true;
+
+        return false;
+    }
+
+    private void Press(Cell cell, bool? target)
+    {
+        _ = _state.Disarm();
         string id = Guid.NewGuid().ToString("N");
-        _state.Pressed(cell, id, _pipe.TrySend(PressMessage.Of(id, cell, _state)));
+        _state.Pressed(cell, id, _pipe.TrySend(PressMessage.Of(id, cell, _state, target)), target);
         _isDirty = true;
     }
 
@@ -243,8 +300,9 @@ public sealed class CockpitInstance : IWidgetInstance
         if (!_state.SelectPage(index))
             return;
 
-        _isDirty = true;
         string page = _state.Page.Id;
+        _isDirty = true;
+        _state.IsByHand = _follower.Rule is not null && page != _follower.PageToShow;
         ThreadPool.QueueUserWorkItem(_ => _host.Store("page", page));
     }
 
@@ -266,8 +324,14 @@ public sealed class CockpitInstance : IWidgetInstance
             _isDirty |= _state.Take(message);
 
             // A page that was deleted since is not found, and then nothing turns.
-            if (_follower.Follow(_state.Value(PageFollower.ValueName)) is { } id)
-                SelectPage(_state.Layout.Pages.ToList().FindIndex(page => page.Id == id));
+            var before = _follower.Rule;
+            string? id = _follower.Follow(_state.Values, IsPage);
+
+            if (_follower.Rule == before)
+                return;
+
+            (_state.Situation, _isDirty) = (_follower.Rule?.Name, true);
+            TurnTo(id);
         }
     }
 

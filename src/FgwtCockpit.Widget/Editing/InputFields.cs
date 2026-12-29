@@ -19,12 +19,13 @@ internal sealed class InputFields(LayoutEditor editor, FieldList fields)
 
     /// <summary>Shows the fields.</summary>
     /// <param name="field"><c>input</c>, or <c>activeInput</c> for the one while the button is lit.</param>
+    /// <param name="label">The key of its label.</param>
     /// <param name="input">What it is now; null for the same as while it is not lit.</param>
     /// <param name="now">What the Companion offers.</param>
-    public void Show(string field, JsonObject? input, LiveView now)
+    public void Show(string field, string label, JsonObject? input, LiveView now)
     {
         string[] kinds = field == "activeInput" ? ["same", "none", "action", "keys"] : ["none", "action", "keys"];
-        fields.Choice(field, field, Options.Texts(kinds), input.Text("kind") ?? "same", kind => editor.SetInputKind(field, kind));
+        fields.Choice(field, label, Options.Texts(kinds), input.Text("kind") ?? "same", kind => editor.SetInputKind(field, kind));
 
         switch (input.Text("kind"))
         {

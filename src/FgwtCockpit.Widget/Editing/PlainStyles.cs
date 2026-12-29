@@ -12,8 +12,8 @@ internal static class PlainStyles
 {
     private static readonly Type[] Controls =
     [
-        typeof(Button), typeof(TextBox), typeof(ComboBox), typeof(ComboBoxItem), typeof(Expander), typeof(ToggleButton), typeof(RepeatButton),
-        typeof(ScrollViewer), typeof(ScrollBar), typeof(Thumb), typeof(TextBlock), typeof(ToolTip),
+        typeof(Button), typeof(CheckBox), typeof(TextBox), typeof(ComboBox), typeof(ComboBoxItem), typeof(Expander), typeof(ToggleButton),
+        typeof(RepeatButton), typeof(ScrollViewer), typeof(ScrollBar), typeof(Thumb), typeof(TextBlock), typeof(ToolTip),
     ];
 
     public static void Use(ResourceDictionary resources)

@@ -10,6 +10,9 @@ internal static class CellRules
 
     public const int MaxHoldMs = 5000;
 
+    /// <summary>How long the word on a switch's side may be.</summary>
+    public const int MaxSideLength = 12;
+
     private const int MaxCompareLength = 64;
 
     /// <summary>What is wrong with a cell.</summary>
@@ -40,11 +43,23 @@ internal static class CellRules
         "button" => cell.Text("mode") is "tap" or "hold"
             && (cell.Get("holdMs") is null || cell.Int("holdMs") is >= 0 and <= MaxHoldMs)
             && FieldRules.IsTextOrNone(cell.Get("activeLabel"), 32)
-            && (cell.Get("state") is null || FieldRules.IsValueName(cell.Get("state"))),
+            && (cell.Get("state") is null || FieldRules.IsValueName(cell.Get("state")))
+            && HasValidFace(cell),
         "value" => FieldRules.IsValueName(cell.Get("value")) && FieldRules.IsTextOrNone(cell.Get("unit"), 12),
         "widget" => Catalog.Widgets.Contains(cell.Text("widget"), StringComparer.Ordinal),
         _ => false,
     };
+
+    private static bool HasValidFace(JsonObject cell)
+    {
+        object? off = cell.Get("offCompare");
+
+        return (cell.Get("face") is null || CellFace.All.Contains(cell.Text("face"), StringComparer.Ordinal))
+            && FieldRules.IsTextOrNone(cell.Get("onText"), MaxSideLength) && FieldRules.IsTextOrNone(cell.Get("offText"), MaxSideLength)
+            && FieldRules.IsColor(cell.Get("offColor"))
+            && (cell.Get("guard") is null || cell.Text("guard") is "on" or "off")
+            && (off is null or bool or string { Length: <= MaxCompareLength } || JsonRead.Number(off) is not null);
+    }
 
     private static string? InputProblemOf(JsonObject? input) => input.Text("kind") switch
     {

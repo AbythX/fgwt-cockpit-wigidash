@@ -21,7 +21,7 @@ internal static class LiveCheck
 
             if (isTapping)
             {
-                widget.Tap(0, 3, 8, 5);
+                widget.Tap("start", "Fahrwerk", 0.7);
                 Thread.Sleep(700);
                 widget.Save("live-2-tapped");
             }

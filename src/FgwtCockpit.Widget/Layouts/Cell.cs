@@ -10,6 +10,10 @@ internal sealed class Cell(JsonObject json)
 
     private readonly JsonObject? _activeInput = json.Object("activeInput");
 
+    private readonly object? _offCompare = json.Get("offCompare");
+
+    private readonly string? _guard = json.Text("guard");
+
     public string Id { get; } = json.Text("id") ?? "";
 
     public string? Kind { get; } = json.Text("kind");
@@ -42,7 +46,21 @@ internal sealed class Cell(JsonObject json)
 
     public Binding? Binding { get; } = Binding.Of(json.Object("binding"));
 
+    /// <summary>Gets how a button looks and is tapped, one of <see cref="CellFace"/>.</summary>
+    public string Face { get; } = json.Text("face") ?? CellFace.Push;
+
+    /// <summary>Gets the word on a switch's side that lights with the binding.</summary>
+    public string OnText { get; } = json.Text("onText") ?? "An";
+
+    /// <summary>Gets the word on a switch's other side.</summary>
+    public string OffText { get; } = json.Text("offText") ?? "Aus";
+
+    /// <summary>Gets the colour of a switch's other side; null for grey.</summary>
+    public string? OffColor { get; } = json.Text("offColor");
+
     public bool IsButton => Kind == "button";
+
+    public bool IsSwitch => IsButton && Face != CellFace.Push;
 
     public bool IsHold { get; } = json.Text("mode") == "hold";
 
@@ -56,6 +74,24 @@ internal sealed class Cell(JsonObject json)
 
     /// <summary>What a tap asks for now: a lit button may have an input of its own.</summary>
     public JsonObject? InputFor(IReadOnlyDictionary<string, object?> values) => IsLit(values) ? _activeInput ?? _input : _input;
+
+    /// <summary>Which side of a switch the game reports: true for on, false for off, null for neither or unknown.</summary>
+    public bool? IsOn(IReadOnlyDictionary<string, object?> values)
+    {
+        if (Binding is null || !values.TryGetValue(Binding.Value, out object? value) || value is null)
+            return null;
+
+        if (Binding.IsLit(values))
+            return true;
+
+        return _offCompare is null || Binding.AreEqual(value, _offCompare) ? false : null;
+    }
+
+    /// <summary>What a switch sends to get to a side.</summary>
+    public JsonObject? InputOf(bool isOn) => isOn ? _input : _activeInput ?? _input;
+
+    /// <summary>Whether a switch's side takes a second tap.</summary>
+    public bool IsGuarded(bool isOn) => _guard == (isOn ? "on" : "off");
 
     public bool Covers(int x, int y) => x >= X && x < X + W && y >= Y && y < Y + H;
 }

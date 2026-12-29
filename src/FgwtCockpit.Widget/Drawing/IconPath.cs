@@ -12,11 +12,16 @@ internal static class IconPath
     /// <summary>An icon in its 24 x 24 box.</summary>
     /// <param name="name">Its name, one of <see cref="IconData"/>.</param>
     /// <returns>The path; the caller's to dispose.</returns>
-    public static GraphicsPath Of(string name)
+    public static GraphicsPath Of(string name) => Of(IconData.Paths[name]);
+
+    /// <summary>Any shape.</summary>
+    /// <param name="shapes">SVG path data.</param>
+    /// <returns>The path; the caller's to dispose.</returns>
+    public static GraphicsPath Of(IEnumerable<string> shapes)
     {
         var path = new GraphicsPath();
 
-        foreach (var figure in IconData.Paths[name].SelectMany(data => Geometry.Parse(data).GetFlattenedPathGeometry(Tolerance, ToleranceType.Absolute).Figures))
+        foreach (var figure in shapes.SelectMany(data => Geometry.Parse(data).GetFlattenedPathGeometry(Tolerance, ToleranceType.Absolute).Figures))
         {
             var points = PointsOf(figure).ToList();
 

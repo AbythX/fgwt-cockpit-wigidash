@@ -14,6 +14,9 @@ internal sealed class LayoutEditor(JsonObject layout)
     /// <summary>What a cell keeps when it becomes another kind.</summary>
     private static readonly HashSet<string> CommonFields = [with(StringComparer.Ordinal), "id", "x", "y", "w", "h", "label", "icon", "color"];
 
+    /// <summary>What only a switch has.</summary>
+    private static readonly string[] SwitchFields = ["face", "onText", "offText", "offColor", "offCompare", "guard"];
+
     private string _saved = JsonText.Write(layout);
 
     public int PageIndex { get; private set; }
@@ -125,6 +128,20 @@ internal sealed class LayoutEditor(JsonObject layout)
         }
     });
 
+    /// <summary>Makes a button a key or one of the switches; a key keeps nothing of a switch.</summary>
+    public void SetFace(string face) => UpdateCell(cell =>
+    {
+        if (face == CellFace.Push)
+        {
+            foreach (string field in SwitchFields)
+                cell.Remove(field);
+        }
+        else
+        {
+            cell["face"] = face;
+        }
+    });
+
     /// <summary>Chooses what an input is; <c>same</c> takes the active input away.</summary>
     public void SetInputKind(string field, string kind) => SetCell(field, kind switch
     {
@@ -160,8 +177,13 @@ internal sealed class LayoutEditor(JsonObject layout)
     });
 
     /// <summary>Lights the cell up with a value; an empty name ends that.</summary>
-    public void Bind(string value) =>
-        SetCell("binding", value.Length == 0 ? null : new JsonObject(StringComparer.Ordinal) { ["value"] = value, ["op"] = "truthy" });
+    public void Bind(string value) => UpdateCell(cell =>
+    {
+        Set(cell, "binding", value.Length == 0 ? null : new JsonObject(StringComparer.Ordinal) { ["value"] = value, ["op"] = "truthy" });
+
+        // It was meant for the value before.
+        cell.Remove("offCompare");
+    });
 
     /// <summary>Changes a field of the binding; a new condition starts with a value of the right type to compare with.</summary>
     public void SetBinding(string field, object value) => UpdateCell(cell =>

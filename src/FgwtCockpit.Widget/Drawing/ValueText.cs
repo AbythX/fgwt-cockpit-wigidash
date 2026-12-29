@@ -23,12 +23,25 @@ internal static class ValueText
         ["navigation"] = Catalog.T("navigation"),
         ["stealth"] = Catalog.T("stealth"),
         ["idle"] = Catalog.T("idle"),
+        ["aligning"] = "Richtet aus",
+        ["traveling"] = "Unterwegs",
+        ["cooldown"] = "Kühlt ab",
         ["opened"] = Catalog.T("open"),
         ["closed"] = Catalog.T("closed"),
         ["locked"] = "Verriegelt",
         ["unlocked"] = "Entriegelt",
         ["off"] = Catalog.T("off"),
         ["unspecified"] = "Unbekannt",
+        ["inactive"] = "Inaktiv",
+        ["flight"] = "Flug",
+        ["combat"] = "Waffen",
+        ["turret"] = "Turm",
+        ["missile"] = "Raketen",
+        ["scanning"] = "Scan",
+        ["mining"] = "Bergbau",
+        ["quantum_navigation"] = "Quantum",
+        ["refuel"] = "Tanken",
+        ["salvage"] = "Bergung",
     };
 
     /// <summary>A value in words.</summary>
@@ -64,6 +77,36 @@ internal static class ValueText
     /// <summary>A telemetry value as a number with its unit.</summary>
     public static string Number(DeckState state, string field, string unit = "", int digits = 0) =>
         NumberOf(state, field) is { } number ? Of(number, digits) + unit : None;
+
+    /// <summary>A telemetry value with as many digits as asked for, so that it does not jump while it changes.</summary>
+    public static string Exact(DeckState state, string field, string unit = "", int digits = 1) =>
+        NumberOf(state, field) is { } number ? number.ToString("N" + digits.ToString(CultureInfo.InvariantCulture), German) + unit : None;
+
+    /// <summary>
+    /// A part of a whole in percent. The game's schema calls these values ratios and gives no scale; up to 1 is taken for
+    /// a share, anything above for percent.
+    /// </summary>
+    public static double? PercentOf(DeckState state, string field) => NumberOf(state, field) is { } number ? number <= 1 ? number * 100 : number : null;
+
+    /// <summary>A number of seconds as minutes and seconds, or hours and minutes.</summary>
+    public static string Duration(double? seconds)
+    {
+        if (seconds is null or < 0 or > 359_999)
+            return None;
+
+        var time = TimeSpan.FromSeconds(Math.Round(seconds.Value));
+
+        return time.TotalHours >= 1 ? $"{(int)time.TotalHours}:{time:mm} h" : $"{(int)time.TotalMinutes}:{time:ss}";
+    }
+
+    /// <summary>A distance in the unit that keeps it short.</summary>
+    public static string Distance(double? metres) => metres switch
+    {
+        null => None,
+        >= 1e9 => (metres.Value / 1e9).ToString("N1", German) + " Mio. km",
+        >= 1e4 => (metres.Value / 1e3).ToString("N0", German) + " km",
+        _ => metres.Value.ToString("N0", German) + " m",
+    };
 
     public static double? NumberOf(DeckState state, string field) => JsonRead.Number(state.Value("telemetry." + field));
 

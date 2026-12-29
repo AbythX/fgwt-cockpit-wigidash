@@ -5,7 +5,7 @@ using System.Drawing.Text;
 namespace FgwtCockpit.Widget.Drawing;
 
 /// <summary>Draws text, icons and shapes, and keeps their fonts and paths from picture to picture.</summary>
-internal sealed class Canvas : IDisposable
+internal sealed partial class Canvas : IDisposable
 {
     /// <summary>Text is never made smaller than this to fit; it ends in … then.</summary>
     private const float SmallestText = 10;
@@ -112,6 +112,10 @@ internal sealed class Canvas : IDisposable
         Graphics.DrawString(text, FontOf(size, isBold), brush, area, format);
     }
 
+    /// <summary>How wide a line of text is.</summary>
+    public float WidthOf(string text, float size) =>
+        text.Length == 0 ? 0 : Graphics.MeasureString(text, FontOf(Scaled(size), isBold: true), PointF.Empty, StringFormat.GenericTypographic).Width;
+
     /// <summary>Text on as many lines as there is room for.</summary>
     public void Paragraph(string text, RectangleF area, float size, bool isBold, Color color)
     {
@@ -144,20 +148,23 @@ internal sealed class Canvas : IDisposable
         foreach (var icon in _icons.Values)
             icon.Dispose();
 
+        foreach (var shape in _shapes.Values)
+            shape.Dispose();
+
         foreach (var font in _fonts.Values)
             font.Dispose();
     }
 
     private static double Clamp(double? percent) => Math.Min(100, Math.Max(0, percent ?? 0));
 
-    private static GraphicsPath Rounded(RectangleF area)
+    private static GraphicsPath Rounded(RectangleF area, float radius = 10)
     {
-        const float Diameter = 20;
+        float diameter = Math.Max(1, Math.Min(radius * 2, Math.Min(area.Width, area.Height)));
         var path = new GraphicsPath();
-        path.AddArc(area.Left, area.Top, Diameter, Diameter, 180, 90);
-        path.AddArc(area.Right - Diameter, area.Top, Diameter, Diameter, 270, 90);
-        path.AddArc(area.Right - Diameter, area.Bottom - Diameter, Diameter, Diameter, 0, 90);
-        path.AddArc(area.Left, area.Bottom - Diameter, Diameter, Diameter, 90, 90);
+        path.AddArc(area.Left, area.Top, diameter, diameter, 180, 90);
+        path.AddArc(area.Right - diameter, area.Top, diameter, diameter, 270, 90);
+        path.AddArc(area.Right - diameter, area.Bottom - diameter, diameter, diameter, 0, 90);
+        path.AddArc(area.Left, area.Bottom - diameter, diameter, diameter, 90, 90);
         path.CloseFigure();
 
         return path;

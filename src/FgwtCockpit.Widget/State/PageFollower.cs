@@ -1,43 +1,51 @@
 namespace FgwtCockpit.Widget.State;
 
 /// <summary>
-/// Which page belongs to where the player is. Answers only when that changed, so a page the player turned to stays.
-/// Not safe to use from several threads: the instance holds a lock.
+/// Turns to a page when another <see cref="PageRule"/> holds than before, and only then: a page turned to by hand stays
+/// until the next time.
 /// </summary>
 internal sealed class PageFollower
 {
-    /// <summary>The value that tells where the player is.</summary>
-    public const string ValueName = "telemetry.locomotion";
-
-    /// <summary>Chosen instead of a page's id: do not turn the page.</summary>
+    /// <summary>The choice not to turn the page.</summary>
     public const string NoPage = "-";
 
-    private bool? _wasSeated;
+    /// <summary>The choice to leave it to the next rule that matches; so does a page that is not there.</summary>
+    public const string LikeSeat = "";
 
-    /// <summary>Gets or sets the id of the page for a seat; the starter layout's page for the ship at first.</summary>
-    public string SeatedPage { get; set; } = "ship";
+    private readonly Dictionary<string, string> _pages = PageRules.All.ToDictionary(rule => rule.Id, rule => rule.DefaultPage, StringComparer.Ordinal);
 
-    /// <summary>Gets or sets the id of the page for walking and floating; the starter layout's page for that at first.</summary>
-    public string FootPage { get; set; } = "foot";
+    /// <summary>Gets the rule that holds now; null until the game says where the player is.</summary>
+    public PageRule? Rule { get; private set; }
 
-    /// <summary>Takes where the player is now.</summary>
-    /// <param name="locomotion">The value; anything unknown changes nothing, so a lost connection does not count as a change.</param>
-    /// <returns>The id of the page to turn to; null when the page stays.</returns>
-    public string? Follow(object? locomotion)
+    /// <summary>Gets or sets a value indicating whether pages are turned at all.</summary>
+    public bool IsAuto { get; set; } = true;
+
+    /// <summary>The page chosen for a rule.</summary>
+    /// <param name="ruleId">The rule's id.</param>
+    /// <returns>The page's id, <see cref="NoPage"/> or <see cref="LikeSeat"/>.</returns>
+    public string PageOf(string ruleId) => _pages[ruleId];
+
+    public void Choose(string ruleId, string pageId) => _pages[ruleId] = pageId;
+
+    /// <summary>Which page to turn to now that values came.</summary>
+    /// <param name="values">All live values.</param>
+    /// <param name="hasPage">Whether the layout has a page.</param>
+    /// <returns>The page's id; null to stay.</returns>
+    public string? Follow(IReadOnlyDictionary<string, object?> values, Func<string, bool> hasPage)
     {
-        bool? isSeated = locomotion switch
-        {
-            "seated" => true,
-            "on_foot" or "eva" => false,
-            _ => null,
-        };
-
-        if (isSeated is null || isSeated == _wasSeated)
+        if (!PageRules.IsKnown(values))
             return null;
 
-        _wasSeated = isSeated;
-        string page = isSeated == true ? SeatedPage : FootPage;
+        var rule = PageRules.All.FirstOrDefault(rule => (PageOf(rule.Id) == NoPage || hasPage(PageOf(rule.Id))) && rule.Matches(values));
 
-        return page == NoPage ? null : page;
+        if (rule is null || rule == Rule)
+            return null;
+
+        Rule = rule;
+
+        return IsAuto ? PageToShow : null;
     }
+
+    /// <summary>Gets the page of the rule that holds now; null for none.</summary>
+    public string? PageToShow => Rule is { } rule && PageOf(rule.Id) != NoPage ? PageOf(rule.Id) : null;
 }

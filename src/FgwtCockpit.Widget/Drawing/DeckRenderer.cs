@@ -6,13 +6,9 @@ using FgwtCockpit.Widget.State;
 
 namespace FgwtCockpit.Widget.Drawing;
 
-/// <summary>Draws the cockpit in the look of the website's dark theme and knows where its tabs and cells are.</summary>
+/// <summary>Draws the cockpit as a glass cockpit and knows where its pages' keys and its cells are.</summary>
 internal sealed class DeckRenderer : IDisposable
 {
-    private const int TabHeight = 60;
-
-    private const int StatusWidth = 116;
-
     private const int Gap = 8;
 
     private readonly Size _size;
@@ -23,6 +19,10 @@ internal sealed class DeckRenderer : IDisposable
 
     private readonly ButtonFace _face;
 
+    private readonly SwitchFace _switch;
+
+    private readonly PanelFrame _frame;
+
     /// <summary>Prepares for pictures of one size.</summary>
     /// <param name="size">The panel's size in pixels.</param>
     public DeckRenderer(Size size)
@@ -30,6 +30,8 @@ internal sealed class DeckRenderer : IDisposable
         _size = size;
         _instruments = new Instruments(_canvas);
         _face = new ButtonFace(_canvas);
+        _switch = new SwitchFace(_canvas);
+        _frame = new PanelFrame(_canvas, size);
     }
 
     /// <summary>The starter layout as WigiDash Manager shows it in its list of widgets.</summary>
@@ -48,8 +50,7 @@ internal sealed class DeckRenderer : IDisposable
         var picture = new Bitmap(_size.Width, _size.Height, PixelFormat.Format16bppRgb565);
         using var graphics = Graphics.FromImage(picture);
         _canvas.Begin(graphics, state.TextScale);
-        DrawTabs(state);
-        DrawStatus(state);
+        _frame.Draw(state);
 
         foreach (var cell in state.Page.Cells)
             DrawCell(state, cell);
@@ -60,23 +61,26 @@ internal sealed class DeckRenderer : IDisposable
         return picture;
     }
 
-    /// <summary>The tab at a point.</summary>
+    /// <summary>The page whose key is at a point.</summary>
     /// <returns>The page's place; -1 for none.</returns>
-    public int TabAt(DeckState state, int x, int y)
-    {
-        int width = _size.Width - StatusWidth;
+    public int TabAt(DeckState state, int x, int y) => _frame.KeyAt(state, x, y) is var key && key < state.Layout.Pages.Count ? key : -1;
 
-        return y is < 0 or >= TabHeight || x < 0 || x >= width ? -1 : x * state.Layout.Pages.Count / width;
-    }
+    /// <summary>Whether the key for turning pages by itself is at a point.</summary>
+    public bool IsAutoAt(DeckState state, int x, int y) => _frame.KeyAt(state, x, y) == state.Layout.Pages.Count;
+
+    /// <summary>The side of a switch at a point; null for a cell that has none.</summary>
+    public bool? SideAt(DeckState state, Cell cell, int x, int y) =>
+        cell.IsSwitch ? SwitchFace.SideAt(cell, BoundsOf(state.Page, cell), x, y, cell.IsOn(state.Values)) : null;
 
     public Cell? CellAt(DeckState state, int x, int y) => state.Page.Cells.FirstOrDefault(cell => BoundsOf(state.Page, cell).Contains(x, y));
 
     /// <summary>The frame of a place in the grid, in pixels.</summary>
     public RectangleF BoundsOf(Page page, int x, int y, int w = 1, int h = 1)
     {
-        float width = (_size.Width - Gap) / (float)page.Cols, height = (_size.Height - TabHeight - Gap) / (float)page.Rows;
+        const int Left = PanelFrame.RailWidth, Top = PanelFrame.StripHeight;
+        float width = (_size.Width - Left - Gap) / (float)page.Cols, height = (_size.Height - Top - Gap) / (float)page.Rows;
 
-        return new RectangleF(Gap + (x * width), TabHeight + Gap + (y * height), (w * width) - Gap, (h * height) - Gap);
+        return new RectangleF(Left + Gap + (x * width), Top + Gap + (y * height), (w * width) - Gap, (h * height) - Gap);
     }
 
     /// <inheritdoc />
@@ -84,76 +88,52 @@ internal sealed class DeckRenderer : IDisposable
 
     private RectangleF BoundsOf(Page page, Cell cell) => BoundsOf(page, cell.X, cell.Y, cell.W, cell.H);
 
-    private void DrawTabs(DeckState state)
-    {
-        var pages = state.Layout.Pages;
-        float width = (_size.Width - StatusWidth) / (float)pages.Count;
-
-        for (int i = 0; i < pages.Count; i++)
-        {
-            bool isShown = i == state.PageIndex;
-            var color = isShown ? Palette.Foreground : Palette.Muted;
-            float left = i * width;
-            _canvas.Icon(pages[i].Icon, new RectangleF(left + (width / 2) - 10, 5, 20, 20), color);
-            _canvas.Text(pages[i].Name, new RectangleF(left + 3, 27, width - 6, 27), 15, isBold: true, color);
-
-            if (isShown)
-                _canvas.Fill(Palette.Blue, new RectangleF(left + 6, TabHeight - 4, width - 12, 3));
-        }
-
-        _canvas.Fill(Palette.Line, new RectangleF(0, TabHeight - 1, _size.Width, 1));
-    }
-
-    private void DrawStatus(DeckState state)
-    {
-        var (text, color) = state switch
-        {
-            { IsEditing: true } => ("Vorschau", Palette.Amber),
-            { IsOnline: false } => ("Offline", Palette.Red),
-            { Game: "focused" } => ("Bereit", Palette.Green),
-            { Game: "running" } => ("Spiel hinten", Palette.Amber),
-            _ => ("Kein Spiel", Palette.Amber),
-        };
-        float left = _size.Width - StatusWidth, middle = TabHeight / 2f;
-        _canvas.Dot(color, new RectangleF(left + 8, middle - 5, 10, 10));
-        _canvas.Text(text, new RectangleF(left + 22, middle - 12, StatusWidth - 26, 24), 14, isBold: true, Palette.Muted, StringAlignment.Near);
-    }
-
     private void DrawCell(DeckState state, Cell cell)
     {
         var area = BoundsOf(state.Page, cell);
-        bool isLit = cell.IsLit(state.Values);
-        var tone = Palette.Of(isLit ? cell.Binding?.Color : cell.Color);
-        string? hint = cell.IsButton ? state.HintOf(cell) : null;
 
-        if (hint is not null)
-            _canvas.Card(area, Palette.Mix(Palette.Blue, 0.09), Palette.Mix(Palette.Muted, 0.25), 1);
-        else if (isLit)
-            _canvas.Card(area, Palette.Mix(tone, 0.26), tone, 2);
+        if (cell.IsSwitch)
+            _switch.Draw(state, cell, area);
+        else if (cell.IsButton)
+            _face.Draw(state, cell, area);
         else
-            _canvas.Card(area, Palette.Mix(Palette.Blue, 0.09), Palette.Line, 1);
-
-        if (cell.IsButton)
-            _face.Draw(state, cell, area, hint, hint is null ? tone : Palette.Mix(Palette.Muted, 0.6));
-        else
-            DrawReadout(state, cell, area, tone);
+            DrawReadout(state, cell, area);
     }
 
-    private void DrawReadout(DeckState state, Cell cell, RectangleF area, Color tone)
+    private void DrawReadout(DeckState state, Cell cell, RectangleF area)
     {
+        bool isLit = cell.IsLit(state.Values);
+        var tone = Palette.Of(isLit ? cell.Binding?.Color : cell.Color);
+
+        if (isLit)
+            _canvas.Glow(area, tone, 10);
+
+        _canvas.Panel(area);
+
+        if (isLit)
+            _canvas.Outline(area, tone, 2, isDashed: false);
+
+        // It has captions of its own.
+        if (cell.Widget == "flightDisplay")
+        {
+            _instruments.Draw(cell.Widget, state, RectangleF.Inflate(area, -8, -8));
+            return;
+        }
+
         float label = _canvas.Scaled(20);
-        _canvas.Text(cell.Label, new RectangleF(area.Left + 12, area.Top + 7, area.Width - 24, label), 15, isBold: true, Palette.Blue, StringAlignment.Near);
-        var inner = new RectangleF(area.Left + 14, area.Top + 9 + label, area.Width - 28, area.Height - 17 - label);
+        _canvas.Text(cell.Label, new RectangleF(area.Left + 18, area.Top + 6, area.Width - 36, label), 15, isBold: true, Palette.Cyan);
+        var inner = new RectangleF(area.Left + 13, area.Top + 8 + label, area.Width - 26, area.Height - 17 - label);
 
         if (cell.Kind != "value")
         {
+            _canvas.Screws(area);
             _instruments.Draw(cell.Widget, state, inner);
             return;
         }
 
         object? value = state.Value(cell.Value);
         string unit = value is null || string.IsNullOrEmpty(cell.Unit) ? "" : " " + cell.Unit;
-        _canvas.Text(ValueText.Of(value, cell.Value) + unit, inner, 30, isBold: true, tone);
+        _canvas.Text(ValueText.Of(value, cell.Value) + unit, inner, 28, isBold: true, tone);
     }
 
     /// <summary>The editor's marks: free places and the selected cell.</summary>

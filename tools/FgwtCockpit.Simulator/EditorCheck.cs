@@ -17,6 +17,8 @@ internal sealed class EditorCheck : IDisposable
 {
     private const string ManagerFolder = @"C:\Program Files (x86)\G.SKILL\WigiDash Manager\";
 
+    private static readonly int StarterPages = Catalog.Starter().List("pages").Length;
+
     private readonly Report _report = new();
 
     private readonly string _folder;
@@ -103,6 +105,7 @@ internal sealed class EditorCheck : IDisposable
         }
 
         CheckTaps();
+        SwitchCheck.Run(_instance, _report, _folder);
         CheckClosing();
         CheckPages();
         CheckRestart();
@@ -120,7 +123,7 @@ internal sealed class EditorCheck : IDisposable
         editor.Refresh();
         editor.Type("name", "Eigene");
         editor.Pick("cols", "3");
-        editor.ClickPanel(500, 300);
+        editor.ClickPlace(1, 1);
         _report.Verify("click on a free place adds a button there", editor.Cell.Int("x") == 1 && editor.Cell.Int("y") == 1);
         editor.Type("label", "Lampe");
         editor.Click("icon-Lightbulb");
@@ -172,7 +175,7 @@ internal sealed class EditorCheck : IDisposable
 
     private void RecordKeys(EditorDriver editor)
     {
-        editor.ClickPanel(500, 100);
+        editor.ClickPlace(1, 0);
         editor.Pick("input", "keys");
         editor.Press("input-record", Key.LeftCtrl);
         editor.Press("input-record", Key.F5);
@@ -188,7 +191,7 @@ internal sealed class EditorCheck : IDisposable
     /// <summary>A live value with a condition on a number, copied and deleted again.</summary>
     private void MakeValue(EditorDriver editor)
     {
-        editor.ClickPanel(100, 550);
+        editor.ClickPlace(0, 3);
         editor.Pick("kind", "value");
         editor.Pick("value", "telemetry.quantumFuel");
         _report.Verify("a value brings its unit", editor.Cell.Text("unit") == "%");
@@ -212,7 +215,7 @@ internal sealed class EditorCheck : IDisposable
 
     private void SaveAll(EditorDriver editor)
     {
-        editor.ClickPanel(900, 550);
+        editor.ClickPlace(2, 3);
         editor.Pick("kind", "widget");
         editor.Pick("widget", "clock");
         editor.Save();
@@ -224,18 +227,22 @@ internal sealed class EditorCheck : IDisposable
     /// <summary>The panel has the new page at once: its button is tapped twice, then the one with keys.</summary>
     private void CheckTaps()
     {
-        _instance.ClickEvent(ClickType.Single, 880, 20);
+        var layout = _instance.LayoutJson;
+        int page = layout.Objects("pages").Length - 1;
+        Tap(PanelPlaces.Tab(layout, page));
         Thread.Sleep(200);
-        _instance.ClickEvent(ClickType.Single, 200, 260);
+        Tap(PanelPlaces.Cell(layout, page, 0, 1));
         _report.Verify(
             "the new button works, without a hold time the game would refuse",
             HasPresses(1) && FakeCompanion.ActionOf(_companion.Presses[0]) == "v_lights_on" && !_companion.Presses[0].ContainsKey("holdMs"));
         Report.Until(() => _instance.Live().Value("telemetry.lights") is true);
-        _instance.ClickEvent(ClickType.Single, 200, 260);
+        Tap(PanelPlaces.Cell(layout, page, 0, 1));
         _report.Verify("lit, it sends its active input", HasPresses(2) && FakeCompanion.ActionOf(_companion.Presses[1]) == "v_lights_off");
-        _instance.ClickEvent(ClickType.Single, 500, 100);
+        Tap(PanelPlaces.Cell(layout, page, 1, 0));
         _report.Verify("the key combination is sent", HasPresses(3) && _companion.Presses[2].Object("input").Text("kind") == "keys");
     }
+
+    private void Tap(System.Drawing.Point at) => _instance.ClickEvent(ClickType.Single, at.X, at.Y);
 
     private bool HasPresses(int count) => Report.Until(() => _companion.Presses.Count == count);
 
@@ -253,16 +260,17 @@ internal sealed class EditorCheck : IDisposable
     private void CheckPages()
     {
         var editor = new LayoutEditor(Catalog.Starter());
+        string second = editor.Pages[1].Text("id")!;
         editor.MovePage(1);
-        _report.Verify("moves a page", editor.PageIndex == 1 && editor.Pages[0].Text("id") == "foot");
+        _report.Verify("moves a page", editor.PageIndex == 1 && editor.Pages[0].Text("id") == second);
         editor.DeletePage();
-        _report.Verify("deletes a page", editor.Pages.Length == 6);
+        _report.Verify("deletes a page", editor.Pages.Length == StarterPages - 1);
 
         var blocked = Catalog.Starter();
         blocked.Objects("pages")[0].Objects("cells").Last()["input"] = new JsonObject(StringComparer.Ordinal) { ["kind"] = "action", ["action"] = "v_eject_all" };
-        _report.Verify("import with a blocked action is refused", !editor.Replace(blocked) && editor.Error.Contains(Catalog.T("blocked")) && editor.Pages.Length == 6);
+        _report.Verify("import with a blocked action is refused", !editor.Replace(blocked) && editor.Error.Contains(Catalog.T("blocked")) && editor.Pages.Length == StarterPages - 1);
         _report.Verify("import of something else is refused", !editor.Replace(null) && !editor.Replace(new JsonObject(StringComparer.Ordinal) { ["version"] = 2 }));
-        _report.Verify("import of an export", editor.Replace(JsonText.Read(_manager.Settings["layout"])) && editor.Pages.Length == 8);
+        _report.Verify("import of an export", editor.Replace(JsonText.Read(_manager.Settings["layout"])) && editor.Pages.Length == StarterPages + 1);
     }
 
     /// <summary>After a restart of WigiDash Manager.</summary>
@@ -271,11 +279,11 @@ internal sealed class EditorCheck : IDisposable
         _instance.Dispose();
 
         using (var second = Create())
-            _report.Verify("the layout is there after a restart", second.LayoutJson.List("pages").Length == 8);
+            _report.Verify("the layout is there after a restart", second.LayoutJson.List("pages").Length == StarterPages + 1);
 
         _manager.Settings["layout"] = "{ broken";
 
         using (var third = Create())
-            _report.Verify("a broken layout: starter layout and a warning", third.LayoutJson.List("pages").Length == 7 && _manager.HasLogged("WARN"));
+            _report.Verify("a broken layout: starter layout and a warning", third.LayoutJson.List("pages").Length == StarterPages && _manager.HasLogged("WARN"));
     }
 }
