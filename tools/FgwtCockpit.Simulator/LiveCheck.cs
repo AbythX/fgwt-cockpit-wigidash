@@ -15,7 +15,7 @@ internal static class LiveCheck
 
         using (var widget = new LoadedWidget(dll, folder, manager))
         {
-            report.Verify("connects to the Companion app", Report.Until(() => manager.HasLogged("INFO Connected"), 10000));
+            report.Verify("connects to the Companion app", Report.Until(() => manager.HasLogged("INFO FgwtCockpit: Connected"), 10000));
             Thread.Sleep(1500);
             widget.Save("live-1");
 

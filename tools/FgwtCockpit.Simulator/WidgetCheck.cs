@@ -60,6 +60,7 @@ internal sealed class WidgetCheck : IDisposable
 
         _widget.Dispose();
         _companion.Dispose();
+        _report.Verify("the manager's log has the whole message", _manager.HasLogged("INFO FgwtCockpit: Connected to the Companion app"));
         _report.Verify("no errors in the log", !_manager.HasLogged("ERROR"));
 
         foreach (string line in _manager.Log)
