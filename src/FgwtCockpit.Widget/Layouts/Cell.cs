@@ -58,6 +58,9 @@ internal sealed class Cell(JsonObject json)
     /// <summary>Gets the colour of a switch's other side; null for grey.</summary>
     public string? OffColor { get; } = json.Text("offColor");
 
+    /// <summary>Gets what must be so in the game for the button to do something: what the layout says, else what its action is known to need.</summary>
+    public IReadOnlyList<string> Needs { get; } = NeedsOf(json);
+
     public bool IsButton => Kind == "button";
 
     public bool IsSwitch => IsButton && Face != CellFace.Push;
@@ -94,4 +97,16 @@ internal sealed class Cell(JsonObject json)
     public bool IsGuarded(bool isOn) => _guard == (isOn ? "on" : "off");
 
     public bool Covers(int x, int y) => x >= X && x < X + W && y >= Y && y < Y + H;
+
+    private static IReadOnlyList<string> NeedsOf(JsonObject json)
+    {
+        var input = json.Object("input");
+
+        return json.Text("needs") switch
+        {
+            null => Catalogs.Needs.Of(input.Text("kind") == "action" ? input.Text("action") : null),
+            Catalogs.Needs.Nothing => [],
+            { } need => [need],
+        };
+    }
 }

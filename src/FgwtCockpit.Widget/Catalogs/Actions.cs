@@ -65,5 +65,5 @@ internal static class Actions
         return string.Join("  ·  ", new[] { group, Catalog.HasText(action) ? Catalog.T(action) : null, action }.Where(part => part is not null));
     }
 
-    private static GameAction? Find(string? action) => All.FirstOrDefault(known => known.Name == action);
+    public static GameAction? Find(string? action) => All.FirstOrDefault(known => known.Name == action);
 }

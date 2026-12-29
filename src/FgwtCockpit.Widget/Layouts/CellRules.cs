@@ -58,6 +58,7 @@ internal static class CellRules
             && FieldRules.IsTextOrNone(cell.Get("onText"), MaxSideLength) && FieldRules.IsTextOrNone(cell.Get("offText"), MaxSideLength)
             && FieldRules.IsColor(cell.Get("offColor"))
             && (cell.Get("guard") is null || cell.Text("guard") is "on" or "off")
+            && (cell.Get("needs") is null || Needs.All.Contains(cell.Text("needs"), StringComparer.Ordinal))
             && (off is null or bool or string { Length: <= MaxCompareLength } || JsonRead.Number(off) is not null);
     }
 

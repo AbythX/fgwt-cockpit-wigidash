@@ -21,10 +21,10 @@ internal sealed class DeckState(Layout layout)
     /// <summary>The values the app names itself.</summary>
     private readonly JsonObject _named = [with(StringComparer.Ordinal)];
 
-    /// <summary>The values of the latest telemetry frame.</summary>
     /// <summary>The switch whose guarded side was tapped once, and when.</summary>
     private (string CellId, DateTime At)? _armed;
 
+    /// <summary>The values of the latest telemetry frame.</summary>
     private JsonObject _frame = [with(StringComparer.Ordinal)];
 
     private bool _isKeysOn;
@@ -63,6 +63,9 @@ internal sealed class DeckState(Layout layout)
 
     /// <summary>Gets or sets the situation the page was turned for; null until there is one.</summary>
     public string? Situation { get; set; }
+
+    /// <summary>Gets the instrument that says for all buttons that the player is not in a seat; null while there is no need.</summary>
+    public Cell? BannerPlace => IsOnline ? Readiness.BannerPlaceOf(Page, Values) : null;
 
     /// <summary>Gets or sets the size of the text, 1 as designed.</summary>
     public float TextScale { get; set; } = 1;
@@ -127,6 +130,10 @@ internal sealed class DeckState(Layout layout)
         if (!IsOnline)
             return "offline";
 
+        // One banner says it for the whole page.
+        if (Readiness.LacksSeat(cell, Values))
+            return BannerPlace is null ? "Nur im Sitz" : "";
+
         if (!_hasCapabilities)
             return null;
 
@@ -137,6 +144,12 @@ internal sealed class DeckState(Layout layout)
             _ => null,
         };
     }
+
+    /// <summary>Whether a button cannot be used as things are in the game; a lost connection is not that.</summary>
+    public bool IsLocked(Cell cell) => IsOnline && !cell.HasNoInput && HintOf(cell) is not null;
+
+    /// <summary>Why a button will probably do nothing; null when nothing speaks against it.</summary>
+    public string? DoubtOf(Cell cell) => IsOnline ? Readiness.DoubtOf(cell, Values) : null;
 
     /// <summary>Whether a guarded side of a switch waits for its second tap.</summary>
     public bool IsArmed(Cell cell) => _armed?.CellId == cell.Id;
@@ -284,7 +297,7 @@ internal sealed class DeckState(Layout layout)
 
     private object?[] ValuesOnPage() =>
         [.. Page.Cells.SelectMany(cell => new[] { cell.Value, cell.State, cell.Binding?.Value, ActionStates.Of(cell.Action) }.Concat(WidgetValues.Of(cell.Widget)))
-            .Concat(WarningLamps.All.Select(lamp => lamp.Value)).Select(Value)];
+            .Concat(WarningLamps.All.Select(lamp => lamp.Value)).Append(Readiness.PowerValue).Select(Value)];
 
     private void ClearValues()
     {

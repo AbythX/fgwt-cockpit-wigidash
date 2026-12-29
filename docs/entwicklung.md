@@ -57,6 +57,10 @@ schaltet ein, `activeInput` schaltet aus. Fehlt `activeInput`, senden beide Seit
 | `offCompare` | Text, Zahl, Ja/Nein | Aus nur bei diesem Wert, sonst keine Seite; fehlt: aus ist alles, was nicht an ist |
 | `guard` | `on`, `off` | Diese Seite braucht einen zweiten Tipp |
 
+Jeder Knopf, auch eine Taste, kann `needs` haben: `none`, `seat`, `pilot` oder `power`. Fehlt es, gilt, was `Catalogs/Needs.cs` für
+die Aktion sagt; das ist nach Namen und Gruppe der Aktionen zugeordnet, nicht im Spiel geprüft. Ohne Sitz ist der Knopf
+gesperrt, ohne Pilotenplatz oder Strom nur abgedunkelt (`State/Readiness.cs`).
+
 Die Regeln stehen in `Layouts/CellRules.cs`. Die Seiten für den automatischen Wechsel stehen nicht im Layout, sondern in den
 Einstellungen des Widgets. Ob die FGWT-Webseite diese Felder und die neuen Anzeigen annimmt, ist nicht geprüft.
 

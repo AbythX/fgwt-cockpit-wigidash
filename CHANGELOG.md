@@ -5,6 +5,8 @@
 - Neues Aussehen: Tabs am linken Rand, zehn Warnlampen des Schiffs am oberen, dazu Anzeigen und Tasten wie in einem Cockpit.
 - **Schalter:** Ein Knopf kann jetzt Wippe, Schiebeschalter oder Hebel sein. Die Stellung kommt vom Spiel; einzelne Seiten
   lassen sich mit einem zweiten Tipp sichern.
+- **Was gerade nicht geht, ist zu sehen:** Grau gestreifte Tasten sind gesperrt, zum Beispiel VTOL zu Fuß. Abgedunkelte Tasten
+  („Nur Pilot“, „Kein Strom“) wirken wahrscheinlich nicht, lassen sich aber antippen.
 - **Neue Startvorlage** mit acht Seiten: Start, Flug, Quantum, Kampf, Abbau, Bergung, Zu Fuß, Systeme.
 - **Neue Anzeigen**, zum Beispiel Fluganzeige, Landeanflug, Startcheck, Quantum-Navigation, Waffen und Bordsysteme.
 - **Automatischer Seitenwechsel** für sieben Situationen statt zwei. „Auto“ unten links hält die Seite fest.

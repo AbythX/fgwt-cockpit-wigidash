@@ -13,6 +13,9 @@ internal sealed class SwitchFace(Canvas canvas)
     /// <summary>A rocker this many times higher than wide has its keys above each other.</summary>
     private const float UprightShare = 1.2f;
 
+    /// <summary>The least height of a slide switch's slot.</summary>
+    private const float MinSlot = 24;
+
     /// <summary>The side of a switch at a point. A slide switch turns over wherever it is touched, unless nobody knows how it is.</summary>
     /// <param name="cell">The switch.</param>
     /// <param name="area">Its cell.</param>
@@ -39,7 +42,11 @@ internal sealed class SwitchFace(Canvas canvas)
     public void Draw(DeckState state, Cell cell, RectangleF area)
     {
         var look = new SwitchLook(state, cell);
-        canvas.Panel(area);
+
+        if (look.IsLocked)
+            canvas.Locked(area, 10);
+        else
+            canvas.Panel(area);
 
         if (cell.Face == CellFace.Slide)
         {
@@ -127,23 +134,29 @@ internal sealed class SwitchFace(Canvas canvas)
 
         float y = look.IsOn switch { false => area.Top + (half / 2), true => area.Bottom - (half / 2), _ => area.Top + half };
         var knob = new RectangleF(middle - (Knob / 2), y - (Knob / 2), Knob, Knob);
-        canvas.Circle(RectangleF.Inflate(knob, 1, 1), Color.FromArgb(30, 41, 59), look.IsOn is null ? Palette.Amber : Palette.Grey, 2);
+        canvas.Circle(RectangleF.Inflate(knob, 1, 1), Color.FromArgb(30, 41, 59), look.IsOn is null && !look.IsDimmed ? Palette.Amber : Palette.Grey, 2);
         canvas.Circle(RectangleF.Inflate(knob, -6, -6), Color.FromArgb(100, 116, 139), Palette.Soft);
         canvas.Dot(Palette.Foreground, RectangleF.Inflate(knob, -12, -12));
     }
 
     private void DrawSlide(SwitchLook look, RectangleF area)
     {
-        float label = canvas.Scaled(20), height = Math.Min(36, area.Height - label - 12), top = area.Top + ((area.Height - label - height - 4) / 2);
+        if (look.IsDimmed)
+        {
+            DrawWithoutSlot(look, area);
+            return;
+        }
+
+        // The reason to doubt goes below, if that leaves enough of the slot.
+        float label = canvas.Scaled(20), below = look.Doubt is null ? 0 : canvas.Scaled(18);
+        below = area.Height - label - below - 10 < MinSlot ? 0 : below;
+        float height = Math.Min(36, area.Height - label - below - (below > 0 ? 10 : 12)), top = area.Top + ((area.Height - label - height - below - 4) / 2);
         var (text, color) = look.IsRefused ? (look.Status, look.StatusColor) : (look.Name, look.LabelColor);
         canvas.Text(text, new RectangleF(area.Left + 4, top, area.Width - 8, label), 15, isBold: true, color);
         var slot = new RectangleF(area.Left + 7, top + label + 4, area.Width - 14, height);
 
-        if (look.IsDimmed)
-        {
-            canvas.Text(look.Status, slot, 14, isBold: true, look.StatusColor);
-            return;
-        }
+        if (below > 0)
+            canvas.Text(look.Doubt!, new RectangleF(area.Left + 4, slot.Bottom + 1, area.Width - 8, below), 14, isBold: true, Palette.Amber);
 
         var side = look.IsOn == true ? look.On : look.Off;
         canvas.Box(slot, side.Bottom, side.Top, look.SlotBorder, 2, height / 2);
@@ -156,6 +169,14 @@ internal sealed class SwitchFace(Canvas canvas)
 
         float room = slot.Width - knob - 12;
         canvas.Text(look.SlotText, new RectangleF(isOn ? slot.Left + 6 : slot.Right - room - 6, slot.Top, room, height), 14, isBold: true, look.SlotColor);
+    }
+
+    /// <summary>Name and reason alone: an empty slot would look like a key without a name.</summary>
+    private void DrawWithoutSlot(SwitchLook look, RectangleF area)
+    {
+        float label = canvas.Scaled(20), status = look.Status.Length > 0 ? canvas.Scaled(18) : 0, top = area.Top + ((area.Height - label - status) / 2);
+        canvas.Text(look.Name, new RectangleF(area.Left + 4, top, area.Width - 8, label), 15, isBold: true, look.LabelColor);
+        canvas.Text(look.Status, new RectangleF(area.Left + 4, top + label, area.Width - 8, status), 14, isBold: true, look.StatusColor);
     }
 
     private void DrawKnob(RectangleF area)

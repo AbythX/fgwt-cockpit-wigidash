@@ -67,6 +67,14 @@ internal sealed partial class Canvas
         Graphics.Restore(before);
     }
 
+    /// <summary>A key or switch that cannot be used now: dark, with grey stripes all over. Red ones are for a second tap.</summary>
+    public void Locked(RectangleF area, float radius = 8)
+    {
+        Box(area, Palette.Background, Palette.Background, Palette.Edge, 1, radius);
+        Stripes(area, Color.FromArgb(120, 71, 85, 105), radius);
+        Outline(area, Palette.Edge, 1, isDashed: false);
+    }
+
     /// <summary>Light around a lit key or lamp.</summary>
     public void Glow(RectangleF area, Color color, float radius = 8)
     {

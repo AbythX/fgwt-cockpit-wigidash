@@ -1,5 +1,6 @@
 using System.IO;
 using FgwtCockpit.Widget;
+using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Drawing;
 using FgwtCockpit.Widget.Json;
 using FgwtCockpit.Widget.Layouts;
@@ -21,6 +22,7 @@ internal static class SwitchCheck
         editor.Picture(Path.Combine(folder, "editor-switch.png"));
         MakeSlide(editor, report);
         MakeRocker(editor, report);
+        CheckNeeds(editor, report);
         CheckSides(report);
         editor.Save();
         var saved = instance.LayoutJson;
@@ -71,6 +73,20 @@ internal static class SwitchCheck
         report.Verify("a number for off", JsonRead.Number(editor.Cell.Get("offCompare")) is 20);
         editor.Type("offCompare", "");
         report.Verify("and none again", !editor.Cell.ContainsKey("offCompare"));
+    }
+
+    /// <summary>What a button needs comes from its action until something else is chosen.</summary>
+    private static void CheckNeeds(EditorDriver editor, Report report)
+    {
+        report.Verify("needs: by the action", new Cell(editor.Cell).Needs.SequenceEqual([Needs.Seat]) && !editor.Cell.ContainsKey("needs"));
+        editor.Pick("needs", Needs.Nothing);
+        report.Verify("needs: none", new Cell(editor.Cell).Needs.Count == 0);
+        editor.Pick("needs", "");
+        report.Verify("needs: by the action again", !editor.Cell.ContainsKey("needs"));
+        report.Verify(
+            "needs: the pilot and power for VTOL, a seat for lights, nothing for the map and the torch",
+            Needs.Of("v_vtol_on").SequenceEqual([Needs.Seat, Needs.Pilot, Needs.Power]) && Needs.Of("v_lights_on").SequenceEqual([Needs.Seat])
+            && Needs.Of("v_starmap").Count == 0 && Needs.Of("toggle_flashlight").Count == 0 && Needs.Of(action: null).Count == 0);
     }
 
     /// <summary>With an older Companion app a slide switch does not know how it is: then its halves count.</summary>

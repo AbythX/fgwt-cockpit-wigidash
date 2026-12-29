@@ -63,6 +63,8 @@ internal sealed class CellFields(LayoutEditor editor, FieldList fields, IconPick
             "state", "state", Options.Values(now, cell.Text("state")).Prepend(Options.None), cell.Text("state") ?? "", value => editor.SetCell("state", Options.TextOrNone(value)));
         _inputs.Show("input", isSwitch ? "onInput" : "input", cell.Object("input"), now);
         ShowMode(cell, now);
+        fields.Choice(
+            "needs", "needs", [("", Catalog.T("needsAuto")), .. Needs.All.Select(need => (need, Catalog.T("needs-" + need)))], cell.Text("needs") ?? "", value => editor.SetCell("needs", Options.TextOrNone(value)));
         new BindingFields(editor, fields).Show(cell, now);
 
         if (cell.Object("binding") is null)

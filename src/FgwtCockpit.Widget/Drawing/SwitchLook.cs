@@ -17,10 +17,12 @@ internal sealed class SwitchLook
         string? hint = state.HintOf(cell);
         _feedback = state.FeedbackOf(cell);
         (Name, IsOn, IsDimmed) = (cell.Label, cell.IsOn(state.Values), hint is not null);
+        IsLocked = state.IsLocked(cell);
+        Doubt = hint is null ? state.DoubtOf(cell) : null;
         On = SideOf(state, cell, isOn: true);
         Off = SideOf(state, cell, isOn: false);
         (Status, StatusColor) = hint is null ? StatusOf(state, cell) : (hint, Palette.Mix(Palette.Muted, 0.75));
-        LabelColor = IsDimmed ? Palette.Mix(Palette.Foreground, 0.55) : Palette.Foreground;
+        LabelColor = Palette.Mix(Palette.Foreground, IsDimmed ? 0.55 : Doubt is null ? 1 : 0.7);
     }
 
     public string Name { get; }
@@ -40,6 +42,12 @@ internal sealed class SwitchLook
 
     /// <summary>Gets a value indicating whether it cannot be used now.</summary>
     public bool IsDimmed { get; }
+
+    /// <summary>Gets a value indicating whether that is because of how things are in the game.</summary>
+    public bool IsLocked { get; }
+
+    /// <summary>Gets why it will probably do nothing; null when nothing speaks against it.</summary>
+    public string? Doubt { get; }
 
     /// <summary>Gets a value indicating whether the last tap came to nothing or waits for a second one.</summary>
     public bool IsRefused { get; private set; }
@@ -67,9 +75,9 @@ internal sealed class SwitchLook
         var side = new SwitchSide { Text = isOn ? cell.OnText : cell.OffText, IsLit = !IsDimmed && IsOn == isOn };
 
         if (IsDimmed)
-            (side.Top, side.Bottom, side.TextColor) = (Palette.PanelBottom, Palette.PanelBottom, Palette.Mix(Palette.Muted, 0.6));
+            (side.Top, side.Bottom, side.Light, side.TextColor) = (Palette.PanelBottom, Palette.PanelBottom, Palette.PanelBottom, Palette.Mix(Palette.Muted, 0.6));
         else if (side.IsLit)
-            Paint(side, ToneOf(cell, isOn));
+            Paint(side, Doubt is null ? ToneOf(cell, isOn) : Palette.Mix(ToneOf(cell, isOn), 0.5));
         else if (cell.IsGuarded(isOn))
             Guard(side, state.IsArmed(cell));
 
@@ -119,6 +127,9 @@ internal sealed class SwitchLook
             IsRefused = feedback is { IsWaiting: false, Status: not FeedbackStatus.Confirmed };
             return FeedbackText.Of(feedback);
         }
+
+        if (Doubt is not null)
+            return (Doubt, Palette.Amber);
 
         if (IsOn is { } isOn)
             return (isOn ? cell.OnText : cell.OffText, Palette.Soft);

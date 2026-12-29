@@ -8,6 +8,8 @@ namespace FgwtCockpit.Simulator;
 /// <summary>Loads the widget like WigiDash Manager and checks it against the fake Companion.</summary>
 internal sealed class WidgetCheck : IDisposable
 {
+    private const string Where = "telemetry.locomotion";
+
     private const string Mode = "telemetry.actor.state.operator_mode";
 
     private readonly Report _report = new();
@@ -187,7 +189,6 @@ internal sealed class WidgetCheck : IDisposable
     /// <summary>Turns the page when the player leaves or takes a seat, and only then.</summary>
     private void CheckFollowing()
     {
-        const string Where = "telemetry.locomotion";
         _companion.Set(Where, "on_foot");
         _report.Verify("on foot: turns to its page", Report.Until(() => IsPage("foot")));
         _widget.Instance.ClickEvent(ClickType.SwipeLeft, 500, 300);
@@ -202,6 +203,7 @@ internal sealed class WidgetCheck : IDisposable
         _widget.Instance.ExitSleep();
         CheckSituations();
         CheckAuto();
+        CheckLocks();
     }
 
     /// <summary>What the player does with the ship turns the page, too.</summary>
@@ -236,6 +238,51 @@ internal sealed class WidgetCheck : IDisposable
         _report.Verify("pages turn again: at once to the one for now", Report.Until(() => IsPage("combat")));
         _companion.SetFrame(Mode, "ACTOR_OPERATOR_MODE_FLIGHT");
         Report.Until(() => IsPage("ship"));
+    }
+
+    /// <summary>Out of a seat the ship's buttons are locked.</summary>
+    private void CheckLocks()
+    {
+        int before = _companion.Presses.Count;
+        _companion.Set(Where, "on_foot");
+        Report.Until(() => IsPage("foot"));
+        Show(1, "ship", "7-no-seat");
+        _widget.Tap("ship", "Kopplung");
+        _widget.Tap("ship", "Limit +");
+        Thread.Sleep(200);
+        _report.Verify("no seat: the ship's switches and keys send nothing", _companion.Presses.Count == before);
+        Show(2, "quantum", "7-no-seat-quantum");
+        _widget.Tap("quantum", "Sternenkarte");
+        _report.Verify("no seat: the map still opens", Report.Until(() => _companion.Presses.Count == before + 1));
+        _companion.Set(Where, "seated");
+        Report.Until(() => IsPage("ship"));
+        CheckDoubts();
+    }
+
+    /// <summary>Without the pilot's seat or power buttons are only dimmed.</summary>
+    private void CheckDoubts()
+    {
+        const string Role = "telemetry.crewRole", Power = "telemetry.vehicle.state.power.powerplants";
+        int before = _companion.Presses.Count;
+        _companion.Set(Role, "gunner");
+        Report.Until(() => IsPage("combat"));
+        Show(1, "ship", "7-gunner");
+        _widget.Tap("ship", "Wind");
+        _report.Verify("not the pilot: dimmed, but sent", Report.Until(() => _companion.Presses.Count == before + 1));
+        _companion.Set(Role, "pilot");
+        _companion.SetFrame(Power, value: false);
+        Show(0, "start", "7-no-power");
+        _companion.SetFrame(Power, value: true);
+        _widget.TapPage(1);
+        Report.Until(() => IsPage("ship"));
+    }
+
+    private void Show(int index, string page, string picture)
+    {
+        _widget.TapPage(index);
+        Report.Until(() => IsPage(page));
+        Thread.Sleep(300);
+        _widget.Save(picture);
     }
 
     private bool IsPage(string id) => _manager.Settings.TryGetValue("page", out string page) && page == id;

@@ -20,17 +20,18 @@ internal sealed class ButtonFace(Canvas canvas)
     /// <param name="area">Its cell.</param>
     public void Draw(DeckState state, Cell cell, RectangleF area)
     {
-        string? hint = state.HintOf(cell);
+        string? hint = state.HintOf(cell), doubt = hint is null ? state.DoubtOf(cell) : null;
         bool isLit = cell.IsLit(state.Values);
-        DrawKey(cell, area, isLit, hint is not null);
 
-        var tone = isLit ? Palette.Foreground : cell.Color is null or "default" ? Palette.Cyan : Palette.Of(cell.Color);
+        if (state.IsLocked(cell))
+            canvas.Locked(area);
+        else
+            DrawKey(cell, area, isLit && doubt is null, hint is not null);
+
         var name = isLit && !string.IsNullOrEmpty(cell.ActiveLabel) ? cell.ActiveLabel! : cell.Label;
-        var (text, color) = hint is null ? StatusOf(state, cell) : (hint, Palette.Mix(Palette.Muted, 0.75));
-        var words = new KeyWords(name, hint is null ? Palette.Foreground : Palette.Mix(Palette.Foreground, 0.55), text, color);
-
-        if (hint is not null)
-            tone = Palette.Mix(Palette.Muted, 0.6);
+        var (text, color) = hint is null ? StatusOf(state, cell, doubt) : (hint, Palette.Mix(Palette.Muted, 0.75));
+        var words = new KeyWords(name, Palette.Mix(Palette.Foreground, hint is not null ? 0.55 : doubt is not null ? 0.7 : 1), text, color);
+        var tone = hint is not null ? Palette.Mix(Palette.Muted, 0.6) : IconColorOf(cell, isLit, doubt is not null);
 
         if (area.Width > area.Height * WideShare)
             DrawBeside(cell.Icon, words, area, tone);
@@ -42,10 +43,24 @@ internal sealed class ButtonFace(Canvas canvas)
             canvas.Circle(new RectangleF(area.Right - 14, area.Top + 7, 7, 7), null, Palette.Muted, 1.5f);
     }
 
-    private static (string Text, Color Color) StatusOf(DeckState state, Cell cell)
+    private static Color IconColorOf(Cell cell, bool isLit, bool isDimmed)
+    {
+        if (isDimmed)
+            return Palette.Mix(Palette.Cyan, 0.5);
+
+        if (isLit)
+            return Palette.Foreground;
+
+        return cell.Color is null or "default" ? Palette.Cyan : Palette.Of(cell.Color);
+    }
+
+    private static (string Text, Color Color) StatusOf(DeckState state, Cell cell, string? doubt)
     {
         if (state.FeedbackOf(cell) is { } feedback)
             return FeedbackText.Of(feedback);
+
+        if (doubt is not null)
+            return (doubt, Palette.Amber);
 
         if (state.StateNameOf(cell) is { } name)
             return (ValueText.Of(state.Value(name), name), Palette.Soft);

@@ -123,6 +123,19 @@ In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben ste
 - Mit **Aus, wenn der Wert so ist** leuchtet bei allem anderen keine Seite, zum Beispiel während das Fahrwerk fährt.
 - **Zweiter Tipp nötig** schützt eine Seite: Sie wirkt erst beim zweiten Tipp innerhalb von 3 Sekunden.
 
+**Gesperrt und abgedunkelt:** Tasten zeigen, ob sie gerade etwas bewirken können.
+
+| Aussehen | Bedeutung | Antippen |
+|---|---|---|
+| Grau gestreift | Geht jetzt nicht: „Nur im Sitz“, „nicht verfügbar“ oder „Tasten aus“ | sendet nichts |
+| Abgedunkelt, gelber Text | Geht wahrscheinlich nicht: „Nur Pilot“ oder „Kein Strom“ | sendet trotzdem |
+| Rot gestreifte Seite eines Schalters | Geht, braucht aber einen zweiten Tipp | zweimal |
+
+- Betrifft „Nur im Sitz“ die meisten Tasten einer Seite, steht der Grund einmal groß über einer Anzeige.
+- Das Spiel meldet, ob man sitzt, nicht ob man an Bord ist. Auch wer im eigenen Schiff herumläuft, ist „Nicht im Sitz“.
+- Was eine Taste braucht, richtet sich nach ihrer Aktion. **Geht nur** im Editor ändert das, zum Beispiel auf „Immer“.
+- „Kein Strom“ braucht eine neuere Companion App als 26.12.16.
+
 **Automatisch wechseln:** In den Einstellungen des Widgets hat jede Situation ihre Seite. Die erste, die zutrifft, zählt:
 
 | Situation | Seite der Startvorlage | Companion App |

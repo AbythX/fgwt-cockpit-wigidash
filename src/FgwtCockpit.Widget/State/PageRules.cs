@@ -20,7 +20,7 @@ internal static class PageRules
 
     public static IReadOnlyList<PageRule> All { get; } =
     [
-        new(Foot, "Zu Fuß", "foot", values => Is(values, Locomotion, "ON_FOOT", "EVA")),
+        new(Foot, "Zu Fuß", "foot", IsOutOfSeat),
         new("quantum", "Quantum", "quantum", values => Is(values, Mode, "QUANTUM_NAVIGATION") || Is(values, QuantumState, "ALIGNING", "TRAVELING")),
         new("combat", "Waffen, Turm", "combat", values => Is(values, Mode, "COMBAT", "MISSILE", "TURRET") || Is(values, "telemetry.crewRole", "GUNNER")),
         new("mining", "Scan, Bergbau", "mining", values => Is(values, Mode, "SCANNING", "MINING")),
@@ -31,6 +31,9 @@ internal static class PageRules
 
     /// <summary>Whether the game says where the player is; while it does not, no page is turned.</summary>
     public static bool IsKnown(IReadOnlyDictionary<string, object?> values) => Is(values, Locomotion, "ON_FOOT", "EVA", "SEATED");
+
+    /// <summary>Whether the game says that the player walks or floats.</summary>
+    public static bool IsOutOfSeat(IReadOnlyDictionary<string, object?> values) => Is(values, Locomotion, "ON_FOOT", "EVA");
 
     /// <summary>A ground vehicle always stands on the ground: it is not landing.</summary>
     private static bool IsLanding(IReadOnlyDictionary<string, object?> values)

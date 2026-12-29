@@ -55,6 +55,9 @@ internal sealed class DeckRenderer : IDisposable
         foreach (var cell in state.Page.Cells)
             DrawCell(state, cell);
 
+        if (state.BannerPlace is { } place)
+            DrawBanner(BoundsOf(state.Page, place));
+
         if (state.IsEditing)
             DrawEditing(state);
 
@@ -98,6 +101,18 @@ internal sealed class DeckRenderer : IDisposable
             _face.Draw(state, cell, area);
         else
             DrawReadout(state, cell, area);
+    }
+
+    /// <summary>Says once for all striped buttons why they are.</summary>
+    private void DrawBanner(RectangleF place)
+    {
+        float title = _canvas.Scaled(34), text = _canvas.Scaled(22), width = Math.Min(430, place.Width - 16), height = Math.Min(title + text + 24, place.Height - 8);
+        var area = new RectangleF(place.Left + ((place.Width - width) / 2), place.Top + ((place.Height - height) / 2), width, height);
+        _canvas.Glow(area, Palette.Amber, 10);
+        _canvas.Box(area, Palette.Mix(Palette.Amber, 0.12), Palette.Mix(Palette.Amber, 0.06), Palette.Amber, 2);
+        float top = area.Top + ((height - title - text) / 2);
+        _canvas.Text("Nicht im Sitz", new RectangleF(area.Left + 10, top, width - 20, title), 24, isBold: true, Palette.Foreground);
+        _canvas.Text("Gestreifte Tasten gehen nur im Sitz", new RectangleF(area.Left + 10, top + title, width - 20, text), 15, isBold: true, Palette.Amber);
     }
 
     private void DrawReadout(DeckState state, Cell cell, RectangleF area)
