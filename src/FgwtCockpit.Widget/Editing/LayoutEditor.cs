@@ -17,6 +17,8 @@ internal sealed class LayoutEditor(JsonObject layout)
     /// <summary>What only a switch has.</summary>
     private static readonly string[] SwitchFields = ["face", "onText", "offText", "offColor", "offCompare", "guard"];
 
+    private readonly EditHistory _history = new();
+
     private string _saved = JsonText.Write(layout);
 
     public int PageIndex { get; private set; }
@@ -29,6 +31,10 @@ internal sealed class LayoutEditor(JsonObject layout)
     public JsonObject Draft { get; private set; } = JsonText.Clone(layout);
 
     public bool IsDirty => JsonText.Write(Draft) != _saved;
+
+    public bool CanUndo => _history.CanUndo;
+
+    public bool CanRedo => _history.CanRedo;
 
     public JsonObject[] Pages => Draft.Objects("pages");
 
@@ -59,10 +65,10 @@ internal sealed class LayoutEditor(JsonObject layout)
     public void SelectCell(string? id) => SelectedId = id;
 
     /// <summary>Sets a field of the cell; null takes it away.</summary>
-    public void SetCell(string field, object? value) => UpdateCell(cell => Set(cell, field, value));
+    public void SetCell(string field, object? value) => UpdateCell(cell => Set(cell, field, value), SelectedId + "/" + field);
 
     /// <summary>Sets a field of the page; null takes it away.</summary>
-    public void SetPage(string field, object? value) => UpdatePage(page => Set(page, field, value));
+    public void SetPage(string field, object? value) => UpdatePage(page => Set(page, field, value), PageIndex + "/" + field);
 
     public void AddCell(int x, int y)
     {
@@ -95,14 +101,41 @@ internal sealed class LayoutEditor(JsonObject layout)
 
     public void DeleteCell()
     {
+        if (Cell is null)
+            return;
+
         UpdatePage(page => page["cells"] = ListOf(page.Objects("cells").Where(cell => !IsSelected(cell))));
         SelectedId = null;
     }
 
     public bool CanMoveCell(int dx, int dy) =>
-        Cell is { } cell && LayoutRules.Fits(Page, cell.Int("x") + dx, cell.Int("y") + dy, cell.Int("w"), cell.Int("h"), cell);
+        Cell is { } cell && new Placement(Page, cell).To(cell.Int("x") + dx, cell.Int("y") + dy) is { Count: > 0 };
 
-    public void MoveCell(int dx, int dy) => UpdateCell(cell => (cell["x"], cell["y"]) = (cell.Int("x") + dx, cell.Int("y") + dy));
+    public void MoveCell(int dx, int dy)
+    {
+        if (Cell is { } cell)
+            PlaceCell(cell.Int("x") + dx, cell.Int("y") + dy);
+    }
+
+    /// <summary>Moves the cell; what is in the way switches places with it.</summary>
+    public void PlaceCell(int x, int y)
+    {
+        if (!UpdatePage(page => Place(page, x, y)))
+            Error = Catalog.T("Hier ist kein Platz, auch nicht zum Tauschen.");
+    }
+
+    /// <summary>The layout as it would be with the selected cell somewhere else.</summary>
+    /// <returns>A copy; null when it cannot go there.</returns>
+    public JsonObject? DraftWithCellAt(int x, int y)
+    {
+        var draft = JsonText.Clone(Draft);
+
+        return Place(draft.Objects("pages")[PageIndex], x, y) ? draft : null;
+    }
+
+    public void Undo() => Restore(_history.Undo(Now()));
+
+    public void Redo() => Restore(_history.Redo(Now()));
 
     /// <summary>Makes the cell a button, a value or an instrument; it keeps place, label, icon and colour only.</summary>
     public void ChangeKind(string kind) => UpdateCell(cell =>
@@ -203,6 +236,7 @@ internal sealed class LayoutEditor(JsonObject layout)
             return;
 
         var page = new JsonObject(StringComparer.Ordinal) { ["id"] = NewId(), ["name"] = Catalog.T("new"), ["cols"] = 4, ["rows"] = 4, ["cells"] = ListOf([]) };
+        Remember();
         Draft["pages"] = ListOf(Pages.Append(page));
         SelectPage(Pages.Length - 1);
     }
@@ -215,6 +249,7 @@ internal sealed class LayoutEditor(JsonObject layout)
         if (target < 0 || target >= pages.Count)
             return;
 
+        Remember();
         var page = pages[PageIndex];
         pages.RemoveAt(PageIndex);
         pages.Insert(target, page);
@@ -227,6 +262,7 @@ internal sealed class LayoutEditor(JsonObject layout)
         if (Pages.Length == 1)
             return;
 
+        Remember();
         Draft["pages"] = ListOf(Pages.Where((_, index) => index != PageIndex));
         SelectPage(0);
     }
@@ -241,6 +277,7 @@ internal sealed class LayoutEditor(JsonObject layout)
         if (other is null || Error.Length > 0)
             return false;
 
+        Remember();
         Draft = JsonText.Clone(other);
         SelectPage(0);
 
@@ -332,19 +369,61 @@ internal sealed class LayoutEditor(JsonObject layout)
             SelectedId = cell.Text("id");
     }
 
-    private void UpdateCell(Action<JsonObject> change) => UpdatePage(page =>
+    private EditStep Now() => new(JsonText.Write(Draft), PageIndex, SelectedId);
+
+    private void Remember(string? field = null) => _history.Remember(Now(), field);
+
+    private void Restore(EditStep? step)
     {
-        if (page.Objects("cells").FirstOrDefault(IsSelected) is { } cell)
-            change(cell);
-    });
+        if (step is null || JsonText.Read(step.Layout) is not { } layout)
+            return;
+
+        (Draft, PageIndex, SelectedId, Error) = (layout, step.Page, step.Cell, "");
+    }
+
+    /// <summary>Moves the selected cell on a page and what is in the way with it.</summary>
+    private bool Place(JsonObject page, int x, int y)
+    {
+        var cells = page.Objects("cells");
+
+        if (cells.FirstOrDefault(IsSelected) is not { } cell || new Placement(page, cell).To(x, y) is not { } moved)
+            return false;
+
+        foreach (var spot in moved)
+        {
+            var item = cells.First(known => known.Text("id") == spot.Id);
+            (item["x"], item["y"]) = (spot.X, spot.Y);
+        }
+
+        return true;
+    }
+
+    private void UpdateCell(Action<JsonObject> change, string? field = null) => UpdatePage(
+        page =>
+        {
+            if (page.Objects("cells").FirstOrDefault(IsSelected) is { } cell)
+                change(cell);
+        },
+        field);
+
+    private bool UpdatePage(Action<JsonObject> change, string? field = null) => UpdatePage(
+        page =>
+        {
+            change(page);
+
+            return true;
+        },
+        field);
 
     /// <summary>Changes the page, or says why not and leaves it as it was.</summary>
-    private bool UpdatePage(Action<JsonObject> change)
+    /// <param name="change">Changes a copy; false when it cannot.</param>
+    /// <param name="field">The field that changes; null for a change that is a step of its own.</param>
+    /// <returns>Whether the page is as wanted now.</returns>
+    private bool UpdatePage(Func<JsonObject, bool> change, string? field = null)
     {
         var page = JsonText.Clone(Page);
-        change(page);
 
-        if (!LayoutRules.HasValidGrid(page))
+        if (!change(page) || !LayoutRules.HasValidGrid(page))
         {
             Error = Catalog.T("invalid");
 
@@ -352,6 +431,11 @@ internal sealed class LayoutEditor(JsonObject layout)
         }
 
         Error = "";
+
+        if (JsonText.Write(page) == JsonText.Write(Page))
+            return true;
+
+        Remember(field);
         var pages = Pages;
         pages[PageIndex] = page;
         Draft["pages"] = ListOf(pages);

@@ -110,6 +110,12 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
   Beschriftung, Symbol, Farbe, Größe, Aktion oder Tasten.
 - **Bindung** lässt die Zelle nach einem Live-Wert leuchten; ein leuchtender Knopf kann etwas anderes auslösen, zum Beispiel
   „Licht aus“ statt „Licht an“.
+- **Verschieben:** Zelle mit der Maus an ihren neuen Platz ziehen, oder auswählen und die Pfeiltasten nehmen. Ist der Platz
+  belegt, tauschen beide; ist der Tausch nicht möglich, rückt die andere auf den nächsten freien Platz. Das Bild zeigt schon beim
+  Ziehen, wie es wird. <kbd>Esc</kbd> bricht ab.
+- **Löschen** oder <kbd>Entf</kbd> entfernt die ausgewählte Zelle.
+- **Rückgängig** (<kbd>Strg</kbd>+<kbd>Z</kbd>) und **Wiederholen** (<kbd>Strg</kbd>+<kbd>Y</kbd>) gelten für alle Änderungen,
+  solange der Editor offen ist, bis zu 100 Schritte.
 - **Speichern** zeigt das Layout sofort auf dem Panel.
 - Ein Tab am linken Rand wechselt die Seite des Cockpits. Wischen kann WigiDash Manager selbst verwenden, um die WigiDash-Seite zu
   wechseln.

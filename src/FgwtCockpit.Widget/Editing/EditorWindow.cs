@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using FgwtCockpit.Widget.Catalogs;
 using FgwtCockpit.Widget.Layouts;
@@ -28,6 +29,14 @@ internal sealed class EditorWindow : Window, IDisposable
 
     private readonly Button _addPage;
 
+    private readonly Button _undo;
+
+    private readonly Button _redo;
+
+    private readonly Button _delete;
+
+    private readonly EditorKeys _keys;
+
     private readonly EditorFrame _frame;
 
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
@@ -42,22 +51,23 @@ internal sealed class EditorWindow : Window, IDisposable
     public EditorWindow(JsonObject layout, Func<LiveView> live, Func<JsonObject, bool> save, float textScale = 1)
     {
         (Editor, _live, _save, _now) = (new LayoutEditor(layout), live, save, live());
-        _panel = new PanelView(Editor, textScale, Refresh);
+        _panel = new PanelView(Editor, textScale, Refresh, Redraw);
         _fields = new FieldList(Refresh, Redraw, message => Editor.Fail($"{Catalog.T("failed")}: {message}"));
         var icons = new IconPicker(_fields);
         _pageFields = new PageFields(Editor, _fields, icons, Confirm);
         _cellFields = new CellFields(Editor, _fields, icons);
         _saveButton = _fields.Button(Catalog.T("save"), Save);
         _addPage = _fields.Button("+ " + Catalog.T("new"), Editor.AddPage);
-        _frame = new EditorFrame([_saveButton, _addPage, .. Tools()], _panel.Image, _fields.Panel);
+        _undo = Tool("undo", "↶ " + Catalog.T("Rückgängig"), "Strg+Z", Editor.Undo);
+        _redo = Tool("redo", "↷ " + Catalog.T("Wiederholen"), "Strg+Y", Editor.Redo);
+        _delete = Tool("delete-cell", Catalog.T("delete"), "Entf", Editor.DeleteCell);
+        _keys = new EditorKeys(Editor, _panel, _fields);
+        _frame = new EditorFrame([_saveButton, _undo, _redo, _delete, _addPage, .. Tools()], _panel.Image, _fields.Panel);
 
         SetLook();
         Content = _frame;
 
-        _timer.Tick += (_, _) => LiveTick();
-        _timer.Start();
-        Closing += (_, e) => e.Cancel = !MayClose();
-        Closed += (_, _) => Dispose();
+        Listen();
         Refresh();
     }
 
@@ -72,6 +82,33 @@ internal sealed class EditorWindow : Window, IDisposable
     {
         _panel.Click(x, y);
         Refresh();
+    }
+
+    /// <summary>Drags what is at a point of the panel's picture to another, in the panel's pixels.</summary>
+    /// <param name="from">Where the mouse goes down.</param>
+    /// <param name="to">Where it goes.</param>
+    /// <param name="isDropped">Whether it is let go there.</param>
+    public void PanelDrag(Point from, Point to, bool isDropped = true)
+    {
+        PanelClick(from.X, from.Y);
+        _panel.Drag(to.X, to.Y);
+
+        if (isDropped && _panel.Drop())
+            Refresh();
+    }
+
+    /// <summary>Does what a key stands for in the editor.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="modifiers">What is held with it.</param>
+    /// <returns>False for a key that belongs to a field, or means nothing here.</returns>
+    public bool Press(Key key, ModifierKeys modifiers)
+    {
+        if (!_keys.Press(key, modifiers))
+            return false;
+
+        Refresh();
+
+        return true;
     }
 
     public void Save()
@@ -104,6 +141,16 @@ internal sealed class EditorWindow : Window, IDisposable
         _panel.Dispose();
     }
 
+    private void Listen()
+    {
+        _timer.Tick += (_, _) => LiveTick();
+        _timer.Start();
+        PreviewKeyDown += (_, e) => e.Handled = Press(e.Key, Keyboard.Modifiers);
+        Loaded += (_, _) => _panel.Image.Focus();
+        Closing += (_, e) => e.Cancel = !MayClose();
+        Closed += (_, _) => Dispose();
+    }
+
     private void SetLook()
     {
         PlainStyles.Use(Resources);
@@ -112,6 +159,14 @@ internal sealed class EditorWindow : Window, IDisposable
         (MinWidth, MinHeight) = (900, 560);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         (Background, Foreground, FontSize) = (EditorBrushes.Paper, EditorBrushes.Ink, 14);
+    }
+
+    private Button Tool(string tag, string text, string key, Action run)
+    {
+        var button = _fields.Button(text, run);
+        (button.Tag, button.ToolTip) = (tag, Catalog.T(key));
+
+        return button;
     }
 
     private IEnumerable<Button> Tools()
@@ -164,6 +219,7 @@ internal sealed class EditorWindow : Window, IDisposable
     {
         _panel.Draw(_now);
         _saveButton.IsEnabled = Editor.IsDirty;
+        (_undo.IsEnabled, _redo.IsEnabled, _delete.IsEnabled) = (Editor.CanUndo, Editor.CanRedo, Editor.Cell is not null);
         _addPage.IsEnabled = Editor.Pages.Length < LayoutRules.MaxPages;
         _frame.Error = Editor.Error;
         _frame.Status = (Editor.IsDirty ? Catalog.T("dirty") + " · " : "") + Catalog.T(_now.IsOnline ? "online" : "companion_offline");
