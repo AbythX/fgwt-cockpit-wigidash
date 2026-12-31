@@ -22,37 +22,50 @@ internal sealed class ButtonFace(Canvas canvas)
     {
         string? hint = state.HintOf(cell), doubt = hint is null ? state.DoubtOf(cell) : null;
         bool isLit = cell.IsLit(state.Values);
+        var look = LookOf(hint is not null, isLit && doubt is null);
+        var tone = Palette.Of(cell.Binding?.Color ?? "primary");
+        canvas.Key(area, look, tone);
 
         if (state.IsLocked(cell))
-            canvas.Locked(area);
-        else
-            DrawKey(cell, area, isLit && doubt is null, hint is not null);
+            canvas.LockSign(area);
 
-        var name = isLit && !string.IsNullOrEmpty(cell.ActiveLabel) ? cell.ActiveLabel! : cell.Label;
+        string name = isLit && !string.IsNullOrEmpty(cell.ActiveLabel) ? cell.ActiveLabel! : cell.Label;
         var (text, color) = hint is null ? StatusOf(state, cell, doubt) : (hint, Palette.Mix(Palette.Muted, 0.75));
-        var words = new KeyWords(name, Palette.Mix(Palette.Foreground, hint is not null ? 0.55 : doubt is not null ? 0.7 : 1), text, color);
-        var tone = hint is not null ? Palette.Mix(Palette.Muted, 0.6) : IconColorOf(cell, isLit, doubt is not null);
+        var words = new KeyWords(Palette.Caption(name), LabelColorOf(look, tone, doubt is not null), text, look == KeyLook.Lit ? Palette.OnLit(color) : color);
+        var picture = IconColorOf(cell, look, tone, doubt is not null);
+        var room = Canvas.KeyRoom(area);
 
         if (area.Width > area.Height * WideShare)
-            DrawBeside(cell.Icon, words, area, tone);
+            DrawBeside(cell.Icon, words, room, picture);
         else
-            DrawBelow(cell.Icon, words, area, tone);
+            DrawBelow(cell.Icon, words, room, picture);
 
         // A small ring: the game tells nothing about this one.
         if (hint is null && !cell.HasNoInput && cell.Binding is null && state.StateNameOf(cell) is null)
             canvas.Circle(new RectangleF(area.Right - 14, area.Top + 7, 7, 7), null, Palette.Muted, 1.5f);
     }
 
-    private static Color IconColorOf(Cell cell, bool isLit, bool isDimmed)
+    private static KeyLook LookOf(bool isOff, bool isLit)
     {
-        if (isDimmed)
-            return Palette.Mix(Palette.Cyan, 0.5);
+        if (isOff)
+            return KeyLook.Off;
 
-        if (isLit)
-            return Palette.Foreground;
-
-        return cell.Color is null or "default" ? Palette.Cyan : Palette.Of(cell.Color);
+        return isLit ? KeyLook.Lit : KeyLook.Plain;
     }
+
+    private static Color LabelColorOf(KeyLook look, Color tone, bool isDimmed) => look switch
+    {
+        KeyLook.Off => Palette.Mix(Palette.Foreground, 0.55),
+        KeyLook.Lit => Palette.OnLit(tone),
+        _ => Palette.Mix(Palette.Foreground, isDimmed ? 0.7 : 1),
+    };
+
+    private static Color IconColorOf(Cell cell, KeyLook look, Color tone, bool isDimmed) => look switch
+    {
+        KeyLook.Off => Palette.Mix(Palette.Muted, 0.6),
+        KeyLook.Lit => Palette.OnLit(tone),
+        _ => Palette.Mix(Palette.Of(cell.Color), isDimmed ? 0.5 : 1),
+    };
 
     private static (string Text, Color Color) StatusOf(DeckState state, Cell cell, string? doubt)
     {
@@ -60,33 +73,14 @@ internal sealed class ButtonFace(Canvas canvas)
             return FeedbackText.Of(feedback);
 
         if (doubt is not null)
-            return (doubt, Palette.Amber);
+            return (doubt, Palette.Yellow);
 
         if (state.StateNameOf(cell) is { } name)
             return (ValueText.Of(state.Value(name), name), Palette.Soft);
 
         bool holds = cell.IsHold && Actions.IsHoldable(cell.Action, state.Holdable);
 
-        return holds ? (Catalog.T("Hält ") + ValueText.Seconds(cell.HoldMs ?? DefaultHoldMs), Palette.Amber) : ("", Palette.Muted);
-    }
-
-    private void DrawKey(Cell cell, RectangleF area, bool isLit, bool isDimmed)
-    {
-        var tone = Palette.Of(cell.Binding?.Color ?? "primary");
-
-        if (isDimmed)
-        {
-            canvas.Box(area, Palette.Background, Palette.Background, Palette.Mix(Palette.Edge, 0.6), 1, 8);
-        }
-        else if (isLit)
-        {
-            canvas.Glow(area, tone);
-            canvas.Key(area, Palette.Mix(tone, 0.5), Palette.Mix(tone, 0.25), tone, 2);
-        }
-        else
-        {
-            canvas.Key(area, Palette.KeyTop, Palette.KeyBottom, Palette.Edge);
-        }
+        return holds ? (Catalog.T("Hält ") + ValueText.Seconds(cell.HoldMs ?? DefaultHoldMs), Palette.Yellow) : ("", Palette.Muted);
     }
 
     /// <summary>The text keeps its size; the icon takes the room that is left.</summary>

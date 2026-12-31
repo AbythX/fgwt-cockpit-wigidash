@@ -22,7 +22,7 @@ internal static class FeedbackText
         FeedbackStatus.Sent => (Catalog.T("Gesendet"), Palette.Blue),
         FeedbackStatus.Accepted => (Catalog.T("Angenommen"), Palette.Blue),
         FeedbackStatus.Confirmed => (Catalog.T("Bestätigt"), Palette.Green),
-        FeedbackStatus.Unconfirmed => (Catalog.T("Unbestätigt"), Palette.Amber),
+        FeedbackStatus.Unconfirmed => (Catalog.T("Unbestätigt"), Palette.Yellow),
         FeedbackStatus.Offline => ("Offline", Palette.Red),
         _ => (ReasonOf(feedback.Reason), Palette.Red),
     };

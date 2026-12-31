@@ -27,7 +27,7 @@ internal sealed class PlayerInstruments(Canvas canvas, InstrumentParts parts)
         {
             double? value = NumberOf(state, rings[i].Field);
             var place = new RectangleF(area.Left + (i * width), area.Top, width - 4, area.Height);
-            parts.Dial(place, value, Number(state, rings[i].Field, " %"), rings[i].Name, rings[i].Warns ? Palette.OfLevel(value) : Palette.Lit);
+            parts.Dial(place, value, Number(state, rings[i].Field, " %"), rings[i].Name, rings[i].Warns ? Palette.OfSupply(value) : Palette.Blue);
         }
 
         Pulse(state, new RectangleF(area.Left + (rings.Length * width) + 2, area.Top + 3, width - 2, area.Height - 6));
@@ -80,8 +80,7 @@ internal sealed class PlayerInstruments(Canvas canvas, InstrumentParts parts)
 
     public void Clock(RectangleF area)
     {
-        canvas.Screen(area);
-        canvas.Text(Time(DateTime.Now), RectangleF.Inflate(area, -8, -4), 38, isBold: true, Palette.Cyan);
+        canvas.Display(Time(DateTime.Now), area, 38);
     }
 
     public void Contract(DeckState state, RectangleF area)
@@ -123,7 +122,7 @@ internal sealed class PlayerInstruments(Canvas canvas, InstrumentParts parts)
         canvas.Text($"{Of(done)} / {Of(all)}", Side(area, 0.86f, 1), LabelSize, isBold: true, Palette.Foreground, StringAlignment.Far);
 
         if (all <= MostSteps)
-            canvas.Blocks(Palette.Lit, new RectangleF(area.Left, area.Top + (area.Height / 2) - 4, area.Width * 0.84f, 8), (int)all, done / all * 100);
+            canvas.Blocks(Palette.Blue, new RectangleF(area.Left, area.Top + (area.Height / 2) - 4, area.Width * 0.84f, 8), (int)all, done / all * 100, isExact: true);
     }
 
     private void Pulse(DeckState state, RectangleF area)

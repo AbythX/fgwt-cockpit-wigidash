@@ -6,7 +6,7 @@ using FgwtCockpit.Widget.State;
 
 namespace FgwtCockpit.Widget.Drawing;
 
-/// <summary>Draws the cockpit as a glass cockpit and knows where its pages' keys and its cells are.</summary>
+/// <summary>Draws the cockpit in the design chosen and knows where its pages' keys and its cells are.</summary>
 internal sealed class DeckRenderer : IDisposable
 {
     private const int Gap = 8;
@@ -49,6 +49,7 @@ internal sealed class DeckRenderer : IDisposable
     {
         var picture = new Bitmap(_size.Width, _size.Height, PixelFormat.Format16bppRgb565);
         using var graphics = Graphics.FromImage(picture);
+        Palette.Use(state.Design);
         _canvas.Begin(graphics, state.TextScale);
         _frame.Draw(state);
 
@@ -103,16 +104,16 @@ internal sealed class DeckRenderer : IDisposable
             DrawReadout(state, cell, area);
     }
 
-    /// <summary>Says once for all striped buttons why they are.</summary>
+    /// <summary>Says once for all locked buttons why they are.</summary>
     private void DrawBanner(RectangleF place)
     {
         float title = _canvas.Scaled(34), text = _canvas.Scaled(22), width = Math.Min(430, place.Width - 16), height = Math.Min(title + text + 24, place.Height - 8);
         var area = new RectangleF(place.Left + ((place.Width - width) / 2), place.Top + ((place.Height - height) / 2), width, height);
-        _canvas.Glow(area, Palette.Amber, 10);
-        _canvas.Box(area, Palette.Mix(Palette.Amber, 0.12), Palette.Mix(Palette.Amber, 0.06), Palette.Amber, 2);
+        _canvas.Glow(area, Palette.Yellow, 10);
+        _canvas.Box(area, Palette.Mix(Palette.Yellow, 0.12), Palette.Mix(Palette.Yellow, 0.06), Palette.Yellow, 2);
         float top = area.Top + ((height - title - text) / 2);
         _canvas.Text(Catalog.T("Nicht im Sitz"), new RectangleF(area.Left + 10, top, width - 20, title), 24, isBold: true, Palette.Foreground);
-        _canvas.Text(Catalog.T("Gestreifte Tasten gehen nur im Sitz"), new RectangleF(area.Left + 10, top + title, width - 20, text), 15, isBold: true, Palette.Amber);
+        _canvas.Text(Catalog.T("Tasten mit Schloss gehen nur im Sitz"), new RectangleF(area.Left + 10, top + title, width - 20, text), 15, isBold: true, Palette.Yellow);
     }
 
     private void DrawReadout(DeckState state, Cell cell, RectangleF area)
@@ -136,19 +137,19 @@ internal sealed class DeckRenderer : IDisposable
         }
 
         float label = _canvas.Scaled(20);
-        _canvas.Text(cell.Label, new RectangleF(area.Left + 18, area.Top + 6, area.Width - 36, label), 15, isBold: true, Palette.Cyan);
-        var inner = new RectangleF(area.Left + 13, area.Top + 8 + label, area.Width - 26, area.Height - 17 - label);
+        _canvas.Title(cell.Label, new RectangleF(area.Left + 13, area.Top + 6, area.Width - 26, label));
+        var inner = new RectangleF(area.Left + 13, area.Top + 10 + label, area.Width - 26, area.Height - 20 - label);
 
         if (cell.Kind != "value")
         {
-            _canvas.Screws(area);
             _instruments.Draw(cell.Widget, state, inner);
             return;
         }
 
         object? value = state.Value(cell.Value);
         string unit = value is null || string.IsNullOrEmpty(cell.Unit) ? "" : " " + cell.Unit;
-        _canvas.Text(ValueText.Of(value, cell.Value) + unit, inner, 28, isBold: true, tone);
+        bool hasTone = isLit || cell.Color is not (null or "default");
+        _canvas.Display(ValueText.Of(value, cell.Value) + unit, RectangleF.Inflate(inner, 4, 1), 28, hasTone ? tone : null, value is not null);
     }
 
     /// <summary>The editor's marks: free places and the selected cell.</summary>

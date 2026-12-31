@@ -43,10 +43,10 @@ internal sealed class SwitchFace(Canvas canvas)
     {
         var look = new SwitchLook(state, cell);
 
+        canvas.SwitchBase(area, look.IsDimmed);
+
         if (look.IsLocked)
-            canvas.Locked(area, 10);
-        else
-            canvas.Panel(area);
+            canvas.LockSign(area);
 
         if (cell.Face == CellFace.Slide)
         {
@@ -55,7 +55,8 @@ internal sealed class SwitchFace(Canvas canvas)
         }
 
         float label = canvas.Scaled(20), status = canvas.Scaled(18);
-        canvas.Text(cell.Label, new RectangleF(area.Left + 5, area.Top + 4, area.Width - 10, label), 15, isBold: true, look.LabelColor);
+        float side = look.IsLocked ? 19 : 5;
+        canvas.Text(Palette.Caption(cell.Label), new RectangleF(area.Left + side, area.Top + 4, area.Width - (2 * side), label), 15, isBold: true, look.LabelColor);
         canvas.Text(look.Status, new RectangleF(area.Left + 5, area.Bottom - status - 3, area.Width - 10, status), 14, isBold: true, look.StatusColor);
         var inner = new RectangleF(area.Left + 9, area.Top + label + 8, area.Width - 18, area.Height - label - status - 16);
 
@@ -70,6 +71,10 @@ internal sealed class SwitchFace(Canvas canvas)
     private void DrawRocker(SwitchLook look, RectangleF area, RectangleF inner)
     {
         const float Space = 6;
+
+        // The housing both keys sit in.
+        if (Palette.Design == Design.Station && !look.IsDimmed)
+            canvas.Box(RectangleF.Inflate(inner, 4, 4), Palette.Recess, Palette.Recess, Palette.SwitchEdge, 1.5f);
 
         if (IsUpright(area))
         {
@@ -87,56 +92,102 @@ internal sealed class SwitchFace(Canvas canvas)
 
     private void DrawSide(SwitchSide side, RectangleF area)
     {
-        DrawKey(side, area);
-        bool isHigh = area.Height > canvas.Scaled(36);
-        float text = canvas.Scaled(area.Height > 80 ? 30 : 22), light = isHigh ? 10 : 0, top = area.Top + ((area.Height - text - light) / 2);
+        DrawPlate(side, area, 7);
 
-        if (isHigh)
-        {
-            float width = Math.Min(38, area.Width * 0.45f);
-            canvas.Box(new RectangleF(area.Left + ((area.Width - width) / 2), top, width, 5), side.Light, side.Light, side.Light, 1, 3);
-        }
+        // The light is at the top, but not with little room. A cover always is, and the text stays below it.
+        bool hasLight = Palette.Design == Design.Station && !side.IsDimmed && !side.HasCover && area.Height > canvas.Scaled(36);
+        float top = hasLight ? 9 : 0;
 
-        canvas.Text(side.Text, new RectangleF(area.Left + 4, top + light, area.Width - 8, text), area.Height > 80 ? 24 : 18, isBold: true, side.TextColor);
+        if (hasLight && (side.IsLit || side.IsArmed))
+            canvas.LightBar(area, side.Tone);
+        else if (hasLight)
+            canvas.LightBar(area, Palette.Recess, isLit: false);
+
+        if (side.HasCover)
+            top = canvas.Cover(area);
+
+        canvas.Text(side.Text, new RectangleF(area.Left + 4, area.Top + top, area.Width - 8, area.Height - top), area.Height > 80 ? 24 : 18, isBold: true, side.TextColor);
     }
 
-    private void DrawKey(SwitchSide side, RectangleF area)
+    /// <summary>One side's key: raised, or pressed in and with a lit edge when the game reports it.</summary>
+    private void DrawPlate(SwitchSide side, RectangleF area, float radius)
     {
-        if (side.IsLit)
-            canvas.Glow(area, side.Border);
+        bool isLit = side.IsLit || side.IsArmed;
 
-        canvas.Key(area, side.Top, side.Bottom, side.Border, 2);
+        if (isLit)
+            canvas.Glow(area, side.Tone, radius);
 
-        if (!side.HasStripes)
-            return;
+        var (top, bottom) = side switch
+        {
+            { IsDimmed: true } => (Palette.Background, Palette.Background),
+            { IsFilled: true } => (side.Tone, side.Tone),
+            _ when Palette.Design == Design.Amber => (Palette.Background, Palette.Background),
+            _ when isLit => (Palette.Mix(side.Tone, 0.14), Palette.Mix(side.Tone, 0.05)),
+            _ when Palette.Design == Design.Glass => (Palette.Background, Palette.Background),
+            _ => (Palette.CapTop, Palette.CapBottom),
+        };
+        float width = isLit && Palette.Design == Design.Amber ? 4 : isLit || side.IsWaiting ? 2.4f : 1.5f;
+        canvas.Box(area, top, bottom, side.IsUnknown ? Palette.Background : side.Border, width, radius);
 
-        canvas.Stripes(area, Color.FromArgb(70, 160, 50, 60));
-        canvas.Outline(area, side.Border, 2, isDashed: false);
+        if (side.IsUnknown)
+            canvas.Outline(area, side.Border, width, isDashed: true, radius);
     }
 
     private void DrawLever(SwitchLook look, RectangleF area)
     {
         const float Knob = 32;
         float middle = area.Left + (Knob / 2), half = area.Height / 2;
-        canvas.Box(new RectangleF(middle - 6, area.Top + 4, 12, area.Height - 8), Palette.Glass, Palette.Glass, Palette.Edge, 1, 6);
+        float y = look.IsOn switch { false => area.Top + (half / 2), true => area.Bottom - (half / 2), _ => area.Top + half };
+        DrawGate(new RectangleF(middle - 8, area.Top + 2, 16, area.Height - 4), y, look);
 
         foreach (var (side, top) in new[] { (look.Off, area.Top), (look.On, area.Top + half) })
         {
             float height = Math.Min(half - 8, canvas.Scaled(30));
             var plate = new RectangleF(area.Left + Knob + 6, top + ((half - height) / 2), area.Width - Knob - 6, height);
-
-            if (side.IsLit)
-                canvas.Glow(plate, side.Border, 5);
-
-            canvas.Box(plate, side.Top, side.Bottom, side.Border, 2, 5);
+            DrawPlate(side, plate, 5);
             canvas.Text(side.Text, RectangleF.Inflate(plate, -3, -1), 14, isBold: true, side.TextColor);
         }
 
-        float y = look.IsOn switch { false => area.Top + (half / 2), true => area.Bottom - (half / 2), _ => area.Top + half };
-        var knob = new RectangleF(middle - (Knob / 2), y - (Knob / 2), Knob, Knob);
-        canvas.Circle(RectangleF.Inflate(knob, 1, 1), Color.FromArgb(30, 41, 59), look.IsOn is null && !look.IsDimmed ? Palette.Amber : Palette.Grey, 2);
-        canvas.Circle(RectangleF.Inflate(knob, -6, -6), Color.FromArgb(100, 116, 139), Palette.Soft);
-        canvas.Dot(Palette.Foreground, RectangleF.Inflate(knob, -12, -12));
+        DrawBall(new RectangleF(middle - (Knob / 2), y - (Knob / 2), Knob, Knob), look);
+    }
+
+    /// <summary>What the lever moves in, and its stem from the middle to the knob.</summary>
+    private void DrawGate(RectangleF area, float y, SwitchLook look)
+    {
+        float middle = area.Left + (area.Width / 2);
+        var centre = new PointF(middle, area.Top + (area.Height / 2));
+
+        if (Palette.Design == Design.Glass)
+        {
+            canvas.Line(Palette.Unlit, 2, new PointF(middle, area.Top), new PointF(middle, area.Bottom));
+            canvas.Line(Palette.Muted, 2, new PointF(area.Left, area.Top), new PointF(area.Right, area.Top));
+            canvas.Line(Palette.Muted, 2, new PointF(area.Left, area.Bottom), new PointF(area.Right, area.Bottom));
+        }
+        else
+        {
+            canvas.Box(area, Palette.Recess, Palette.Recess, Palette.SwitchEdge, 2, 8);
+        }
+
+        if (look.IsOn is not null && !look.IsDimmed)
+            canvas.Line(Palette.Design == Design.Glass ? look.Now.Tone : Palette.SwitchEdge, Palette.Design == Design.Glass ? 3 : 9, centre, new PointF(middle, y));
+    }
+
+    private void DrawBall(RectangleF area, SwitchLook look)
+    {
+        var tone = look switch
+        {
+            { IsDimmed: true } => Palette.Track,
+            { IsOn: null } => Palette.Yellow,
+            _ => look.Now.Tone,
+        };
+        bool isOn = look.IsOn == true && !look.IsDimmed;
+        var ball = RectangleF.Inflate(area, -2, -2);
+        canvas.Circle(ball, isOn && Palette.Design == Design.Amber ? tone : Palette.CapBottom, tone, 2.5f, isDashed: look.HasNoData);
+
+        if (look.HasNoData)
+            canvas.Text("?", area, 18, isBold: true, tone);
+        else if (isOn)
+            canvas.Dot(Palette.OnLit(tone), RectangleF.Inflate(area, -11, -11));
     }
 
     private void DrawSlide(SwitchLook look, RectangleF area)
@@ -151,47 +202,81 @@ internal sealed class SwitchFace(Canvas canvas)
         float label = canvas.Scaled(20), below = look.Remark is null ? 0 : canvas.Scaled(18);
         below = area.Height - label - below - 10 < MinSlot ? 0 : below;
         float height = Math.Min(36, area.Height - label - below - (below > 0 ? 10 : 12)), top = area.Top + ((area.Height - label - height - below - 4) / 2);
-        var (text, color) = look.IsRefused ? (look.Status, look.StatusColor) : (look.Name, look.LabelColor);
+        var (text, color) = look.IsRefused ? (look.Status, look.StatusColor) : (Palette.Caption(look.Name), look.LabelColor);
         canvas.Text(text, new RectangleF(area.Left + 4, top, area.Width - 8, label), 15, isBold: true, color);
         var slot = new RectangleF(area.Left + 7, top + label + 4, area.Width - 14, height);
 
         if (below > 0)
-            canvas.Text(look.Remark!, new RectangleF(area.Left + 4, slot.Bottom + 1, area.Width - 8, below), 14, isBold: true, look.Doubt is null ? Palette.Soft : Palette.Amber);
+            canvas.Text(look.Remark!, new RectangleF(area.Left + 4, slot.Bottom + 1, area.Width - 8, below), 14, isBold: true, look.Doubt is null ? Palette.Soft : Palette.Yellow);
 
-        var side = look.IsOn == true ? look.On : look.Off;
-        canvas.Box(slot, side.Bottom, side.Top, look.SlotBorder, 2, height / 2);
-        float knob = Math.Min(34, slot.Width * 0.4f);
-        float left = look.IsOn switch { true => slot.Right - knob - 3, false => slot.Left + 3, _ => slot.Left + ((slot.Width - knob) / 2) };
-        DrawKnob(new RectangleF(left, slot.Top + 3, knob, height - 6), look.HasNoData);
+        float width = Math.Min(34, slot.Width * 0.4f);
+        float left = look.IsOn switch { true => slot.Right - width - 4, false => slot.Left + 4, _ => slot.Left + ((slot.Width - width) / 2) };
+        var knob = new RectangleF(left, slot.Top + 4, width, height - 8);
+        DrawSlot(slot, knob, look);
+        DrawKnob(knob, look);
 
         if (look.IsOn is not { } isOn)
             return;
 
-        float room = slot.Width - knob - 12;
-        canvas.Text(look.SlotText, new RectangleF(isOn ? slot.Left + 6 : slot.Right - room - 6, slot.Top, room, height), 14, isBold: true, look.SlotColor);
+        float room = slot.Width - width - 14;
+        var word = look.Now.IsFilled ? Palette.Background : look.SlotColor;
+        canvas.Text(look.SlotText, new RectangleF(isOn ? slot.Left + 6 : slot.Right - room - 6, slot.Top, room, height), 14, isBold: true, word);
     }
 
     /// <summary>Name and reason alone: an empty slot would look like a key without a name.</summary>
     private void DrawWithoutSlot(SwitchLook look, RectangleF area)
     {
         float label = canvas.Scaled(20), status = look.Status.Length > 0 ? canvas.Scaled(18) : 0, top = area.Top + ((area.Height - label - status) / 2);
-        canvas.Text(look.Name, new RectangleF(area.Left + 4, top, area.Width - 8, label), 15, isBold: true, look.LabelColor);
+        canvas.Text(Palette.Caption(look.Name), new RectangleF(area.Left + 4, top, area.Width - 8, label), 15, isBold: true, look.LabelColor);
         canvas.Text(look.Status, new RectangleF(area.Left + 4, top + label, area.Width - 8, status), 14, isBold: true, look.StatusColor);
     }
 
-    private void DrawKnob(RectangleF area, bool isUnknown)
+    /// <summary>What the knob slides in; the way it has come is lit when the switch is on.</summary>
+    private void DrawSlot(RectangleF slot, RectangleF knob, SwitchLook look)
     {
-        canvas.Box(area, Color.FromArgb(241, 245, 249), Color.FromArgb(82, 97, 120), Palette.Background, 1, area.Height / 2);
+        bool isOn = look.IsOn == true;
+        var tone = look.Now.Tone;
 
-        if (isUnknown)
+        if (Palette.Design == Design.Glass)
         {
-            canvas.Text("?", area, 18, isBold: true, Palette.Background);
+            // The line is at the foot of the slot: the word stands on it.
+            float y = slot.Bottom - 1;
+            canvas.Line(look.SlotBorder, 1.5f, new PointF(slot.Left, y), new PointF(slot.Right, y));
+            canvas.Line(Palette.Muted, 1.5f, new PointF(slot.Left, y - 8), new PointF(slot.Left, y));
+            canvas.Line(Palette.Muted, 1.5f, new PointF(slot.Right, y - 8), new PointF(slot.Right, y));
+
+            if (isOn)
+                canvas.Line(tone, 3, new PointF(slot.Left, y), new PointF(knob.Left, y));
+
+            return;
+        }
+
+        canvas.Box(slot, Palette.Recess, Palette.Recess, look.SlotBorder, 2);
+
+        if (!isOn)
+            return;
+
+        var way = Palette.Design == Design.Amber ? RectangleF.Inflate(slot, -4, -4) : RectangleF.FromLTRB(slot.Left + 4, slot.Top + 4, knob.Left + (knob.Width / 2), slot.Bottom - 4);
+        var fill = Palette.Design == Design.Amber ? tone : Palette.Mix(tone, 0.28);
+        canvas.Box(way, fill, fill, fill, 1, 7);
+    }
+
+    private void DrawKnob(RectangleF area, SwitchLook look)
+    {
+        var tone = look.IsOn is null ? Palette.Yellow : look.Now.Tone;
+        canvas.Box(area, Palette.CapTop, Palette.CapBottom, look.HasNoData ? Palette.CapBottom : tone, 2.2f, 8);
+
+        if (look.HasNoData)
+        {
+            canvas.Outline(area, tone, 2.2f, isDashed: true, 8);
+            canvas.Text("?", area, 18, isBold: true, tone);
             return;
         }
 
         float middle = area.Left + (area.Width / 2);
+        int beside = Palette.Design == Design.Station ? 1 : 0;
 
-        for (int i = -1; i <= 1; i++)
-            canvas.Line(Color.FromArgb(51, 65, 85), 2, new PointF(middle + (i * 5), area.Top + 8), new PointF(middle + (i * 5), area.Bottom - 8));
+        for (int i = -beside; i <= beside; i++)
+            canvas.Line(tone, Palette.Design == Design.Amber ? 4 : 2, new PointF(middle + (i * 6), area.Top + 7), new PointF(middle + (i * 6), area.Bottom - 7));
     }
 }

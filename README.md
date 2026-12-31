@@ -44,6 +44,7 @@ von G.SKILL unterstützt oder empfohlen.
 - Knöpfe leuchten nach Telemetriewerten und können dann etwas anderes auslösen
 - Editor mit Vorschau; das Layout hat dasselbe Format wie auf der FGWT-Webseite und lässt sich dort im- und exportieren
 - Wechselt von selbst zur passenden Seite, zum Beispiel beim Aussteigen, Landen oder im Quantum-Modus
+- Drei Designs: Leitstand, Glas und Bernstein
 - Schriftgröße von 85 bis 150 %
 - Deutsch und Englisch
 
@@ -100,7 +101,13 @@ Layout; vorher am besten mit **JSON exportieren** sichern.
 
 ## Bearbeiten
 
-In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben stehen Schriftgröße und Sprache.
+In den Einstellungen des Widgets **Cockpit bearbeiten …** wählen; daneben stehen Schriftgröße, Sprache und Design.
+
+**Design:** Drei Looks wie auf der FGWT-Webseite, immer dunkel. Die Auswahl gilt nur für dieses Cockpit, das Layout bleibt gleich.
+
+- **Leitstand:** Tastenkappen mit Lichtbalken, am Anfang eingestellt
+- **Glas:** feine Linien, wenig Flächen
+- **Bernstein:** einfarbig; gefüllt heißt an, nur ein Rahmen heißt aus
 
 **Sprache:** Deutsch oder Englisch, am Anfang wie Windows. Bei der Umstellung wechseln auch die Beschriftungen, die noch aus der
 Startvorlage stammen; eigene bleiben. Texte aus dem Spiel, etwa Aufträge, kommen so, wie das Spiel sie sendet. Liegen mehrere
@@ -140,9 +147,9 @@ Cockpits auf dem WigiDash, gilt die Sprache für alle; Beschriftungen wechseln n
 
 | Aussehen | Bedeutung | Antippen |
 |---|---|---|
-| Grau gestreift | Geht jetzt nicht: „Nur im Sitz“, „nicht verfügbar“ oder „Tasten aus“ | sendet nichts |
+| Flach oder gestrichelt, mit Schloss | Geht jetzt nicht: „Nur im Sitz“, „nicht verfügbar“ oder „Tasten aus“ | sendet nichts |
 | Abgedunkelt, gelber Text | Geht wahrscheinlich nicht: „Nur Pilot“ oder „Kein Strom“ | sendet trotzdem |
-| Rot gestreifte Seite eines Schalters | Geht, braucht aber einen zweiten Tipp | zweimal |
+| Streifen am oberen Rand einer Schalterseite | Geht, braucht aber einen zweiten Tipp | zweimal |
 | „Keine Daten“ oder „?“ an einem Schalter | Sein Wert kommt nicht an, die Stellung ist unbekannt | sendet trotzdem |
 
 - Betrifft „Nur im Sitz“ die meisten Tasten einer Seite, steht der Grund einmal groß über einer Anzeige.
@@ -200,7 +207,7 @@ Sonst: [Issue anlegen](https://github.com/AbythX/fgwt-cockpit-wigidash/issues), 
 ## Daten
 
 Das Widget öffnet keine Netzwerkverbindung und sammelt nichts. Es tauscht Werte und Knopfdrücke nur über eine lokale Named
-Pipe mit der Companion App aus und behält Werte nur, solange es verbunden ist. Layout, Seite, Seitenwechsel und Schriftgröße liegen im
+Pipe mit der Companion App aus und behält Werte nur, solange es verbunden ist. Layout, Seite, Seitenwechsel, Schriftgröße und Design liegen im
 WigiDash-Profil, Verbindungs- und Fehlermeldungen im Log von WigiDash Manager. Was die Companion App selbst liest und
 sendet, steht in [ihrer Dokumentation](https://github.com/PForgeDE/fgwt-Companion-app).
 

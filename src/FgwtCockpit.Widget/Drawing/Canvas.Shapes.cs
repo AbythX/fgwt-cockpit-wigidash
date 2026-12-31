@@ -3,42 +3,12 @@ using System.Drawing.Drawing2D;
 
 namespace FgwtCockpit.Widget.Drawing;
 
-/// <content>The shapes of the glass cockpit: panels, keys, displays, gauges.</content>
+/// <content>Simple shapes, and those of gauges.</content>
 internal sealed partial class Canvas
 {
     private const int GlowSteps = 4;
 
     private readonly Dictionary<string, GraphicsPath> _shapes = [with(StringComparer.Ordinal)];
-
-    /// <summary>A panel that instruments and switches sit on.</summary>
-    public void Panel(RectangleF area)
-    {
-        Box(area, Palette.PanelTop, Palette.PanelBottom, Palette.Edge);
-        Shine(area, 10);
-    }
-
-    /// <summary>A panel's two screws.</summary>
-    public void Screws(RectangleF area)
-    {
-        Screw(new RectangleF(area.Left + 6, area.Top + 6, 9, 9), 30);
-        Screw(new RectangleF(area.Right - 15, area.Top + 6, 9, 9), 110);
-    }
-
-    /// <summary>The dark glass that values are shown on.</summary>
-    public void Screen(RectangleF area) => Box(area, Palette.Glass, Palette.Glass, Palette.Edge, 1, 6);
-
-    /// <summary>A raised key.</summary>
-    /// <param name="area">Where.</param>
-    /// <param name="top">Its colour above.</param>
-    /// <param name="bottom">Its colour below.</param>
-    /// <param name="border">Its edge.</param>
-    /// <param name="borderWidth">How wide the edge is.</param>
-    public void Key(RectangleF area, Color top, Color bottom, Color border, float borderWidth = 1)
-    {
-        Box(new RectangleF(area.Left, area.Top + 2, area.Width, area.Height), Color.Black, Color.Black, Color.Black, 1, 8);
-        Box(area, top, bottom, border, borderWidth, 8);
-        Shine(area, 8);
-    }
 
     /// <summary>A rounded area, its colour fading from top to bottom.</summary>
     public void Box(RectangleF area, Color top, Color bottom, Color border, float borderWidth = 1, float radius = 10)
@@ -53,35 +23,25 @@ internal sealed partial class Canvas
         Graphics.DrawPath(pen, path);
     }
 
-    /// <summary>Slanted stripes over a rounded area: a side that takes a second tap.</summary>
-    public void Stripes(RectangleF area, Color color, float radius = 8)
+    /// <summary>Slanted stripes over an area: a side or key that takes a second tap.</summary>
+    public void Stripes(RectangleF area, Color color) => Within(area, () =>
     {
-        using var path = Rounded(area, radius);
-        using var pen = new Pen(color, 7);
-        var before = Graphics.Save();
-        Graphics.SetClip(path, CombineMode.Intersect);
+        using var pen = new Pen(color, 5);
 
-        for (float x = area.Left - area.Height; x < area.Right; x += 20)
-            Graphics.DrawLine(pen, x, area.Bottom + 4, x + area.Height + 8, area.Top - 4);
+        for (float x = area.Left - area.Height; x < area.Right + area.Height; x += 12)
+            Graphics.DrawLine(pen, x, area.Bottom + 2, x + (area.Height * 0.6f) + 2, area.Top - 2);
+    });
 
-        Graphics.Restore(before);
-    }
-
-    /// <summary>A key or switch that cannot be used now: dark, with grey stripes all over. Red ones are for a second tap.</summary>
-    public void Locked(RectangleF area, float radius = 8)
-    {
-        Box(area, Palette.Background, Palette.Background, Palette.Edge, 1, radius);
-        Stripes(area, Color.FromArgb(120, 71, 85, 105), radius);
-        Outline(area, Palette.Edge, 1, isDashed: false);
-    }
-
-    /// <summary>Light around a lit key or lamp.</summary>
+    /// <summary>Light around a lit key or lamp; only the station has it.</summary>
     public void Glow(RectangleF area, Color color, float radius = 8)
     {
+        if (Palette.Design != Design.Station)
+            return;
+
         for (int step = GlowSteps; step > 0; step--)
         {
             using var path = Rounded(RectangleF.Inflate(area, step, step), radius + step);
-            using var pen = new Pen(Color.FromArgb(70 / step, color), 2);
+            using var pen = new Pen(Color.FromArgb(48 / step, color), 2);
             Graphics.DrawPath(pen, path);
         }
     }
@@ -98,7 +58,7 @@ internal sealed partial class Canvas
     }
 
     /// <summary>A circle, filled, outlined or both.</summary>
-    public void Circle(RectangleF area, Color? fill, Color? border, float borderWidth = 1)
+    public void Circle(RectangleF area, Color? fill, Color? border, float borderWidth = 1, bool isDashed = false)
     {
         if (fill is { } color)
             Dot(color, area);
@@ -106,7 +66,7 @@ internal sealed partial class Canvas
         if (border is not { } edge)
             return;
 
-        using var pen = new Pen(edge, borderWidth);
+        using var pen = new Pen(edge, borderWidth) { DashStyle = isDashed ? DashStyle.Dash : DashStyle.Solid };
         Graphics.DrawEllipse(pen, area);
     }
 
@@ -120,37 +80,74 @@ internal sealed partial class Canvas
         Graphics.DrawArc(pen, area, from - 90, sweep);
     }
 
-    /// <summary>A ring of blocks, the first of them lit, from the top clockwise.</summary>
-    /// <param name="color">The colour of the lit ones.</param>
-    /// <param name="area">The middle of the ring's line.</param>
-    /// <param name="width">How wide the line is.</param>
-    /// <param name="count">How many blocks.</param>
-    /// <param name="percent">How many are lit; null for none.</param>
-    public void Segments(Color color, RectangleF area, float width, int count, double? percent)
+    /// <summary>A gauge open below: blocks of light, in glass tick marks with a pointer.</summary>
+    /// <param name="color">The colour of the lit part.</param>
+    /// <param name="area">The whole circle.</param>
+    /// <param name="percent">How much is lit; null for nothing.</param>
+    public void Gauge(Color color, RectangleF area, double? percent)
     {
-        int lit = (int)Math.Round(Clamp(percent) / 100 * count);
-        float step = 360f / count, gap = step * 0.22f;
-        using var on = new Pen(color, width);
-        using var off = new Pen(Palette.Unlit, width);
+        const float Start = -120, Sweep = 240;
+        double share = Clamp(percent) / 100;
 
-        for (int i = 0; i < count; i++)
-            Graphics.DrawArc(i < lit ? on : off, area, (i * step) + (gap / 2) - 90, step - gap);
+        if (Palette.Design == Design.Glass)
+        {
+            GlassGauge(color, area, Start, Sweep, percent is null ? null : share);
+            return;
+        }
+
+        const int Count = 14;
+        const float Step = Sweep / Count;
+        float width = area.Width * 0.09f;
+        var ring = RectangleF.Inflate(area, -width * 0.6f, -width * 0.6f);
+
+        for (int i = 0; i < Count; i++)
+            Arc(share * Count >= i + 0.5 ? color : Palette.Unlit, ring, width, Start + (i * Step) + 1.5f, Step - 3);
     }
 
-    /// <summary>A bar of blocks: from the left, or from below in an area higher than wide.</summary>
-    public void Blocks(Color color, RectangleF area, int count, double? percent)
+    /// <summary>A ring that fills from the top to both sides.</summary>
+    public void Ring(Color color, RectangleF area, float width, double? percent)
     {
+        bool isThin = Palette.Design == Design.Glass;
+        float length = (float)(Clamp(percent) * 3.6), radius = area.Width / 2;
+        Arc(Palette.Unlit, area, isThin ? 2 : width, 0, 360);
+        Arc(color, area, isThin ? 4 : width, -length / 2, length);
+
+        if (!isThin || length is <= 0 or > 355)
+            return;
+
+        foreach (float end in new[] { -length / 2, length / 2 })
+        {
+            double angle = (end - 90) * Math.PI / 180;
+            float x = area.Left + radius + (float)(Math.Cos(angle) * radius), y = area.Top + radius + (float)(Math.Sin(angle) * radius);
+            Dot(color, new RectangleF(x - 4, y - 4, 8, 8));
+        }
+    }
+
+    /// <summary>A bar: from the left, or from below in an area higher than wide. Blocks, in glass tick marks.</summary>
+    /// <param name="color">The colour of the lit part.</param>
+    /// <param name="area">Where.</param>
+    /// <param name="count">How many blocks.</param>
+    /// <param name="percent">How much is lit; null for nothing.</param>
+    /// <param name="isExact">Whether each block stands for one thing, so that there must be as many in every design.</param>
+    public void Blocks(Color color, RectangleF area, int count, double? percent, bool isExact = false)
+    {
+        bool isUpright = area.Height > area.Width, isTicks = Palette.Design == Design.Glass && !isExact;
+        float length = isUpright ? area.Height : area.Width;
+
+        if (isTicks)
+            count = Math.Max(count, (int)(length / 6));
+
         int lit = (int)Math.Round(Clamp(percent) / 100 * count);
-        bool isUpright = area.Height > area.Width;
-        float step = (isUpright ? area.Height : area.Width) / count;
+        float step = length / count, gap = Palette.Design == Design.Amber ? 2 : 3;
         using var on = new SolidBrush(color);
         using var off = new SolidBrush(Palette.Unlit);
 
         for (int i = 0; i < count; i++)
         {
+            float thick = !isTicks ? step - gap : i < lit ? 2.2f : 1.4f, share = !isTicks || i < lit ? 1 : 0.62f;
             var block = isUpright
-                ? new RectangleF(area.Left, area.Bottom - ((i + 1) * step) + 3, area.Width, step - 3)
-                : new RectangleF(area.Left + (i * step), area.Top, step - 3, area.Height);
+                ? new RectangleF(area.Left, area.Bottom - ((i + 1) * step) + gap, area.Width * share, thick)
+                : new RectangleF(area.Left + (i * step), area.Top + (area.Height * (1 - share)), thick, area.Height * share);
             Graphics.FillRectangle(i < lit ? on : off, block);
         }
     }
@@ -212,18 +209,21 @@ internal sealed partial class Canvas
         Graphics.Restore(before);
     }
 
-    /// <summary>The light on an upper edge.</summary>
-    private void Shine(RectangleF area, float radius)
+    private void GlassGauge(Color color, RectangleF area, float start, float sweep, double? share)
     {
-        using var pen = new Pen(Color.FromArgb(50, Color.White), 1);
-        Graphics.DrawLine(pen, area.Left + radius, area.Top + 1.5f, area.Right - radius, area.Top + 1.5f);
-    }
+        const int Count = 40;
+        float radius = area.Width / 2, top = area.Top + 1;
+        var centre = new PointF(area.Left + radius, area.Top + radius);
 
-    private void Screw(RectangleF area, float turn)
-    {
-        Circle(area, Color.FromArgb(100, 116, 139), Color.FromArgb(51, 65, 85));
-        float middle = area.Top + (area.Height / 2);
-        var centre = new PointF(area.Left + (area.Width / 2), middle);
-        Turned(centre, turn, () => Line(Palette.Background, 1.5f, new PointF(area.Left + 1, middle), new PointF(area.Right - 1, middle)));
+        for (int i = 0; i <= Count; i++)
+        {
+            bool isLit = share > 0 && share * Count >= i - 0.01;
+            float length = radius * (i % 10 == 0 ? 0.20f : 0.13f);
+            Turned(centre, start + (i * sweep / Count), () => Line(isLit ? color : Palette.Unlit, isLit ? 2 : 1.3f, new PointF(centre.X, top), new PointF(centre.X, top + length)));
+        }
+
+        // The pointer stands inside of the marks and looks at them.
+        if (share is { } now)
+            Turned(centre, start + (float)(now * sweep), () => Shape("M4 0 L8 8 H0 Z", new RectangleF(centre.X - 4, top + (radius * 0.23f), 8, 8), new SizeF(8, 8), color, null));
     }
 }

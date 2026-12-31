@@ -1,4 +1,5 @@
 using FgwtCockpit.Widget.Catalogs;
+using FgwtCockpit.Widget.Drawing;
 using FgwtCockpit.Widget.Json;
 using FgwtCockpit.Widget.Layouts;
 
@@ -69,6 +70,16 @@ internal sealed class DeckState(Layout layout)
 
     /// <summary>Gets or sets the size of the text, 1 as designed.</summary>
     public float TextScale { get; set; } = 1;
+
+    /// <summary>Gets how the cockpit looks.</summary>
+    public Design Design { get; private set; }
+
+    /// <summary>Gets or sets the design by its id, as it is saved.</summary>
+    public string? DesignId
+    {
+        get => Designs.IdOf(Design);
+        set => Design = Designs.Of(value);
+    }
 
     /// <summary>Gets or sets a value indicating whether this is the editor's picture: free places and the selected cell are shown.</summary>
     public bool IsEditing { get; set; }

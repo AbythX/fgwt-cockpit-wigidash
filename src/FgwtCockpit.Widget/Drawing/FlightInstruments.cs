@@ -27,13 +27,13 @@ internal sealed class FlightInstruments(Canvas canvas, InstrumentParts parts)
 
     public void Flight(DeckState state, RectangleF area)
     {
-        canvas.Text(Number(state, "speed", " m/s"), Part(area, 0, 0.42f), 54, isBold: true, Palette.Foreground);
+        canvas.Display(Number(state, "speed", " m/s"), Part(area, 0, 0.4f), 48, isKnown: NumberOf(state, "speed") is not null);
         parts.Rows(Part(area, 0.42f, 1), (Catalog.T("Höhe"), Number(state, "altitude", " m")), (Catalog.T("Boden"), Number(state, "radarAltitude", " m")), (Catalog.T("Kurs"), Number(state, "heading", "°")));
     }
 
     public void Motion(DeckState state, RectangleF area)
     {
-        canvas.Text(Number(state, "speed", " m/s"), Part(area, 0, 0.46f), 40, isBold: true, Palette.Foreground);
+        canvas.Display(Number(state, "speed", " m/s"), Part(area, 0, 0.42f), 38, isKnown: NumberOf(state, "speed") is not null);
         parts.Rows(Part(area, 0.46f, 1), (Catalog.T("G-Kraft"), Exact(state, ForceNow, " g")), (Catalog.T("Kurs"), Number(state, "heading", "°")));
     }
 
@@ -42,13 +42,13 @@ internal sealed class FlightInstruments(Canvas canvas, InstrumentParts parts)
         bool isWide = area.Width > area.Height;
         var face = RectangleF.Inflate(Square(isWide ? Side(area, 0, 0.58f) : Part(area, 0, 0.62f)), -2, -2);
         float width = face.Width * 0.065f;
-        canvas.Circle(face, Palette.Glass, Palette.Edge, 2);
+        canvas.Circle(face, Palette.Recess, Palette.Edge, Palette.Design == Design.Glass ? 1 : 2);
         parts.Force(RectangleF.Inflate(face, -width * 1.5f, -width * 1.5f), width, NumberOf(state, ForceNow), NumberOf(state, ForceMost));
         canvas.Text(Exact(state, ForceNow, " g"), RectangleF.Inflate(face, -width * 2.8f, -face.Height * 0.3f), 24, isBold: true, Palette.Foreground);
 
         var rest = isWide ? Side(area, 0.62f, 1) : Part(area, 0.66f, 1);
         double? boost = NumberOf(state, "boost");
         parts.Figure(isWide ? Part(rest, 0.05f, 0.48f) : Side(rest, 0, 0.5f), Number(state, "speed"), "m/s", 24, Palette.Foreground);
-        parts.Figure(isWide ? Part(rest, 0.52f, 0.95f) : Side(rest, 0.5f, 1), Number(state, "boost", " %"), "Boost", 22, boost < 50 ? Palette.OfLevel(boost) : Palette.Foreground);
+        parts.Figure(isWide ? Part(rest, 0.52f, 0.95f) : Side(rest, 0.5f, 1), Number(state, "boost", " %"), "Boost", 22, boost < 50 ? Palette.OfSupply(boost) : Palette.Foreground);
     }
 }

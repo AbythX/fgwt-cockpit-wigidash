@@ -91,16 +91,16 @@ internal sealed class LandingInstruments(Canvas canvas, InstrumentParts parts)
         for (int i = 1; i <= 4; i++)
         {
             float y = area.Top + ((ground - area.Top) * i / 5);
-            canvas.Fill(Palette.Grey, new RectangleF(area.Left + 8, y, 11, 1.5f));
-            canvas.Fill(Palette.Grey, new RectangleF(area.Right - 19, y, 11, 1.5f));
+            canvas.Fill(Palette.Muted, new RectangleF(area.Left + 8, y, 11, 1.5f));
+            canvas.Fill(Palette.Muted, new RectangleF(area.Right - 19, y, 11, 1.5f));
         }
 
         canvas.Within(RectangleF.FromLTRB(area.Left + 1, ground, area.Right - 1, area.Bottom - 1), () =>
         {
             for (float x = area.Left; x < area.Right + 14; x += 14)
-                canvas.Line(Palette.Mix(Palette.Amber, 0.45), 1.5f, new PointF(x, ground), new PointF(x - 12, area.Bottom));
+                canvas.Line(Palette.Mix(Palette.Yellow, 0.45), 1.5f, new PointF(x, ground), new PointF(x - 12, area.Bottom));
         });
-        canvas.Fill(Palette.Amber, new RectangleF(area.Left + 1, ground, area.Width - 2, 2));
+        canvas.Fill(Palette.Yellow, new RectangleF(area.Left + 1, ground, area.Width - 2, 2));
 
         if (NumberOf(state, "radarAltitude") is not { } height)
             return;
@@ -110,18 +110,18 @@ internal sealed class LandingInstruments(Canvas canvas, InstrumentParts parts)
         var ship = new RectangleF(middle - (ShipBox.Width / 2), bottom - ShipBox.Height, ShipBox.Width, ShipBox.Height);
 
         if (ground - bottom > 6)
-            canvas.Line(Palette.Lit, 1.5f, new PointF(middle, bottom), new PointF(middle, ground), isDashed: true);
+            canvas.Line(Palette.Blue, 1.5f, new PointF(middle, bottom), new PointF(middle, ground), isDashed: true);
 
         if (LegsOf(state.Value("telemetry.gear")) is { } color)
             canvas.Shape(Legs, ship, ShipBox, null, color, 2.5f);
 
-        canvas.Shape(ShipFront, ship, ShipBox, Color.FromArgb(38, 54, 79), Palette.Soft);
+        canvas.Shape(ShipFront, ship, ShipBox, Palette.Body, Palette.Soft);
     }
 
     private static Color? LegsOf(object? gear) => gear switch
     {
         "deployed" => Palette.Green,
-        "deploying" or "retracting" => Palette.Amber,
+        "deploying" or "retracting" => Palette.Yellow,
         _ => null,
     };
 }

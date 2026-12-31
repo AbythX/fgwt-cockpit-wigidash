@@ -32,8 +32,8 @@ internal sealed class FlightDisplay(Canvas canvas, InstrumentParts parts, Flight
         float line = canvas.Scaled(22);
         var left = new RectangleF(area.Left, area.Top, TapeWidth, area.Height);
         var right = new RectangleF(area.Right - TapeWidth, area.Top, TapeWidth, area.Height);
-        canvas.Text(Catalog.T("Tempo"), new RectangleF(left.Left, left.Top, TapeWidth, line), 15, isBold: true, Palette.Cyan);
-        canvas.Text(Catalog.T("Höhe"), new RectangleF(right.Left, right.Top, TapeWidth, line), 15, isBold: true, Palette.Cyan);
+        canvas.Text(Palette.Caption(Catalog.T("Tempo")), new RectangleF(left.Left, left.Top, TapeWidth, line), 15, isBold: true, Palette.Heading);
+        canvas.Text(Palette.Caption(Catalog.T("Höhe")), new RectangleF(right.Left, right.Top, TapeWidth, line), 15, isBold: true, Palette.Heading);
         Tape(Between(left, line), NumberOf(state, "speed"), Number(state, "speed", " m/s"), (1.25f, 10, 50), isLeft: true);
         Tape(Between(right, line), NumberOf(state, "altitude"), Number(state, "altitude", " m"), (0.075f, 250, 500), isLeft: false);
         Below(left, line, FlightInstruments.ClimbOf(state), Exact(state, "verticalSpeed", " m/s"));
@@ -73,14 +73,13 @@ internal sealed class FlightDisplay(Canvas canvas, InstrumentParts parts, Flight
         }
 
         var box = new RectangleF(area.Left + 4, middle - Pointer, area.Width - 8, Pointer * 2);
-        canvas.Box(box, Color.FromArgb(11, 32, 54), Color.FromArgb(11, 32, 54), Palette.Cyan, 2, 5);
-        canvas.Text(text, RectangleF.Inflate(box, -5, -3), 21, isBold: true, Palette.Foreground);
+        canvas.Marker(text, box, 21);
     }
 
     private void Tick(RectangleF area, float y, string? text, bool isLeft, float middle)
     {
         float length = text is null ? 9 : 18;
-        canvas.Fill(Palette.Grey, new RectangleF(isLeft ? area.Right - length : area.Left, y - 1, length, 2));
+        canvas.Fill(Palette.Muted, new RectangleF(isLeft ? area.Right - length : area.Left, y - 1, length, 2));
 
         // A number half behind the box would only confuse.
         if (text is null || Math.Abs(y - middle) < Pointer + (canvas.Scaled(18) / 2))
@@ -96,20 +95,19 @@ internal sealed class FlightDisplay(Canvas canvas, InstrumentParts parts, Flight
         const float Box = 32;
         float size = Math.Min(area.Height - Box - 5, area.Width - (2 * TapeWidth) + 6), centre = area.Left + (area.Width / 2);
         var face = new RectangleF(centre - (size / 2), area.Top + Box + 4, size, size);
-        canvas.Circle(face, Color.FromArgb(9, 24, 41), Color.FromArgb(71, 95, 133), 3);
+        canvas.Circle(face, Palette.Design == Design.Station ? Palette.Mix(Palette.Blue, 0.07) : null, Palette.Edge, Palette.Design == Design.Glass ? 1.3f : 2);
         Rose(face, (float)(NumberOf(state, "heading") ?? 0));
 
         float width = size * 0.033f, inset = size * 0.205f;
         parts.Force(RectangleF.Inflate(face, -inset, -inset), width, NumberOf(state, FlightInstruments.ForceNow), NumberOf(state, FlightInstruments.ForceMost));
         var inner = RectangleF.Inflate(face, -size * 0.26f, -size * 0.25f);
-        canvas.Text(Of(state, "masterMode"), InstrumentParts.Part(inner, 0, 0.24f), 15, isBold: true, Palette.Cyan);
+        canvas.Text(Of(state, "masterMode"), InstrumentParts.Part(inner, 0, 0.24f), 15, isBold: true, Palette.Heading);
         canvas.Text(Exact(state, FlightInstruments.ForceNow, " g"), InstrumentParts.Part(inner, 0.24f, 0.72f), 32, isBold: true, Palette.Foreground);
         canvas.Text("max " + Exact(state, FlightInstruments.ForceMost, " g"), RectangleF.Inflate(InstrumentParts.Part(inner, 0.74f, 0.98f), -inner.Width * 0.08f, 0), 14, isBold: true, Palette.Soft);
 
         var box = new RectangleF(centre - 31, area.Top + 1, 62, Box - 2);
-        canvas.Box(box, Color.FromArgb(11, 32, 54), Color.FromArgb(11, 32, 54), Palette.Cyan, 2, 5);
-        canvas.Text(Number(state, "heading", "°"), RectangleF.Inflate(box, -3, -2), 19, isBold: true, Palette.Foreground);
-        canvas.Shape("M0 0 H16 L8 9 Z", new RectangleF(centre - 8, box.Bottom, 16, 9), new SizeF(16, 9), Palette.Cyan, null);
+        canvas.Marker(Number(state, "heading", "°"), box, 19);
+        canvas.Shape("M0 0 H16 L8 9 Z", new RectangleF(centre - 8, box.Bottom, 16, 9), new SizeF(16, 9), Palette.Blue, null);
     }
 
     /// <summary>The compass card, turned so that the heading is on top.</summary>
@@ -123,7 +121,7 @@ internal sealed class FlightDisplay(Canvas canvas, InstrumentParts parts, Flight
             bool isMain = at % 30 == 0;
             canvas.Turned(centre, at - heading, () =>
             {
-                canvas.Line(isMain ? Palette.Soft : Palette.Grey, isMain ? 2.5f : 1.5f, new PointF(centre.X, face.Top + 5), new PointF(centre.X, face.Top + (isMain ? 15 : 10)));
+                canvas.Line(isMain ? Palette.Soft : Palette.Muted, isMain ? 2.5f : 1.5f, new PointF(centre.X, face.Top + 5), new PointF(centre.X, face.Top + (isMain ? 15 : 10)));
 
                 if (isMain)
                     Letter(new RectangleF(centre.X - 16, face.Top + 15, 32, 20), at);
@@ -134,7 +132,7 @@ internal sealed class FlightDisplay(Canvas canvas, InstrumentParts parts, Flight
     private void Letter(RectangleF place, int degrees)
     {
         bool isWind = Winds.TryGetValue(degrees, out string? text);
-        var color = degrees == 0 ? Palette.Amber : isWind ? Palette.Foreground : Palette.Muted;
+        var color = degrees == 0 ? Palette.Yellow : isWind ? Palette.Foreground : Palette.Muted;
         canvas.Text(isWind ? Catalog.T(text!) : Of(degrees / 10), place, isWind ? 17 : 13, isBold: true, color);
     }
 }

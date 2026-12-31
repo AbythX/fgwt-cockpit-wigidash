@@ -37,6 +37,9 @@ internal sealed class WidgetCheck : IDisposable
         if (Environment.GetEnvironmentVariable("COCKPIT_TEXT") is { } text)
             _manager.Settings["text"] = text;
 
+        if (Environment.GetEnvironmentVariable("COCKPIT_DESIGN") is { } design)
+            _manager.Settings["design"] = design;
+
         _widget = new LoadedWidget(dll, folder, _manager);
         CheckLoading();
         _report.Verify("draws without a Companion", Report.Until(() => _widget.Frames > 0));

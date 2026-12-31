@@ -2,90 +2,100 @@ using System.Drawing;
 
 namespace FgwtCockpit.Widget.Drawing;
 
-/// <summary>The colours of the website's dark theme.</summary>
+/// <summary>
+/// The colours of the picture being drawn. Each cockpit has its own design and may draw while another one does, so the
+/// design belongs to the thread that draws.
+/// </summary>
 internal static class Palette
 {
-    public static readonly Color Background = Color.FromArgb(6, 11, 21);
+    public static Design Design => Theme.Design;
 
-    public static readonly Color Foreground = Color.FromArgb(248, 250, 252);
+    public static Color Background => Theme.Background;
 
-    public static readonly Color Soft = Color.FromArgb(203, 213, 225);
+    public static Color Foreground => Theme.Foreground;
 
-    public static readonly Color Muted = Color.FromArgb(148, 163, 184);
+    public static Color Soft => Theme.Soft;
 
-    public static readonly Color Blue = Color.FromArgb(96, 165, 250);
+    public static Color Muted => Theme.Muted;
 
-    public static readonly Color Amber = Color.FromArgb(250, 204, 21);
+    public static Color Blue => Theme.Blue;
 
-    public static readonly Color Green = Color.FromArgb(74, 222, 128);
+    public static Color Green => Theme.Green;
 
-    public static readonly Color Red = Color.FromArgb(248, 113, 113);
+    public static Color Yellow => Theme.Yellow;
 
-    public static readonly Color Track = Mix(Blue, 0.16);
+    public static Color Orange => Theme.Orange;
 
-    public static readonly Color Line = Mix(Blue, 0.40);
+    public static Color Red => Theme.Red;
 
-    /// <summary>The headings and scales of the instruments.</summary>
-    public static readonly Color Cyan = Color.FromArgb(125, 211, 252);
+    public static Color Heading => Theme.Heading;
 
-    /// <summary>The lit part of a gauge.</summary>
-    public static readonly Color Lit = Color.FromArgb(56, 189, 248);
+    public static Color Track => Theme.Track;
 
-    /// <summary>The unlit part of a gauge.</summary>
-    public static readonly Color Unlit = Color.FromArgb(27, 45, 73);
+    public static Color Edge => Theme.Edge;
 
-    /// <summary>The glass of a display.</summary>
-    public static readonly Color Glass = Color.FromArgb(5, 11, 22);
+    public static Color Unlit => Theme.Unlit;
 
-    /// <summary>The edge of a panel or a display.</summary>
-    public static readonly Color Edge = Color.FromArgb(51, 73, 107);
+    public static Color Recess => Theme.Recess;
 
-    public static readonly Color PanelTop = Color.FromArgb(23, 35, 58);
+    public static Color CapTop => Theme.CapTop;
 
-    public static readonly Color PanelBottom = Color.FromArgb(10, 17, 30);
+    public static Color CapBottom => Theme.CapBottom;
 
-    public static readonly Color KeyTop = Color.FromArgb(49, 66, 95);
+    public static Color SwitchEdge => Theme.SwitchEdge;
 
-    public static readonly Color KeyBottom = Color.FromArgb(16, 26, 44);
+    public static Color Body => Theme.Body;
 
-    /// <summary>A key or a side that is not lit.</summary>
-    public static readonly Color DarkTop = Color.FromArgb(38, 52, 76);
-
-    public static readonly Color DarkBottom = Color.FromArgb(17, 27, 45);
-
-    /// <summary>A side that is chosen but means off.</summary>
-    public static readonly Color Grey = Color.FromArgb(148, 163, 184);
-
-    private static readonly Dictionary<string, Color> ByName = new(StringComparer.Ordinal)
+    [field: ThreadStatic]
+    private static Theme Theme
     {
-        ["primary"] = Color.FromArgb(59, 130, 246),
-        ["blue"] = Blue,
-        ["green"] = Green,
-        ["yellow"] = Amber,
-        ["orange"] = Color.FromArgb(251, 146, 60),
-        ["red"] = Red,
-        ["purple"] = Color.FromArgb(192, 132, 252),
-    };
+        get => field ??= Theme.Of(Design.Station);
+        set;
+    }
+
+    /// <summary>Chooses the design of the picture this thread draws next.</summary>
+    public static void Use(Design design) => Theme = Theme.Of(design);
 
     /// <summary>A colour by the name a layout has for it; the text's colour for none.</summary>
-    public static Color Of(string? name) => name is not null && ByName.TryGetValue(name, out var color) ? color : Foreground;
+    public static Color Of(string? name) => name switch
+    {
+        "primary" => Theme.Primary,
+        "blue" => Blue,
+        "green" => Green,
+        "yellow" => Yellow,
+        "orange" => Orange,
+        "red" => Red,
+        "purple" => Theme.Purple,
+        _ => Foreground,
+    };
 
-    /// <summary>The colour of a gauge: red when low, yellow when getting low.</summary>
-    public static Color OfLevel(double? percent) => percent switch
+    /// <summary>The colour of a supply: red when low, yellow when getting low.</summary>
+    public static Color OfSupply(double? percent) => percent switch
     {
         < 25 => Red,
-        < 50 => Amber,
-        _ => Lit,
+        < 50 => Yellow,
+        _ => Blue,
     };
+
+    /// <summary>The colour of shields and hull, in the website's steps.</summary>
+    public static Color OfProtection(double? percent) => percent switch
+    {
+        null => Muted,
+        > 75 => Blue,
+        > 50 => Yellow,
+        > 25 => Orange,
+        _ => Red,
+    };
+
+    /// <summary>The colour of text on a key or a mark that is lit in a colour: amber fills it, the others only tint it.</summary>
+    public static Color OnLit(Color tone) => Design == Design.Amber ? Background : tone;
+
+    /// <summary>A name as the design writes it: in capitals but for glass.</summary>
+    public static string Caption(string text) => Design == Design.Glass ? text : text.ToUpperInvariant().Replace("ß", "SS");
 
     /// <summary>A colour over the background.</summary>
     /// <param name="color">The colour.</param>
     /// <param name="share">How much of it, 0 to 1.</param>
     /// <returns>The mixed colour; the panel has no transparency.</returns>
-    public static Color Mix(Color color, double share)
-    {
-        int Part(byte over, byte under) => (int)((over * share) + (under * (1 - share)));
-
-        return Color.FromArgb(Part(color.R, Background.R), Part(color.G, Background.G), Part(color.B, Background.B));
-    }
+    public static Color Mix(Color color, double share) => Theme.Mix(color, Background, share);
 }

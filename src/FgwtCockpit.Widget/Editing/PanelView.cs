@@ -19,6 +19,8 @@ internal sealed class PanelView : IDisposable
 
     private readonly float _textScale;
 
+    private readonly string? _design;
+
     private readonly DeckRenderer _renderer = new(PanelSize);
 
     private readonly Action _redraw;
@@ -28,11 +30,12 @@ internal sealed class PanelView : IDisposable
     /// <summary>Prepares the view.</summary>
     /// <param name="editor">The layout shown and changed.</param>
     /// <param name="textScale">The size of the text, 1 as designed.</param>
+    /// <param name="design">The id of the panel's design; null for the first.</param>
     /// <param name="clicked">Hears that a click changed something.</param>
     /// <param name="redraw">Shows the picture anew while a cell is dragged.</param>
-    public PanelView(LayoutEditor editor, float textScale, Action clicked, Action redraw)
+    public PanelView(LayoutEditor editor, float textScale, string? design, Action clicked, Action redraw)
     {
-        (_editor, _textScale, _redraw) = (editor, textScale, redraw);
+        (_editor, _textScale, _design, _redraw) = (editor, textScale, design, redraw);
         Image.MouseLeftButtonDown += (_, e) =>
         {
             Image.Focus();
@@ -172,7 +175,7 @@ internal sealed class PanelView : IDisposable
     private DeckState State()
     {
         var state = DeckState.Preview(new Layout(_drag?.Preview ?? _editor.Draft), _editor.PageIndex);
-        (state.IsEditing, state.SelectedId, state.TextScale) = (true, _editor.SelectedId, _textScale);
+        (state.IsEditing, state.SelectedId, state.TextScale, state.DesignId) = (true, _editor.SelectedId, _textScale, _design);
 
         return state;
     }

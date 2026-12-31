@@ -60,63 +60,55 @@ internal sealed class SwitchLook
     /// <summary>Gets a value indicating whether the last tap came to nothing or waits for a second one.</summary>
     public bool IsRefused { get; private set; }
 
+    /// <summary>Gets the side the game reports, or the one for off where it does not say.</summary>
+    public SwitchSide Now => IsOn == true ? On : Off;
+
     /// <summary>Gets the edge of a small switch.</summary>
-    public Color SlotBorder => _feedback?.IsWaiting == true ? Palette.Amber : IsOn == true ? On.Border : Off.Border;
+    public Color SlotBorder => _feedback?.IsWaiting == true ? Palette.Yellow : Palette.SwitchEdge;
 
     /// <summary>Gets the word inside a small switch.</summary>
     public string SlotText => _feedback switch
     {
         { IsWaiting: true } => Catalog.T("Sendet"),
         { Status: FeedbackStatus.Confirmed } => "OK",
-        _ => IsOn == true ? On.Text : Off.Text,
+        _ => Now.Text,
     };
 
     public Color SlotColor => _feedback switch
     {
-        { IsWaiting: true } => Palette.Amber,
+        { IsWaiting: true } => Palette.Yellow,
         { Status: FeedbackStatus.Confirmed } => Palette.Green,
-        _ => Palette.Foreground,
+        _ => Now.Tone,
     };
 
     private SwitchSide SideOf(DeckState state, Cell cell, bool isOn)
     {
-        var side = new SwitchSide { Text = isOn ? cell.OnText : cell.OffText, IsLit = !IsDimmed && IsOn == isOn };
+        var tone = ToneOf(cell, isOn);
+        var side = new SwitchSide
+        {
+            Text = isOn ? cell.OnText : cell.OffText,
+            IsOn = isOn,
+            IsLit = !IsDimmed && IsOn == isOn,
+            IsDimmed = IsDimmed,
+            IsUnknown = HasNoData,
+            Tone = Doubt is null ? tone : Palette.Mix(tone, 0.6),
+        };
+        side.IsWaiting = _feedback is { IsWaiting: true } && _feedback.Target == isOn && !side.IsLit;
 
-        if (IsDimmed)
-            (side.Top, side.Bottom, side.Light, side.TextColor) = (Palette.PanelBottom, Palette.PanelBottom, Palette.PanelBottom, Palette.Mix(Palette.Muted, 0.6));
-        else if (side.IsLit)
-            Paint(side, Doubt is null ? ToneOf(cell, isOn) : Palette.Mix(ToneOf(cell, isOn), 0.5));
-        else if (cell.IsGuarded(isOn))
-            Guard(side, state.IsArmed(cell));
+        if (IsDimmed || side.IsLit || !cell.IsGuarded(isOn))
+            return side;
 
-        if (_feedback is { IsWaiting: true } && _feedback.Target == isOn && !side.IsLit)
-            side.Border = Palette.Amber;
+        if (state.IsArmed(cell))
+            (side.IsArmed, side.Text, side.Tone) = (true, Catalog.T("Sicher?"), Palette.Red);
+
+        // Amber has no red for the open cover, so its stripes stay.
+        side.HasCover = !side.IsArmed || Palette.Design == Design.Amber;
 
         return side;
     }
 
-    private static Color ToneOf(Cell cell, bool isOn)
-    {
-        if (isOn)
-            return Palette.Of(cell.Binding?.Color ?? "primary");
-
-        return cell.OffColor is null or "default" ? Palette.Grey : Palette.Of(cell.OffColor);
-    }
-
-    private static void Guard(SwitchSide side, bool isArmed)
-    {
-        side.HasStripes = !isArmed;
-
-        if (!isArmed)
-            return;
-
-        side.Text = Catalog.T("Sicher?");
-        Paint(side, Palette.Red);
-    }
-
-    private static void Paint(SwitchSide side, Color tone) =>
-        (side.Top, side.Bottom, side.Border, side.Light, side.TextColor) =
-        (Palette.Mix(tone, 0.55), Palette.Mix(tone, 0.28), tone, Palette.Mix(Palette.Foreground, 0.75), Palette.Foreground);
+    private static Color ToneOf(Cell cell, bool isOn) =>
+        isOn ? Palette.Of(cell.Binding?.Color ?? "primary") : Palette.Of(cell.OffColor);
 
     private (string Text, Color Color) StatusOf(DeckState state, Cell cell)
     {
@@ -137,7 +129,7 @@ internal sealed class SwitchLook
         }
 
         if (Doubt is not null)
-            return (Doubt, Palette.Amber);
+            return (Doubt, Palette.Yellow);
 
         if (IsOn is { } isOn)
             return (isOn ? cell.OnText : cell.OffText, Palette.Soft);
@@ -145,6 +137,6 @@ internal sealed class SwitchLook
         if (HasNoData)
             return (Catalog.T("Keine Daten"), Palette.Soft);
 
-        return (ValueText.Of(value, cell.Binding?.Value), isMoving ? Palette.Amber : Palette.Muted);
+        return (ValueText.Of(value, cell.Binding?.Value), isMoving ? Palette.Yellow : Palette.Muted);
     }
 }

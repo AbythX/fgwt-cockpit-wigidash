@@ -12,9 +12,28 @@ internal sealed partial class Canvas : IDisposable
 
     private const float IconBox = 24;
 
+    /// <summary>From this size on glass writes in regular type, below in a stronger one. The website's thin type is hard to read on the panel.</summary>
+    private const float RegularFrom = 34;
+
+    /// <summary>The type of road signs and instruments, part of Windows since 2017.</summary>
+    private const string Din = "Bahnschrift";
+
+    /// <summary>Its letters stand higher in their line than those of Segoe UI; this much of the size brings them level.</summary>
+    private const float DinDrop = 0.08f;
+
+    /// <summary>Its lines are measured lower than those of Segoe UI; with this they get the same room.</summary>
+    private const float DinLine = 1.33f;
+
+    /// <summary>The first of these that Windows has is amber's; Consolas always is.</summary>
+    private static readonly string Mono = new[] { "JetBrains Mono", "Cascadia Mono", "Consolas" }.First(IsInstalled);
+
+    private static readonly string GlassLarge = IsInstalled(Din) ? Din : "Segoe UI";
+
+    private static readonly string GlassSmall = IsInstalled(Din + " SemiBold") ? Din + " SemiBold" : "Segoe UI Semibold";
+
     private readonly Dictionary<string, GraphicsPath> _icons = [with(StringComparer.Ordinal)];
 
-    private readonly Dictionary<(float Size, bool IsBold), Font> _fonts = [];
+    private readonly Dictionary<(string Family, float Size, bool IsBold), Font> _fonts = [];
 
     private float _scale = 1;
 
@@ -50,41 +69,10 @@ internal sealed partial class Canvas : IDisposable
         Graphics.FillEllipse(brush, area);
     }
 
-    /// <summary>A bar with its filled part.</summary>
-    /// <param name="color">The colour of the filled part.</param>
-    /// <param name="area">The whole bar.</param>
-    /// <param name="percent">How full it is; null for empty.</param>
-    public void Bar(Color color, RectangleF area, double? percent)
-    {
-        Fill(Palette.Track, area);
-        Fill(color, new RectangleF(area.Left, area.Top, area.Width * (float)(Clamp(percent) / 100), area.Height));
-    }
-
-    /// <summary>A ring with its filled part, from the top clockwise.</summary>
-    public void Ring(Color color, RectangleF area, float width, double? percent)
-    {
-        using var track = new Pen(Palette.Track, width);
-        using var arc = new Pen(color, width);
-        Graphics.DrawEllipse(track, area);
-
-        if (Clamp(percent) > 0)
-            Graphics.DrawArc(arc, area, -90, (float)(Clamp(percent) * 3.6));
-    }
-
-    /// <summary>A cell's frame, filled with a fading tint.</summary>
-    public void Card(RectangleF area, Color tint, Color border, float borderWidth)
-    {
-        using var path = Rounded(area);
-        using var back = new LinearGradientBrush(area, tint, Palette.Background, 50f);
-        using var pen = new Pen(border, borderWidth);
-        Graphics.FillPath(back, path);
-        Graphics.DrawPath(pen, path);
-    }
-
     /// <summary>A cell's frame alone.</summary>
-    public void Outline(RectangleF area, Color color, float width, bool isDashed)
+    public void Outline(RectangleF area, Color color, float width, bool isDashed, float radius = 10)
     {
-        using var path = Rounded(area);
+        using var path = Rounded(area, radius);
         using var pen = new Pen(color, width) { DashStyle = isDashed ? DashStyle.Dash : DashStyle.Solid };
         Graphics.DrawPath(pen, path);
     }
@@ -98,7 +86,6 @@ internal sealed partial class Canvas : IDisposable
         using var format = new StringFormat(StringFormat.GenericTypographic)
         {
             Alignment = align,
-            LineAlignment = StringAlignment.Center,
             Trimming = StringTrimming.EllipsisCharacter,
             FormatFlags = StringFormatFlags.NoWrap,
         };
@@ -109,7 +96,14 @@ internal sealed partial class Canvas : IDisposable
         while (size > SmallestText && !Fits(text!, area, FontOf(size, isBold), format))
             size--;
 
-        Graphics.DrawString(text, FontOf(size, isBold), brush, area, format);
+        // Placed here and not by the format: GDI+ centres some words up to two pixels higher than others.
+        // The height is that of the type, not of the word: a sign from another font would change it.
+        // On a whole pixel, as it rounds a part of one differently from word to word.
+        var font = FontOf(size, isBold);
+        float height = Graphics.MeasureString("H", font, PointF.Empty, format).Height;
+        float top = (float)Math.Round(area.Top + ((area.Height - height) / 2) + (IsDin(font) ? size * DinDrop : 0));
+        Graphics.TextRenderingHint = Smoothing;
+        Graphics.DrawString(text, font, brush, new RectangleF(area.Left, top, area.Width, height * 1.5f), format);
     }
 
     /// <summary>How wide a line of text is.</summary>
@@ -121,6 +115,7 @@ internal sealed partial class Canvas : IDisposable
     {
         using var format = new StringFormat(StringFormat.GenericTypographic) { Trimming = StringTrimming.EllipsisWord, FormatFlags = StringFormatFlags.LineLimit };
         using var brush = new SolidBrush(color);
+        Graphics.TextRenderingHint = Smoothing;
         Graphics.DrawString(text, FontOf(Scaled(size), isBold), brush, area, format);
     }
 
@@ -136,7 +131,7 @@ internal sealed partial class Canvas : IDisposable
         Graphics.TranslateTransform(area.Left, area.Top);
         Graphics.ScaleTransform(area.Width / IconBox, area.Height / IconBox);
 
-        using (var pen = new Pen(color, 1.7f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        using (var pen = new Pen(color, Palette.Design == Design.Glass ? 1.3f : 1.7f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
             Graphics.DrawPath(pen, icon);
 
         Graphics.Restore(before);
@@ -159,6 +154,13 @@ internal sealed partial class Canvas : IDisposable
 
     private static GraphicsPath Rounded(RectangleF area, float radius = 10)
     {
+        // Glass has hardly any round corners, amber none.
+        radius = Palette.Design switch
+        {
+            Design.Glass => Math.Min(4, radius),
+            Design.Amber => 0,
+            _ => radius,
+        };
         float diameter = Math.Max(1, Math.Min(radius * 2, Math.Min(area.Width, area.Height)));
         var path = new GraphicsPath();
         path.AddArc(area.Left, area.Top, diameter, diameter, 180, 90);
@@ -174,13 +176,33 @@ internal sealed partial class Canvas : IDisposable
     {
         var needed = Graphics.MeasureString(text, font, PointF.Empty, format);
 
-        return needed.Width <= area.Width && needed.Height <= area.Height + 4;
+        return needed.Width <= area.Width && (needed.Height * (IsDin(font) ? DinLine : 1)) <= area.Height + 4;
+    }
+
+    private static bool IsDin(Font font) => font.Name.StartsWith(Din, StringComparison.Ordinal);
+
+    /// <summary>Gets how letters are smoothed: Bahnschrift keeps even gaps only without the pixel grid.</summary>
+    private static TextRenderingHint Smoothing =>
+        Palette.Design == Design.Glass ? TextRenderingHint.AntiAlias : TextRenderingHint.AntiAliasGridFit;
+
+    private static bool IsInstalled(string family)
+    {
+        using var font = new Font(family, 12, GraphicsUnit.Pixel);
+
+        return string.Equals(font.Name, family, StringComparison.OrdinalIgnoreCase);
     }
 
     private Font FontOf(float size, bool isBold)
     {
-        if (!_fonts.TryGetValue((size, isBold), out var font))
-            _fonts[(size, isBold)] = font = new Font("Segoe UI", size, isBold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
+        var (family, isHeavy) = Palette.Design switch
+        {
+            Design.Glass => (size >= RegularFrom ? GlassLarge : GlassSmall, false),
+            Design.Amber => (Mono, isBold),
+            _ => ("Segoe UI", isBold),
+        };
+
+        if (!_fonts.TryGetValue((family, size, isHeavy), out var font))
+            _fonts[(family, size, isHeavy)] = font = new Font(family, size, isHeavy ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Pixel);
 
         return font;
     }
