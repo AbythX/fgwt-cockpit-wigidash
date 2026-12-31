@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.6.0
 
 - **Drei Designs wie auf der FGWT-Webseite:** Leitstand, Glas und Bernstein, wählbar in den Einstellungen des Widgets. Ohne
   Auswahl gilt Leitstand; das bisherige Aussehen gibt es nicht mehr. Layouts bleiben, wie sie sind.
@@ -10,7 +10,12 @@
 - Beschriftungen nebeneinander stehen jetzt genau auf einer Höhe, vorher je nach Wort bis zu 1 Pixel versetzt.
 - **Schilde und Hülle** wechseln die Farbe wie auf der Webseite: bis 75 % gelb, bis 50 % orange, bis 25 % rot.
 
-**Noch nicht geprüft:** das neue Aussehen im laufenden Spiel; geprüft ist es nur im Testprogramm.
+**Noch nicht geprüft:** Alle Seiten und Zustände in den drei Designs sind nur im Testprogramm geprüft, nicht einzeln im laufenden
+Spiel.
+
+**Installieren:** `FGWT-Cockpit-WigiDash-0.6.0.zip` unten herunterladen und der
+[Anleitung](https://github.com/AbythX/fgwt-cockpit-wigidash#installieren) folgen. Vor dem Entpacken die ZIP-Datei in ihren
+Eigenschaften „Zulassen“. Bei einem Update WigiDash Manager vorher ganz beenden und die alte DLL ersetzen.
 
 ## 0.5.1
 
