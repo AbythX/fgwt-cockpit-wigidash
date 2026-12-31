@@ -48,10 +48,11 @@ internal sealed class EditorWindow : Window, IDisposable
     /// <param name="live">Tells what the running cockpit shows.</param>
     /// <param name="save">Saves the layout; false when that failed.</param>
     /// <param name="textScale">The size of the panel's text, 1 as designed.</param>
-    public EditorWindow(JsonObject layout, Func<LiveView> live, Func<JsonObject, bool> save, float textScale = 1)
+    /// <param name="design">The id of the panel's design; null for the first.</param>
+    public EditorWindow(JsonObject layout, Func<LiveView> live, Func<JsonObject, bool> save, float textScale = 1, string? design = null)
     {
         (Editor, _live, _save, _now) = (new LayoutEditor(layout), live, save, live());
-        _panel = new PanelView(Editor, textScale, Refresh, Redraw);
+        _panel = new PanelView(Editor, textScale, design, Refresh, Redraw);
         _fields = new FieldList(Refresh, Redraw, message => Editor.Fail($"{Catalog.T("failed")}: {message}"));
         var icons = new IconPicker(_fields);
         _pageFields = new PageFields(Editor, _fields, icons, Confirm);

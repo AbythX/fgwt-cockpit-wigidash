@@ -7,7 +7,7 @@
 | `Catalogs`, `Resources` | Was der Editor anbietet: Werte, Tasten, Aktionen, Texte |
 | `Layouts`, `Json` | Das Layout und seine Regeln |
 | `State`, `Connection` | Zustand des Cockpits, Verbindung zur Companion App |
-| `Drawing` | Das Bild auf dem Panel |
+| `Drawing` | Das Bild auf dem Panel; die Farben der drei Designs stehen in `Theme.cs` |
 | `Editing` | Editor und Einstellungen in WigiDash Manager |
 
 `tools/FgwtCockpit.Simulator` spielt WigiDash Manager und die Companion App.
@@ -22,7 +22,7 @@ FgwtCockpit.Simulator.exe editor <Bildordner>
 ```
 
 - `check` lädt das Widget wie WigiDash Manager und prüft es gegen eine nachgestellte Companion App. `COCKPIT_TEXT=130` als
-  Umgebungsvariable prüft mit größerer Schrift.
+  Umgebungsvariable prüft mit größerer Schrift, `COCKPIT_DESIGN=glass` oder `amber` mit einem anderen Design.
 - `editor` bedient das echte Editorfenster außerhalb des Bildschirms. Ist WigiDash Manager im
   Standardordner installiert, prüft es mit dessen Aussehen.
 - `frame <Datei>` liest eine aufgezeichnete Telemetrie (`{"frame": …}`) und vergleicht sie mit dem, was der Editor anbietet.

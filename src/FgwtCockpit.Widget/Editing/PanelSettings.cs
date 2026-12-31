@@ -8,6 +8,9 @@ internal sealed class PanelSettings
     /// <summary>Gets or sets the size of the text, 1 as designed.</summary>
     public float TextScale { get; set; }
 
+    /// <summary>Gets or sets the id of the design.</summary>
+    public string? Design { get; set; }
+
     /// <summary>Gets or sets a value indicating whether pages turn by themselves.</summary>
     public bool IsAuto { get; set; }
 
@@ -19,6 +22,8 @@ internal sealed class PanelSettings
 
     /// <summary>Gets or sets what takes another size of the text, in percent.</summary>
     public Action<int> SetTextSize { get; set; } = _ => { };
+
+    public Action<string> SetDesign { get; set; } = _ => { };
 
     public Action<bool> SetAuto { get; set; } = _ => { };
 

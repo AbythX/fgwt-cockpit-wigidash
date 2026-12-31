@@ -1,5 +1,17 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- **Drei Designs wie auf der FGWT-Webseite:** Leitstand, Glas und Bernstein, wählbar in den Einstellungen des Widgets. Ohne
+  Auswahl gilt Leitstand; das bisherige Aussehen gibt es nicht mehr. Layouts bleiben, wie sie sind.
+- **Gesperrte Tasten** sind flach oder gestrichelt und tragen ein Schloss statt grauer Streifen. Streifen gibt es nur noch am
+  oberen Rand einer Schalterseite, die einen zweiten Tipp braucht.
+- **Glas** schreibt kräftiger und heller als die Webseite, in Bahnschrift, damit es auf dem Panel lesbar ist.
+- Beschriftungen nebeneinander stehen jetzt genau auf einer Höhe, vorher je nach Wort bis zu 1 Pixel versetzt.
+- **Schilde und Hülle** wechseln die Farbe wie auf der Webseite: bis 75 % gelb, bis 50 % orange, bis 25 % rot.
+
+**Noch nicht geprüft:** das neue Aussehen im laufenden Spiel; geprüft ist es nur im Testprogramm.
+
 ## 0.5.1
 
 - **Die Seite „Kampf“ öffnet sich nicht mehr bei jedem Flug.** Das Spiel meldet den Waffenmodus auch beim normalen Fliegen im

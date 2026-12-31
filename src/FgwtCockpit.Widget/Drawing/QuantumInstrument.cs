@@ -36,14 +36,14 @@ internal sealed class QuantumInstrument(Canvas canvas, InstrumentParts parts)
 
         var arrival = new RectangleF(right, area.Top, eta, area.Height);
         canvas.Text(Catalog.T("Ankunft in"), Part(arrival, 0.22f, 0.42f), LabelSize, isBold: true, Palette.Muted);
-        canvas.Text(Eta(state), Part(arrival, 0.42f, 0.76f), 32, isBold: true, Palette.Amber);
+        canvas.Text(Eta(state), Part(arrival, 0.42f, 0.76f), 32, isBold: true, Palette.Yellow);
     }
 
     private static string Eta(DeckState state) => Duration(NumberOf(state, Travel + "eta_seconds"));
 
     private static bool IsUnderWay(DeckState state) => Of(state, "quantumState") is var words && (words == Catalog.T("Richtet aus") || words == Catalog.T("Unterwegs"));
 
-    private static Color ReadyColor(double? percent) => percent >= 99.5 ? Palette.Green : Palette.Lit;
+    private static Color ReadyColor(double? percent) => percent >= 99.5 ? Palette.Green : Palette.Blue;
 
     private void Small(DeckState state, RectangleF area)
     {
@@ -67,7 +67,7 @@ internal sealed class QuantumInstrument(Canvas canvas, InstrumentParts parts)
         double? spool = PercentOf(state, Travel + "spool_ratio"), aim = PercentOf(state, Travel + "calibration_ratio"), fuel = NumberOf(state, "quantumFuel");
         Dial(Side(area, 0, 0.32f), spool, Catalog.T("Hochfahren"), ReadyColor(spool));
         Dial(Side(area, 0.34f, 0.66f), aim, Catalog.T("Kalibriert"), ReadyColor(aim));
-        Dial(Side(area, 0.68f, 1), fuel, Catalog.T("Treibstoff"), Palette.OfLevel(fuel));
+        Dial(Side(area, 0.68f, 1), fuel, Catalog.T("Treibstoff"), Palette.OfSupply(fuel));
     }
 
     private void Dial(RectangleF area, double? percent, string name, Color color) =>
@@ -78,14 +78,13 @@ internal sealed class QuantumInstrument(Canvas canvas, InstrumentParts parts)
         canvas.Screen(area);
 
         foreach (var star in Stars)
-            canvas.Dot(Palette.Grey, new RectangleF(area.Left + (area.Width * star.X), area.Top + (area.Height * star.Y), 2.5f, 2.5f));
+            canvas.Dot(Palette.Muted, new RectangleF(area.Left + (area.Width * star.X), area.Top + (area.Height * star.Y), 2.5f, 2.5f));
 
         float middle = area.Top + (area.Height / 2), size = Math.Min(62, Math.Min(area.Height * 0.5f, area.Width * 0.36f));
         var planet = new RectangleF(area.Left + (area.Width * 0.75f) - (size / 2), middle - (size / 2), size, size);
-        canvas.Line(IsUnderWay(state) ? Palette.Lit : Palette.Edge, 4, new PointF(area.Left + 52, middle), new PointF(planet.Left - 8, middle), isDashed: true);
-        canvas.Shape(Ship, new RectangleF(area.Left + 12, middle - 11, 38, 22), new SizeF(38, 22), Color.FromArgb(38, 54, 79), Palette.Soft);
-        canvas.Circle(planet, Color.FromArgb(38, 98, 146), Palette.Cyan, 1.5f);
-        canvas.Circle(new RectangleF(planet.Left + (size * 0.14f), planet.Top + (size * 0.12f), size * 0.5f, size * 0.5f), Color.FromArgb(70, 142, 190), null);
+        canvas.Line(IsUnderWay(state) ? Palette.Blue : Palette.Edge, 4, new PointF(area.Left + 52, middle), new PointF(planet.Left - 8, middle), isDashed: true);
+        canvas.Shape(Ship, new RectangleF(area.Left + 12, middle - 11, 38, 22), new SizeF(38, 22), Palette.Body, Palette.Soft);
+        canvas.Circle(planet, Palette.Body, Palette.Blue, 1.5f);
         var centre = new PointF(planet.Left + (size / 2), middle);
         canvas.Turned(centre, -18, () => canvas.Circle(new RectangleF(centre.X - (size * 0.68f), centre.Y - (size * 0.16f), size * 1.36f, size * 0.32f), null, Palette.Soft, 2));
     }

@@ -43,7 +43,13 @@ internal sealed class InstrumentParts(Canvas canvas)
         for (int i = 0; i < rows.Count; i++)
         {
             var row = Part(area, i / (float)rows.Count, (i + 1) / (float)rows.Count);
-            canvas.Fill(Palette.Unlit, new RectangleF(row.Left, row.Top, row.Width, 1));
+
+            // Amber's title has a line of its own above the first row.
+            if (Palette.Design != Design.Amber)
+                canvas.Line(Palette.Track, 1, new PointF(row.Left, row.Top), new PointF(row.Right, row.Top));
+            else if (i > 0)
+                canvas.Line(Palette.Edge, 1, new PointF(row.Left, row.Top), new PointF(row.Right, row.Top), isDashed: true);
+
             Pair(row, rows[i].Name, rows[i].Value, Palette.Foreground);
         }
     }
@@ -70,19 +76,29 @@ internal sealed class InstrumentParts(Canvas canvas)
         float bar = Math.Min(12, area.Height * 0.3f), text = Math.Min(canvas.Scaled(24), area.Height - bar - 3);
         float top = area.Top + ((area.Height - bar - text - 2) / 2);
         Pair(new RectangleF(area.Left, top, area.Width, text), name, Number(state, field, " %"), Palette.Foreground);
-        canvas.Blocks(Palette.OfLevel(value), new RectangleF(area.Left, top + text + 2, area.Width + 3, bar), Math.Max(8, (int)(area.Width / 12)), value);
+        canvas.Blocks(Palette.OfSupply(value), new RectangleF(area.Left, top + text + 2, area.Width + 3, bar), Math.Max(8, (int)(area.Width / 12)), value);
     }
 
-    /// <summary>A round gauge of blocks with its value inside and its name below.</summary>
+    /// <summary>A round gauge, in amber an upright column, with its value and its name.</summary>
     public void Dial(RectangleF area, double? percent, string text, string name, Color color)
     {
         float label = Math.Min(canvas.Scaled(20), area.Height * 0.3f);
-        var face = RectangleF.Inflate(Square(new RectangleF(area.Left, area.Top, area.Width, area.Height - label)), -2, -2);
-        float width = face.Width * 0.09f;
-        canvas.Circle(face, Palette.Glass, Palette.Edge, 2);
-        canvas.Segments(color, RectangleF.Inflate(face, -width, -width), width, 24, percent);
-        canvas.Text(text, RectangleF.Inflate(face, -width * 1.9f, -face.Height * 0.3f), 19, isBold: true, Palette.Foreground);
-        canvas.Text(name, new RectangleF(area.Left, face.Bottom + 2, area.Width, label), LabelSize, isBold: true, Palette.Muted);
+        var room = new RectangleF(area.Left, area.Top, area.Width, area.Height - label);
+        canvas.Text(name, new RectangleF(area.Left, area.Bottom - label, area.Width, label), LabelSize, isBold: true, Palette.Muted);
+
+        if (Palette.Design == Design.Amber)
+        {
+            var column = new RectangleF(room.Left + (room.Width * 0.08f), room.Top + 2, Math.Min(24, room.Width * 0.24f), room.Height - 6);
+            canvas.Blocks(color, column, 10, percent);
+            canvas.Text(text, RectangleF.FromLTRB(column.Right + 4, room.Top, room.Right, room.Bottom), 19, isBold: true, Palette.Foreground);
+            return;
+        }
+
+        // The gauge is open below, so its circle may be larger than the room is high.
+        float size = Math.Min(room.Width - 4, room.Height / 0.8f);
+        var face = new RectangleF(room.Left + ((room.Width - size) / 2), room.Top + ((room.Height - (size * 0.8f)) / 2), size, size);
+        canvas.Gauge(color, face, percent);
+        canvas.Text(text, new RectangleF(face.Left + (size * 0.16f), face.Top + (size * 0.3f), size * 0.68f, size * 0.36f), 21, isBold: true, Palette.Foreground);
     }
 
     /// <summary>The ring that fills with the G force.</summary>
@@ -92,12 +108,14 @@ internal sealed class InstrumentParts(Canvas canvas)
     /// <param name="most">The highest so far, marked on the ring; null for none.</param>
     public void Force(RectangleF ring, float width, double? force, double? most)
     {
-        canvas.Arc(Palette.Unlit, ring, width, ForceStart, ForceSweep);
+        bool isThin = Palette.Design == Design.Glass;
+        canvas.Arc(Palette.Unlit, ring, isThin ? 2 : width, ForceStart, ForceSweep);
+        width = isThin ? 4 : width;
         var color = force switch
         {
             > 6 => Palette.Red,
-            > 4 => Palette.Amber,
-            _ => Palette.Lit,
+            > 4 => Palette.Yellow,
+            _ => Palette.Blue,
         };
         canvas.Arc(color, ring, width, ForceStart, SweepOf(force));
 
@@ -111,14 +129,14 @@ internal sealed class InstrumentParts(Canvas canvas)
         var color = isReady switch
         {
             true => Palette.Green,
-            false => Palette.Amber,
+            false => Palette.Yellow,
             _ => Palette.Muted,
         };
         float size = Math.Min(14, area.Height * 0.6f);
         var lamp = new RectangleF(area.Left + 3, area.Top + ((area.Height - size) / 2), size, size);
 
         if (isReady is null)
-            canvas.Circle(lamp, null, color, 2);
+            canvas.Circle(lamp, null, color, 2, isDashed: true);
         else
             canvas.Lamp(lamp, color, isReady.Value);
 
@@ -132,7 +150,7 @@ internal sealed class InstrumentParts(Canvas canvas)
     {
         canvas.Screen(area);
         int columns = area.Width >= 300 ? 2 : 1, rows = (checks.Count + columns - 1) / columns;
-        var inner = RectangleF.Inflate(area, -14, -5);
+        var inner = RectangleF.Inflate(area, Palette.Design == Design.Glass ? -2 : -14, -5);
         float width = (inner.Width - ((columns - 1) * 26)) / columns, height = inner.Height / rows;
 
         for (int i = 0; i < checks.Count; i++)

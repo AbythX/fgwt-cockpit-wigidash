@@ -50,23 +50,34 @@ internal sealed class PanelFrame(Canvas canvas, Size size)
             var area = KeyArea(state, i);
 
             if (isShown)
-            {
-                canvas.Fill(Palette.Mix(Palette.Blue, 0.24), area);
-                canvas.Fill(Palette.Blue, new RectangleF(0, area.Top, 4, area.Height));
-            }
+                DrawChosen(area);
 
-            DrawKey(pages[i].Icon, pages[i].Name, area, isShown ? Palette.Foreground : Palette.Muted);
+            DrawKey(pages[i].Icon, pages[i].Name, area, isShown ? Palette.OnLit(Palette.Foreground) : Palette.Muted);
         }
 
         canvas.Fill(Palette.Edge, new RectangleF(RailWidth - 1, 0, 1, size.Height));
     }
 
+    private void DrawChosen(RectangleF area)
+    {
+        if (Palette.Design == Design.Station)
+            canvas.Fill(Palette.Mix(Palette.Blue, 0.14), area);
+
+        if (Palette.Design == Design.Amber)
+            canvas.Fill(Palette.Blue, area);
+        else
+            canvas.Fill(Palette.Blue, new RectangleF(0, area.Top, Palette.Design == Design.Glass ? 2 : 4, area.Height));
+    }
+
+    /// <summary>In amber turning by itself is filled and a fixed page an outline.</summary>
     private void DrawAuto(DeckState state)
     {
         var area = RectangleF.Inflate(KeyArea(state, state.Layout.Pages.Count), -5, -5);
-        var tone = state.IsAuto ? Palette.Green : Palette.Amber;
-        canvas.Box(area, Palette.Mix(tone, 0.26), Palette.Mix(tone, 0.18), tone, 2, 7);
-        DrawKey(state.IsAuto ? "Navigation" : "Lock", state.IsAuto ? "Auto" : Catalog.T("Fest"), area, Palette.Foreground);
+        var tone = state.IsAuto ? Palette.Green : Palette.Yellow;
+        bool isFilled = Palette.Design == Design.Amber && state.IsAuto;
+        var back = isFilled ? tone : Palette.Mix(tone, Palette.Design == Design.Station ? 0.16 : 0.04);
+        canvas.Box(area, back, back, tone, Palette.Design == Design.Glass ? 1 : 2, 7);
+        DrawKey(state.IsAuto ? "Navigation" : "Lock", state.IsAuto ? "Auto" : Catalog.T("Fest"), area, isFilled ? Palette.Background : tone);
     }
 
     /// <summary>Icon and name; with many pages there is room for the name alone.</summary>
@@ -76,13 +87,13 @@ internal sealed class PanelFrame(Canvas canvas, Size size)
 
         if (picture < 12)
         {
-            canvas.Text(name, RectangleF.Inflate(area, -6, 0), 14, isBold: true, color);
+            canvas.Text(Palette.Caption(name), RectangleF.Inflate(area, -6, 0), 14, isBold: true, color);
             return;
         }
 
         float top = area.Top + ((area.Height - text - picture - 2) / 2);
         canvas.Icon(icon, new RectangleF(area.Left + ((area.Width - picture) / 2), top, picture, picture), color);
-        canvas.Text(name, new RectangleF(area.Left + 5, top + picture + 2, area.Width - 8, text), 14, isBold: true, color);
+        canvas.Text(Palette.Caption(name), new RectangleF(area.Left + 5, top + picture + 2, area.Width - 8, text), 14, isBold: true, color);
     }
 
     private void DrawSituation(DeckState state)
@@ -106,28 +117,81 @@ internal sealed class PanelFrame(Canvas canvas, Size size)
             var (label, name) = WarningLamps.All[i];
             var area = new RectangleF(LampsLeft + (i * (LampWidth + 4)), 9, LampWidth, 30);
             string value = state.Value(name) as string ?? "";
-            bool isMajor = value.Contains("_MAJOR_"), isMinor = value.Contains("_MINOR_");
-            var tone = isMajor ? Palette.Red : Palette.Amber;
-
-            if (isMajor || isMinor)
-                canvas.Glow(area, tone, 4);
-
-            var back = isMajor ? tone : isMinor ? Palette.Mix(tone, 0.26) : Palette.Background;
-            var text = isMajor ? Palette.Background : isMinor ? tone : value.EndsWith("_NOMINAL", StringComparison.Ordinal) ? Palette.Muted : Palette.Mix(Palette.Muted, 0.55);
-            canvas.Box(area, back, back, isMajor || isMinor ? tone : Palette.Edge, 1.5f, 4);
-            canvas.Text(label, RectangleF.Inflate(area, -3, -2), 14, isBold: true, text);
+            DrawLamp(label, value, area);
         }
+    }
+
+    /// <summary>One lamp: caution and alarm differ in more than their colour, and one that is not reported is dashed.</summary>
+    private void DrawLamp(string label, string value, RectangleF area)
+    {
+        bool isMajor = value.Contains("_MAJOR_"), isOn = isMajor || value.Contains("_MINOR_"), isFilled = isMajor && Palette.Design == Design.Amber;
+        var tone = isMajor ? Palette.Red : isOn ? Palette.Yellow : Palette.Muted;
+        var text = area;
+
+        switch (Palette.Design)
+        {
+            case Design.Glass:
+                DrawFoot(area, tone, isMajor, isOn, value.Length == 0);
+                break;
+
+            case Design.Amber:
+                if (isFilled)
+                    canvas.Fill(tone, area);
+                else
+                    canvas.Outline(area, isOn ? tone : Palette.Unlit, 2, isDashed: value.Length == 0);
+
+                label = isMajor ? "!!" + label : isOn ? "!" + label : label;
+                break;
+
+            default:
+                text = RectangleF.FromLTRB(area.Left, area.Top + 7, area.Right, area.Bottom);
+                DrawSegments(area, tone, isMajor, isOn, value.Length == 0);
+                break;
+        }
+
+        canvas.Text(label, RectangleF.Inflate(text, -3, -2), 14, isBold: true, isFilled ? Palette.Background : isOn || value.Length > 0 ? tone : Palette.Mix(tone, 0.7));
+    }
+
+    /// <summary>The station's lamp: one segment for a caution, three for an alarm.</summary>
+    private void DrawSegments(RectangleF area, Color tone, bool isMajor, bool isOn, bool isUnknown)
+    {
+        if (isOn)
+            canvas.Glow(area, tone, 4);
+
+        var back = isOn ? Palette.Mix(tone, 0.12) : Palette.Background;
+        canvas.Box(area, back, back, isUnknown ? back : isOn ? Palette.Mix(tone, 0.65) : Palette.Track, 1, 4);
+
+        if (isUnknown)
+            canvas.Outline(area, Palette.Edge, 1, isDashed: true, 4);
+
+        var bar = new RectangleF(area.Left + (area.Width * 0.18f), area.Top + 4, area.Width * 0.64f, isMajor ? 5 : 3);
+        int count = isMajor ? 3 : 1;
+
+        for (int i = 0; i < count; i++)
+            canvas.Fill(isOn ? tone : Palette.Track, new RectangleF(bar.Left + (i * bar.Width / count), bar.Top, (bar.Width / count) - (isMajor ? 2 : 0), bar.Height));
+    }
+
+    /// <summary>Glass has only a line below: thick for a caution, double for an alarm.</summary>
+    private void DrawFoot(RectangleF area, Color tone, bool isMajor, bool isOn, bool isUnknown)
+    {
+        if (isMajor)
+        {
+            canvas.Fill(Palette.Mix(tone, 0.14), area);
+            canvas.Fill(tone, new RectangleF(area.Left, area.Bottom - 5, area.Width, 1.5f));
+        }
+
+        canvas.Line(isOn ? tone : Palette.Edge, isOn ? 2 : 1, new PointF(area.Left, area.Bottom), new PointF(area.Right, area.Bottom), isUnknown);
     }
 
     private void DrawStatus(DeckState state)
     {
         var (text, color) = state switch
         {
-            { IsEditing: true } => ("Editor", Palette.Amber),
+            { IsEditing: true } => ("Editor", Palette.Yellow),
             { IsOnline: false } => ("Offline", Palette.Red),
             { Game: "focused" } => (Catalog.T("Bereit"), Palette.Green),
-            { Game: "running" } => (Catalog.T("Spiel hinten"), Palette.Amber),
-            _ => (Catalog.T("Kein Spiel"), Palette.Amber),
+            { Game: "running" } => (Catalog.T("Spiel hinten"), Palette.Yellow),
+            _ => (Catalog.T("Kein Spiel"), Palette.Yellow),
         };
         canvas.Dot(color, new RectangleF(StatusLeft, 19, 10, 10));
         canvas.Text(text, new RectangleF(StatusLeft + 15, 12, size.Width - StatusLeft - 19, 24), 14, isBold: true, Palette.Soft, StringAlignment.Near);

@@ -66,7 +66,7 @@ public sealed class CockpitInstance : IWidgetInstance
         Catalog.Begin(_host.Load("language"), hasLayout: _host.Load("layout") is not null);
 
         _layout = LoadLayout();
-        _state = new DeckState(new Layout(_layout)) { TextScale = TextSizes.Of(_host.Load("text")) };
+        _state = new DeckState(new Layout(_layout)) { TextScale = TextSizes.Of(_host.Load("text")), DesignId = _host.Load("design") };
         _state.Use(_state.Layout, _host.Load("page"));
         _follower.IsAuto = _state.IsAuto = _host.Load("auto") != Off;
 
@@ -201,7 +201,9 @@ public sealed class CockpitInstance : IWidgetInstance
     {
         TextScale = _state.TextScale,
         SetTextSize = SetTextSize,
-        Edit = owner => new EditorWindow(LayoutJson, Live, SaveLayout, _state.TextScale) { Owner = owner }.ShowDialog(),
+        Design = _state.DesignId,
+        SetDesign = SetDesign,
+        Edit = owner => new EditorWindow(LayoutJson, Live, SaveLayout, _state.TextScale, _state.DesignId) { Owner = owner }.ShowDialog(),
         Rules = [.. PageRules.All.Select(rule => (rule.Name, new PageChoice(_state.Layout.Pages, _follower.PageOf(rule.Id), rule.CanFallThrough, page => SetPage(rule, page))))],
         IsAuto = _state.IsAuto,
         SetAuto = SetAuto,
@@ -239,6 +241,14 @@ public sealed class CockpitInstance : IWidgetInstance
         }
 
         _host.Store("text", size);
+    }
+
+    private void SetDesign(string design)
+    {
+        lock (_gate)
+            (_state.DesignId, _isDirty) = (design, true);
+
+        _host.Store("design", design);
     }
 
     private void SetPage(PageRule rule, string id)

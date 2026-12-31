@@ -91,7 +91,7 @@ internal sealed class EditorCheck : IDisposable
         _report.Verify("connected", Report.Until(() => _instance.Live().IsOnline, 6000));
         _report.Verify("starter layout is valid", LayoutRules.ProblemsOf(Catalog.Starter()).Count == 0);
         FrameCheck.Run(_report);
-        SettingsCheck.Run(_instance, _report, _folder);
+        SettingsCheck.Run(_instance, _manager, _report, _folder);
         LanguageCheck.Run(_instance, _manager, _report, _folder);
 
         using (var editor = new EditorDriver(_instance))

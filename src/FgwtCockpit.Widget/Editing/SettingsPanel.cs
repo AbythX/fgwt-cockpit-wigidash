@@ -6,7 +6,7 @@ using FgwtCockpit.Widget.State;
 
 namespace FgwtCockpit.Widget.Editing;
 
-/// <summary>What WigiDash Manager shows as the widget's settings: the way into the editor, the size of the text and the pages it turns to by itself.</summary>
+/// <summary>What WigiDash Manager shows as the widget's settings: the way into the editor, the size of the text, the design and the pages it turns to by itself.</summary>
 internal sealed class SettingsPanel : UserControl
 {
     private const double TextSize = 14;
@@ -27,27 +27,19 @@ internal sealed class SettingsPanel : UserControl
     private void Show()
     {
         var now = _read();
-        var pages = new WrapPanel { Margin = new Thickness(0, 6, 0, 0), IsEnabled = now.IsAuto };
-
-        foreach (var (name, choice) in now.Rules)
-            pages.Children.Add(Rule(Catalog.T(name), choice));
-
         var row = new WrapPanel();
         row.Children.Add(EditButton(now.Edit));
         row.Children.Add(Label(Catalog.T("Schriftgröße"), 16));
         row.Children.Add(SizeBox(now.TextScale, now.SetTextSize));
         row.Children.Add(Label(Catalog.T("language"), 16));
         row.Children.Add(LanguageBox(now.SetLanguage));
-        row.Children.Add(AutoBox(now.IsAuto, isOn =>
-        {
-            pages.IsEnabled = isOn;
-            now.SetAuto(isOn);
-        }));
+        row.Children.Add(Label(Catalog.T("design"), 16));
+        row.Children.Add(DesignBox(now.Design, now.SetDesign));
 
         var content = new StackPanel { Margin = new Thickness(12, 4, 12, 4) };
         PlainStyles.Use(content.Resources);
         content.Children.Add(row);
-        content.Children.Add(pages);
+        content.Children.Add(Pages(now));
         content.Children.Add(new TextBlock
         {
             Margin = new Thickness(0, 2, 0, 0),
@@ -55,6 +47,32 @@ internal sealed class SettingsPanel : UserControl
             Text = Catalog.T("Die erste Situation, die zutrifft, bestimmt die Seite. Für Live-Werte und Knopfdrücke muss die FGWT Companion App auf diesem PC laufen."),
         });
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = content };
+    }
+
+    private static WrapPanel Pages(PanelSettings now)
+    {
+        var pages = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+        StackPanel[] rules = [.. now.Rules.Select(rule => Rule(Catalog.T(rule.Name), rule.Choice))];
+
+        foreach (var rule in rules)
+            pages.Children.Add(rule);
+
+        Allow(now.IsAuto);
+
+        // In the room the last row of the rules leaves.
+        pages.Children.Add(AutoBox(now.IsAuto, isOn =>
+        {
+            Allow(isOn);
+            now.SetAuto(isOn);
+        }));
+
+        return pages;
+
+        void Allow(bool isOn)
+        {
+            foreach (var rule in rules)
+                rule.IsEnabled = isOn;
+        }
     }
 
     private ComboBox LanguageBox(Action<string> setLanguage)
@@ -99,7 +117,7 @@ internal sealed class SettingsPanel : UserControl
             Content = Catalog.T("Seiten automatisch wechseln"),
             IsChecked = isAuto,
             FontSize = TextSize,
-            Margin = new Thickness(16, 0, 0, 0),
+            Margin = new Thickness(0, 14, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
         };
         box.Checked += (_, _) => setAuto(true);
@@ -140,6 +158,23 @@ internal sealed class SettingsPanel : UserControl
         {
             if (box.SelectedItem is ComboBoxItem { Tag: string id })
                 choice.Choose(id);
+        };
+
+        return box;
+    }
+
+    private static ComboBox DesignBox(string? now, Action<string> setDesign)
+    {
+        var box = Box();
+        box.Width = 104;
+
+        foreach (var (_, id, name) in Designs.All)
+            box.Items.Add(new ComboBoxItem { Content = Catalog.T(name), Tag = id, IsSelected = id == now });
+
+        box.SelectionChanged += (_, _) =>
+        {
+            if (box.SelectedItem is ComboBoxItem { Tag: string id })
+                setDesign(id);
         };
 
         return box;
